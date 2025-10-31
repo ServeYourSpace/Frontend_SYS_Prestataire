@@ -12,10 +12,14 @@ import {
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useDispatch, useSelector } from "react-redux";
+import * as Location from "expo-location";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import { DashboardClient, DashboardPrestataire, SideBar } from "../Components";
 import { getAllServices } from "../Features/services/servicesSlice";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { updateUserLocation } from "../Features/location/locationSlice";
 
 const Dashboard = () => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -26,19 +30,79 @@ const Dashboard = () => {
   const { userInfos, isLoading, isFinalUser } = useSelector(
     (state) => state.user
   );
-
   const { services } = useSelector((state) => state.services);
 
-  useEffect(() => {
-    if (userInfos === null) {
-      navigation.replace("Login");
-    }
-  }, [userInfos]);
+  // Vérification connexion
+  // useEffect(() => {
+  //   const checkUser = async () => {
+  //     const token = await AsyncStorage.getItem("token");
+  //     if (token) {
+  //       // fetchUser ici si nécessaire
+  //       navigation.replace("Dashboard");
+  //     } else {
+  //       navigation.replace("Login");
+  //     }
+  //   };
+  //   checkUser();
+  // }, []);
 
+  // Récupération user + services
   useEffect(() => {
     dispatch(fetchUser());
     dispatch(getAllServices());
   }, [dispatch]);
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = await AsyncStorage.getItem("token");
+      const email = await AsyncStorage.getItem("email");
+      console.log("👤 Utilisateur connecté :", email);
+      console.log("🔑 Token JWT :", token);
+    };
+
+    fetchUser();
+  }, []);
+
+  // ⚡ Mise à jour de la localisation
+  useEffect(() => {
+    const updateLocationOnDashboardLoad = async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== "granted") {
+          console.warn("Permission de localisation refusée");
+          return;
+        }
+
+        const location = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Highest,
+        });
+
+        const latitude = location.coords.latitude;
+        const longitude = location.coords.longitude;
+
+        console.log("📍 Position actuelle :", latitude, longitude);
+
+        const userData = await AsyncStorage.getItem("user");
+        const user = userData ? JSON.parse(userData) : null;
+        const userId = user?.userId;
+
+        if (!userId) {
+          console.warn("Impossible de trouver l'ID utilisateur");
+          return;
+        }
+
+        dispatch(updateUserLocation({ latitude, longitude, userId }));
+      } catch (error) {
+        console.error(
+          "Erreur lors de la mise à jour de la localisation :",
+          error
+        );
+      }
+    };
+
+    if (userInfos) {
+      updateLocationOnDashboardLoad();
+    }
+  }, [userInfos, dispatch]);
 
   const toggleSidebar = () => {
     setSidebarVisible(!sidebarVisible);
@@ -128,7 +192,7 @@ const Dashboard = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Sidebar avec overlay */}
+        {/* Sidebar */}
         {sidebarVisible && (
           <View style={styles.sidebarWrapper}>
             <TouchableOpacity
@@ -142,6 +206,7 @@ const Dashboard = () => {
           </View>
         )}
 
+        {/* Dashboard selon type utilisateur */}
         {userInfos?.typeUtilisateur === "PRESTATAIRE" ? (
           <DashboardPrestataire />
         ) : (

@@ -1,9 +1,13 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useState, useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, Alert } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Location from "expo-location";
+import * as Notifications from "expo-notifications";
+import { Provider, useDispatch } from "react-redux";
+import { store } from "./store";
 
 import {
   AccueillePage,
@@ -12,58 +16,100 @@ import {
   LoginPage,
   QuestionnaireSignUP,
   MapsPageReal,
+  PrestateurOnMapsScreen,
 } from "./Pages";
 
-// 👉 REDUX
-import { Provider } from "react-redux";
-import { store } from "./store";
+import { updateUserLocation } from "./Features/location/locationSlice";
+import { UseAutoLocation } from "./Components";
 
 const Stack = createStackNavigator();
 
-export default function App() {
-  const [initialRoute, setInitialRoute] = useState(null);
-  const [loading, setLoading] = useState(true);
+/* === Notification Handler === */
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
+
+/* === Fonction utilitaire pour récupérer l'utilisateur === */
+const getUserFromStorage = async () => {
+  try {
+    const userData = await AsyncStorage.getItem("user");
+    return userData ? JSON.parse(userData) : null;
+  } catch (err) {
+    console.error("Erreur récupération user:", err);
+    return null;
+  }
+};
+
+/* === Hook pour activer la géolocalisation automatiquement === */
+const LocationHandler = () => {
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    const checkLoginStatus = async () => {
+    const enableLocation = async () => {
       try {
-        // 🔑 On vérifie si un utilisateur est stocké
-        const userData = await AsyncStorage.getItem("user");
-        const user = userData ? JSON.parse(userData) : null;
-
-        if (user?.accessToken) {
-          setInitialRoute("Dashboard");
-        } else {
-          setInitialRoute("Home");
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status !== "granted") {
+          Alert.alert(
+            "Localisation désactivée",
+            "Veuillez activer la localisation pour être visible sur la carte."
+          );
+          return;
         }
+
+        const location = await Location.getCurrentPositionAsync({});
+        const storedUser = await getUserFromStorage();
+        if (!storedUser) return;
+
+        const { latitude, longitude } = location.coords;
+
+        dispatch(
+          updateUserLocation({
+            latitude,
+            longitude,
+            userId: storedUser.idUtilisateur,
+          })
+        );
+
+        console.log("✅ Localisation mise à jour :", latitude, longitude);
       } catch (err) {
-        console.error("Erreur lors de la vérification du login :", err);
-        setInitialRoute("Home");
-      } finally {
-        setLoading(false);
+        console.error(
+          "Erreur lors de la mise à jour de la localisation :",
+          err
+        );
       }
     };
 
-    checkLoginStatus();
-  }, []);
+    enableLocation();
+  }, [dispatch]);
 
-  if (loading) {
-    return <LoadingPage />;
-  }
+  return null;
+};
 
+export default function App() {
   return (
     <Provider store={store}>
       <NavigationContainer>
         <StatusBar style="auto" />
+        <LocationHandler />
+
         <Stack.Navigator
-          initialRouteName={initialRoute}
+          initialRouteName="Loading"
           screenOptions={{ headerShown: false }}
         >
+          <Stack.Screen name="Loading" component={LoadingPage} />
           <Stack.Screen name="Home" component={AccueillePage} />
           <Stack.Screen name="Login" component={LoginPage} />
           <Stack.Screen name="Register" component={QuestionnaireSignUP} />
           <Stack.Screen name="Dashboard" component={Dashboard} />
           <Stack.Screen name="Maps" component={MapsPageReal} />
+          <Stack.Screen
+            name="PrestateurOnMapsScreen"
+            component={PrestateurOnMapsScreen}
+          />
         </Stack.Navigator>
       </NavigationContainer>
     </Provider>

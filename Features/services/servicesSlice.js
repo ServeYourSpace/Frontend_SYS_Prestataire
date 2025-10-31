@@ -95,8 +95,7 @@ export const getAllServices = createAsyncThunk(
           withCredentials: true, // Inclure les cookies si nécessaire
         }
       );
-      console.log("this is the data");
-      console.log(response.data);
+
       return response.data; // ou response.data.data selon API
     } catch (error) {
       return thunkAPI.rejectWithValue(
@@ -131,7 +130,7 @@ const servicesSlice = createSlice({
         state.error = null;
       })
       .addCase(getAllServices.fulfilled, (state, action) => {
-        console.log("getAllServices fulfilled:", action.payload);
+        // console.log("getAllServices fulfilled:", action.payload);
         state.isLoading = false;
         state.services = action.payload;
       })

@@ -6,3 +6,4 @@ export { default as LocationPage } from "./LocationPage";
 export { default as LoginPage } from "./LoginPage";
 export { default as QuestionnaireSignUP } from "./QuestionnaireSignUP";
 export { default as MapsPageReal } from "./MapsPageReal";
+export { default as PrestateurOnMapsScreen } from "./PrestateurOnMapsScreen";

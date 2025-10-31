@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+// MapsPageReal.js
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -7,6 +8,8 @@ import {
   TouchableOpacity,
   Alert,
   Image,
+  ActivityIndicator,
+  Platform,
 } from "react-native";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,7 +24,11 @@ import logoUser from "../assets/images/logo_user.png";
 import { url } from "../utils/axios";
 
 const MapsPageReal = ({ navigation, route }) => {
+  const dispatch = useDispatch();
+  const { localisations } = useSelector((state) => state.localisation || {});
+  const [initializing, setInitializing] = useState(true);
   const [location, setLocation] = useState(null);
+  const mapRef = useRef(null);
   const [region, setRegion] = useState({
     latitude: 48.8566,
     longitude: 2.3522,
@@ -30,61 +37,115 @@ const MapsPageReal = ({ navigation, route }) => {
   });
   const [selectedProvider, setSelectedProvider] = useState(null);
 
-  const dispatch = useDispatch();
-  const { localisations } = useSelector((state) => state.localisation);
-
   useEffect(() => {
     let intervalId;
+    let isMounted = true;
 
     const fetchAndUpdateLocation = async () => {
       try {
+        // demander permission
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== "granted") return;
-
-        const currentLocation = await Location.getCurrentPositionAsync({});
-        setLocation(currentLocation);
-        if (!route?.params?.selectedServiceId) {
-          setRegion({
-            latitude: currentLocation.coords.latitude,
-            longitude: currentLocation.coords.longitude,
-            latitudeDelta: 0.01,
-            longitudeDelta: 0.01,
-          });
+        if (status !== "granted") {
+          if (isMounted) {
+            Alert.alert(
+              "Permission localisation",
+              "La permission de localisation est refusée. Activez-la pour voir votre position."
+            );
+            setInitializing(false);
+          }
+          return;
         }
 
+        const currentLocation = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        });
+
+        if (!isMounted) return;
+
+        setLocation(currentLocation);
+
+        // si pas de service sélectionné dans la route, centrer sur l'utilisateur
+        if (!route?.params?.selectedServiceId) {
+          const lat = currentLocation.coords.latitude;
+          const lng = currentLocation.coords.longitude;
+          const newRegion = {
+            latitude: lat,
+            longitude: lng,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01,
+          };
+          setRegion(newRegion);
+          // centrer map (si ref dispo)
+          if (mapRef.current) {
+            try {
+              mapRef.current.animateToRegion(newRegion, 500);
+            } catch (e) {
+              // ignore animation error
+            }
+          }
+        }
+
+        // récup user stocké
         const user = await getUserFromStorage();
-        const userId = user?.userId;
+        const userId = user?.userId ?? user?.idUtilisateur ?? user?.id; // robust check
         if (userId) {
-          dispatch(
-            updateUserLocation({
-              latitude: currentLocation.coords.latitude,
-              longitude: currentLocation.coords.longitude,
-              userId,
-            })
+          // dispatch update - entourer de try/catch pour éviter crash
+          try {
+            await dispatch(
+              updateUserLocation({
+                latitude: currentLocation.coords.latitude,
+                longitude: currentLocation.coords.longitude,
+                userId,
+              })
+            ).unwrap?.();
+          } catch (err) {
+            // ne pas crash l'UI, log seulement
+            console.warn("Erreur updateUserLocation:", err);
+          }
+        } else {
+          // pas d'utilisateur trouvé — log utile pour debug
+          console.log(
+            "MapsPageReal: utilisateur introuvable dans AsyncStorage"
           );
         }
       } catch (err) {
         console.error("Erreur de localisation :", err);
+      } finally {
+        if (isMounted) setInitializing(false);
       }
     };
 
-    fetchAndUpdateLocation();
-    dispatch(getAllLocalisations());
+    const fetchLocalisations = async () => {
+      try {
+        await dispatch(getAllLocalisations()).unwrap?.();
+      } catch (err) {
+        console.warn("Erreur getAllLocalisations:", err);
+      }
+    };
 
+    // run immediately
+    fetchAndUpdateLocation();
+    fetchLocalisations();
+
+    // interval pour mise à jour périodique
     intervalId = setInterval(() => {
       fetchAndUpdateLocation();
-      dispatch(getAllLocalisations());
+      fetchLocalisations();
     }, 30000);
 
-    return () => clearInterval(intervalId);
-  }, []);
+    return () => {
+      isMounted = false;
+      if (intervalId) clearInterval(intervalId);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // exécuter une fois
 
   const handleMarkerPress = (loc) => {
-    const utilisateur = loc.utilisateur;
-    console.log("utilisateursss :", utilisateur);
+    if (!loc) return;
+    const utilisateur = loc.utilisateur || {};
 
+    // construire url d'avatar en gérant remote/local
     const imageBaseUrl = `${url}/assets/userProfile/`;
-
     const avatarUrl =
       utilisateur.userImage && utilisateur.userImage.trim() !== ""
         ? utilisateur.userImage.startsWith("http")
@@ -92,27 +153,37 @@ const MapsPageReal = ({ navigation, route }) => {
           : `${imageBaseUrl}${utilisateur.userImage}`
         : null;
 
-    console.log("avatarUrl:", avatarUrl); // Pour debug
-
     setSelectedProvider({
       ...utilisateur,
       coordinate: {
         latitude: loc.latitude,
         longitude: loc.longitude,
       },
-      service: utilisateur.service || "Service inconnu",
+      service:
+        utilisateur.service ||
+        utilisateur.services?.[0]?.nom ||
+        "Service inconnu",
       avatar: avatarUrl ? { uri: avatarUrl } : logoUser,
-      phone: utilisateur.telephone || "+212...",
+      phone: utilisateur.telephone || "+212 ...",
       address: utilisateur.adresse || "Adresse inconnue",
       arrivalTime: "À proximité",
     });
 
-    setRegion({
+    // recentrer la map
+    const newRegion = {
       latitude: loc.latitude,
       longitude: loc.longitude,
       latitudeDelta: 0.01,
       longitudeDelta: 0.01,
-    });
+    };
+    setRegion(newRegion);
+    if (mapRef.current) {
+      try {
+        mapRef.current.animateToRegion(newRegion, 300);
+      } catch (e) {
+        /* ignore */
+      }
+    }
   };
 
   const contactProvider = (provider, method) => {
@@ -129,16 +200,42 @@ const MapsPageReal = ({ navigation, route }) => {
   };
 
   const goToMyLocation = () => {
-    if (location) {
-      setRegion({
+    if (location?.coords) {
+      const newRegion = {
         latitude: location.coords.latitude,
         longitude: location.coords.longitude,
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
-      });
+      };
+      setRegion(newRegion);
       setSelectedProvider(null);
+      if (mapRef.current) {
+        try {
+          mapRef.current.animateToRegion(newRegion, 300);
+        } catch (e) {
+          /* ignore */
+        }
+      }
+    } else {
+      Alert.alert(
+        "Position introuvable",
+        "Impossible de déterminer votre position."
+      );
     }
   };
+
+  // protections pour éviter crash si localisations n'est pas un tableau
+  const markers = Array.isArray(localisations) ? localisations : [];
+
+  // loader initial
+  if (initializing) {
+    return (
+      <SafeAreaView style={styles.loaderContainer}>
+        <ActivityIndicator size="large" />
+        <Text style={{ marginTop: 12 }}>Chargement de la carte...</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -159,7 +256,8 @@ const MapsPageReal = ({ navigation, route }) => {
       </View>
 
       <MapView
-        provider={PROVIDER_GOOGLE}
+        ref={mapRef}
+        provider={Platform.OS === "android" ? PROVIDER_GOOGLE : PROVIDER_GOOGLE}
         style={styles.map}
         region={region}
         showsUserLocation={true}
@@ -167,17 +265,22 @@ const MapsPageReal = ({ navigation, route }) => {
         showsCompass
         showsScale
       >
-        {localisations.map((loc) => (
-          <Marker
-            key={loc.id}
-            coordinate={{
-              latitude: loc.latitude,
-              longitude: loc.longitude,
-            }}
-            onPress={() => handleMarkerPress(loc)}
-            pinColor="#5E17EB"
-          />
-        ))}
+        {markers.map((loc) => {
+          // defensive: loc.latitude/longitude can be null
+          if (
+            typeof loc.latitude !== "number" ||
+            typeof loc.longitude !== "number"
+          )
+            return null;
+          return (
+            <Marker
+              key={loc.id ?? `${loc.latitude}-${loc.longitude}`}
+              coordinate={{ latitude: loc.latitude, longitude: loc.longitude }}
+              onPress={() => handleMarkerPress(loc)}
+              pinColor="#5E17EB"
+            />
+          );
+        })}
       </MapView>
 
       <View style={styles.legend}>
@@ -192,13 +295,14 @@ const MapsPageReal = ({ navigation, route }) => {
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{selectedProvider.service}</Text>
           </View>
+
           <View style={styles.sheetRow}>
             <Image
               source={selectedProvider.avatar}
               style={styles.sheetAvatar}
               resizeMode="cover"
               onError={(e) =>
-                console.log("Erreur chargement image:", e.nativeEvent.error)
+                console.log("Erreur chargement image:", e.nativeEvent?.error)
               }
             />
 
@@ -206,6 +310,7 @@ const MapsPageReal = ({ navigation, route }) => {
               <Text style={styles.sheetName}>{selectedProvider.nom}</Text>
               <Text style={styles.sheetRole}>{selectedProvider.service}</Text>
             </View>
+
             <TouchableOpacity
               style={styles.sheetCallButton}
               onPress={() => contactProvider(selectedProvider, "appeler")}
@@ -213,10 +318,12 @@ const MapsPageReal = ({ navigation, route }) => {
               <Ionicons name="call" size={24} color="#8224E3" />
             </TouchableOpacity>
           </View>
+
           <View style={styles.sheetInfoRow}>
             <Ionicons name="location" size={18} color="#8224E3" />
             <Text style={styles.sheetInfoText}>{selectedProvider.address}</Text>
           </View>
+
           <View style={styles.sheetInfoRow}>
             <Ionicons name="time" size={18} color="#8224E3" />
             <Text style={styles.sheetInfoText}>
@@ -231,6 +338,7 @@ const MapsPageReal = ({ navigation, route }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
+  loaderContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
   header: {
     flexDirection: "row",
     alignItems: "center",

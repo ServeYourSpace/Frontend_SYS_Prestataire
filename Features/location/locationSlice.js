@@ -10,6 +10,40 @@ const initialState = {
 };
 
 // === Thunk : Ajouter ou mettre à jour une localisation ===
+// export const updateUserLocation = createAsyncThunk(
+//   "localisation/updateUserLocation",
+//   async ({ latitude, longitude, userId }, thunkAPI) => {
+//     try {
+//       const storedUser = await getUserFromStorage();
+//       const accessToken = storedUser?.accessToken;
+
+//       const response = await customFetch.post(
+//         "/api/localisation/update",
+//         {
+//           latitude,
+//           longitude,
+//           utilisateur: {
+//             idUtilisateur: userId,
+//           },
+//         },
+//         {
+//           headers: {
+//             Authorization: `Bearer ${accessToken}`,
+//           },
+//           withCredentials: true,
+//         }
+//       );
+
+//       return response.data;
+//     } catch (error) {
+//       return thunkAPI.rejectWithValue(
+//         error.response?.data ||
+//           "Erreur lors de la mise à jour de la localisation"
+//       );
+//     }
+//   }
+// );
+
 export const updateUserLocation = createAsyncThunk(
   "localisation/updateUserLocation",
   async ({ latitude, longitude, userId }, thunkAPI) => {
@@ -22,14 +56,10 @@ export const updateUserLocation = createAsyncThunk(
         {
           latitude,
           longitude,
-          utilisateur: {
-            idUtilisateur: userId,
-          },
+          utilisateur: { idUtilisateur: userId },
         },
         {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+          headers: { Authorization: `Bearer ${accessToken}` },
           withCredentials: true,
         }
       );

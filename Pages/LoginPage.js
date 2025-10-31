@@ -36,13 +36,28 @@ const LoginPage = ({ navigation }) => {
     }
 
     dispatch(setNormalLogin());
+
     dispatch(loginUser({ email, motDePasse: password }))
       .unwrap()
-      .then(async () => {
-        // ✅ Sauvegarde du statut de connexion
-        await AsyncStorage.setItem("isLoggedIn", "true");
+      .then(async (response) => {
+        console.log("✅ Réponse backend :", response);
 
-        // ✅ Redirection sans retour arrière
+        // Exemple de retour : { accessToken: "xxxxx" }
+        const token = response.accessToken;
+
+        if (!token) {
+          console.warn("⚠️ Aucun token reçu !");
+          return;
+        }
+
+        // ✅ On sauvegarde les infos en local
+        await AsyncStorage.setItem("isLoggedIn", "true");
+        await AsyncStorage.setItem("token", token);
+
+        // On peut aussi sauvegarder l'email de l'utilisateur (utile pour fetch ses infos ensuite)
+        await AsyncStorage.setItem("email", email);
+
+        // ✅ Redirection vers Dashboard
         navigation.replace("Dashboard");
       })
       .catch((error) => {

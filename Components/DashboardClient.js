@@ -28,29 +28,31 @@ const DashboardClient = ({
 
   return (
     <ScrollView style={styles.content}>
+      {" "}
       <View style={styles.welcomeSection}>
         {isLoading ? (
           <Text style={styles.text}>Chargement...</Text>
         ) : (
           <>
+            {" "}
             <Text style={styles.greeting}>
-              Bonjour {userInfos?.genre === "Male" ? "Mr" : "Mme"}
-            </Text>
+              Bonjour {userInfos?.genre === "Male" ? "Mr" : "Mme"}{" "}
+            </Text>{" "}
             <Text style={styles.userName}>
               {userInfos?.nom && userInfos?.prenom
                 ? `${userInfos.nom} ${userInfos.prenom}`
-                : "Utilisateur"}
-            </Text>
+                : "Utilisateur"}{" "}
+            </Text>{" "}
             <Text style={styles.subtitle}>
-              Besoin de services chez vous sans sortir ?
+              Besoin de services chez vous sans sortir ?{" "}
             </Text>
             {isFinalUser && (
               <Text style={styles.userRole}>Utilisateur final</Text>
             )}
           </>
-        )}
+        )}{" "}
       </View>
-
+      ```
       {/* Barre de recherche */}
       <View style={styles.searchContainer}>
         <TextInput
@@ -62,7 +64,6 @@ const DashboardClient = ({
           <Ionicons name="search" size={24} style={styles.searchIcon} />
         </View>
       </View>
-
       {/* Bouton carte */}
       <TouchableOpacity
         style={styles.mapButton}
@@ -71,7 +72,6 @@ const DashboardClient = ({
         <Ionicons name="map" size={24} color="#fff" />
         <Text style={styles.mapButtonText}>Voir la carte des services</Text>
       </TouchableOpacity>
-
       {/* Liste des services */}
       <Text style={styles.sectionTitle}>Nos Services</Text>
       <View style={styles.servicesGrid}>
@@ -81,7 +81,7 @@ const DashboardClient = ({
               key={service.id}
               style={styles.serviceCard}
               onPress={() =>
-                navigation.navigate("Maps", {
+                navigation.navigate("PrestateurOnMapsScreen", {
                   selectedServiceId: service.id,
                 })
               }
@@ -112,10 +112,7 @@ const DashboardClient = ({
 };
 
 const styles = StyleSheet.create({
-  content: {
-    flex: 1,
-    padding: 20,
-  },
+  content: { flex: 1, padding: 20 },
   welcomeSection: {
     backgroundColor: "#fff",
     padding: 20,
@@ -127,22 +124,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  greeting: {
-    fontSize: 18,
-    color: "#333",
-    marginBottom: 5,
-  },
+  greeting: { fontSize: 18, color: "#333", marginBottom: 5 },
   userName: {
     fontSize: 26,
     fontWeight: "bold",
     color: "#8a47fa",
     marginBottom: 10,
   },
-  subtitle: {
-    fontSize: 14,
-    color: "#666",
-    marginBottom: 10,
-  },
+  subtitle: { fontSize: 14, color: "#666", marginBottom: 10 },
   userRole: {
     fontSize: 12,
     color: "#8a47fa",
@@ -153,10 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignSelf: "flex-start",
   },
-  searchContainer: {
-    position: "relative",
-    marginBottom: 20,
-  },
+  searchContainer: { position: "relative", marginBottom: 20 },
   searchInput: {
     backgroundColor: "#fff",
     paddingHorizontal: 50,
@@ -176,9 +162,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "center",
   },
-  searchIcon: {
-    color: "#666",
-  },
+  searchIcon: { color: "#666" },
   mapButton: {
     backgroundColor: "#8a47fa",
     flexDirection: "row",
@@ -216,10 +200,7 @@ const styles = StyleSheet.create({
     elevation: 3,
     position: "relative",
   },
-  serviceImage: {
-    width: "100%",
-    height: 120,
-  },
+  serviceImage: { width: "100%", height: 120 },
   serviceTextOverlay: {
     position: "absolute",
     top: 0,
@@ -230,18 +211,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.4)",
   },
-  serviceTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#fff",
-    textAlign: "center",
-  },
-  serviceLink: {
-    fontSize: 14,
-    color: "#fff",
-    marginTop: 5,
-    textAlign: "center",
-  },
+  serviceTitle: { fontSize: 16, fontWeight: "bold", color: "#fff" },
+  serviceLink: { fontSize: 14, color: "#fff", marginTop: 5 },
 });
 
 export default DashboardClient;

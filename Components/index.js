@@ -22,3 +22,6 @@ export { default as DashboardPrestataire } from "./DashboardPrestataire";
 export { default as GreetingText } from "./GreetingText";
 export { default as FooterNav } from "./FooterNav";
 export { default as ButtonAddServicePrestataire } from "./ButtonAddServicePrestataire";
+export { default as PositionSelector } from "./PositionSelector";
+export { default as SectionTitle } from "./SectionTitle";
+export { default as LocationItem } from "./LocationItem";
