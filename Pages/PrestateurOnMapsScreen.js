@@ -1,29 +1,68 @@
-import React from "react";
-import { View, Text, ScrollView, StyleSheet, Image } from "react-native";
+import React, { useState, useEffect } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  Image,
+  ActivityIndicator,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import PositionSelector from "../Components/PositionSelector";
+import * as Location from "expo-location";
+import { useDispatch, useSelector } from "react-redux";
 import SectionTitle from "../Components/SectionTitle";
 import LocationItem from "../Components/LocationItem";
+import PositionSelector from "../Components/PositionSelector";
+import { updateUserLocation } from "../Features/location/locationSlice";
 
 export default function PrestateurOnMapsScreen() {
-  const nearbyLocations = [
-    { title: "Hay hassani", subtitle: "Derb raja centre du centre" },
-    { title: "Derb Ghalaf", subtitle: "Anas Phone Store" },
-    { title: "Derb sultan", subtitle: "Allo Anas snack food" },
-    { title: "Derb milan", subtitle: "Mhamed smito 3lih" },
-  ];
+  const dispatch = useDispatch();
+  const { searchResults = [], isLoading } = useSelector(
+    (state) => state.localisation
+  );
+
+  const [selectedLocation, setSelectedLocation] = useState(null);
+
+  // Récupérer la position actuelle du téléphone
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        console.log("Permission refusée");
+        return;
+      }
+
+      const loc = await Location.getCurrentPositionAsync({});
+      const latitude = loc.coords.latitude;
+      const longitude = loc.coords.longitude;
+
+      dispatch(updateUserLocation({ latitude, longitude, userId: 1 }));
+    })();
+  }, []);
+
+  // Sélection d’une suggestion de position
+  const handleSelectLocation = (location) => {
+    setSelectedLocation(location);
+    dispatch(
+      updateUserLocation({
+        latitude: parseFloat(location.lat),
+        longitude: parseFloat(location.lon),
+        userId: 1,
+      })
+    );
+  };
+
+  const handleOpenMap = () => console.log("Carte ouverte !");
 
   return (
     <ScrollView style={styles.container}>
-      {/* En-tête avec effet mauve et logo */}
-      <View style={styles.headerContainer}>
+      {/* Header */}
+      {/* <View style={styles.headerContainer}>
         <LinearGradient
-          colors={["#8a47fa", "#b07bff"]}
+          colors={["rgba(105, 41, 216, 1)", "#b58df0ff"]}
           style={styles.headerBackground}
         >
           <View style={styles.headerContent}>
-            <View style={styles.circle1} />
-            <View style={styles.circle2} />
             <Image
               source={require("../assets/images/sg2.png")}
               style={styles.logo}
@@ -31,14 +70,19 @@ export default function PrestateurOnMapsScreen() {
             />
           </View>
         </LinearGradient>
-      </View>
+      </View> */}
 
       <View style={styles.body}>
         <Text style={styles.title}>Plombier</Text>
         <Text style={styles.subtitle}>Choisissez votre position</Text>
 
-        <PositionSelector />
+        {/* Sélecteur de position */}
+        <PositionSelector
+          onSelectLocation={handleSelectLocation}
+          onOpenMap={handleOpenMap}
+        />
 
+        {/* Domicile */}
         <SectionTitle icon="home-outline" title="à domicile" />
         <LocationItem
           icon="home"
@@ -46,77 +90,54 @@ export default function PrestateurOnMapsScreen() {
           subtitle="Bloc 206 Derb Houria"
         />
 
+        {/* Résultats dynamiques du search */}
         <SectionTitle icon="location-outline" title="à proximité" />
-        {nearbyLocations.map((item, index) => (
-          <LocationItem
-            key={index}
-            icon="location"
-            title={item.title}
-            subtitle={item.subtitle}
+        {isLoading ? (
+          <ActivityIndicator
+            size="large"
+            color="#6c3af0"
+            style={{ marginTop: 10 }}
           />
-        ))}
+        ) : searchResults.length > 0 ? (
+          searchResults.map((item) => (
+            <LocationItem
+              key={item.place_id}
+              icon="location"
+              title={item.name || "Lieu inconnu"}
+              subtitle={item.type ? `Type: ${item.type}` : ""}
+              onPress={() => handleSelectLocation(item)}
+            />
+          ))
+        ) : (
+          <Text style={styles.noResult}>Aucun lieu trouvé</Text>
+        )}
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-  },
+  container: { flex: 1, backgroundColor: "#fff" },
   headerContainer: {
-    height: 220,
+    height: 100,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
     overflow: "hidden",
   },
-  headerBackground: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  headerBackground: { flex: 1, justifyContent: "center", alignItems: "center" },
   headerContent: {
     position: "relative",
     alignItems: "center",
     justifyContent: "center",
   },
-  circle1: {
-    position: "absolute",
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: "rgba(255,255,255,0.15)",
-    top: 20,
-    left: -60,
-  },
-  circle2: {
-    position: "absolute",
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: "rgba(255,255,255,0.25)",
-    bottom: -30,
-    right: -40,
-  },
-  logo: {
-    width: 120,
-    height: 120,
-  },
-  body: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    marginBottom: 6,
-    color: "#000",
-  },
+  logo: { width: 120, height: 120 },
+  body: { paddingHorizontal: 20, paddingTop: 20 },
+  title: { fontSize: 28, fontWeight: "700", marginBottom: 6, color: "#000" },
   subtitle: {
     fontSize: 16,
     fontWeight: "500",
     color: "#333",
     marginBottom: 20,
   },
+  noResult: { color: "#777", marginTop: 10, fontStyle: "italic" },
 });

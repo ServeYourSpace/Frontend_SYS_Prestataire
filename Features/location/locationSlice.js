@@ -5,6 +5,7 @@ import { getUserFromStorage } from "../user/userSlice";
 // === État initial ===
 const initialState = {
   localisations: [],
+  searchResults: [],
   isLoading: false,
   error: null,
 };
@@ -99,6 +100,57 @@ export const getAllLocalisations = createAsyncThunk(
   }
 );
 
+// === Thunk : Récupérer les prestataires proches ===
+export const getPrestatairesProches = createAsyncThunk(
+  "localisation/getPrestatairesProches",
+  async ({ clientId, role, rayonKm = 5 }, thunkAPI) => {
+    try {
+      const storedUser = await getUserFromStorage();
+      const accessToken = storedUser?.accessToken;
+
+      const response = await customFetch.get(
+        `/api/localisation/prestataires-proches?clientId=${clientId}&role=${role}&rayonKm=${rayonKm}`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+          withCredentials: true,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data ||
+          "Erreur lors de la récupération des prestataires proches"
+      );
+    }
+  }
+);
+export const searchPlaces = createAsyncThunk(
+  "localisation/searchPlaces",
+  async (query, thunkAPI) => {
+    const storedUser = await getUserFromStorage();
+    const accessToken = storedUser?.accessToken;
+    try {
+      const response = await fetch(
+        `http://192.168.1.23:8087/api/localisation/search?query=Maroc Casablanca ${query}`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+          withCredentials: true,
+        }
+      );
+
+      const data = await response.json(); // JSON déjà parsé
+      return data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.message);
+    }
+  }
+);
+
 // === Slice ===
 const localisationSlice = createSlice({
   name: "localisation",
@@ -130,6 +182,30 @@ const localisationSlice = createSlice({
         state.localisations = action.payload;
       })
       .addCase(getAllLocalisations.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(getPrestatairesProches.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(getPrestatairesProches.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.localisations = action.payload; // tu peux aussi faire un champ `prestataires`
+      })
+      .addCase(getPrestatairesProches.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(searchPlaces.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(searchPlaces.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.searchResults = action.payload;
+      })
+      .addCase(searchPlaces.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload;
       });

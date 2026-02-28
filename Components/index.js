@@ -25,3 +25,7 @@ export { default as ButtonAddServicePrestataire } from "./ButtonAddServicePresta
 export { default as PositionSelector } from "./PositionSelector";
 export { default as SectionTitle } from "./SectionTitle";
 export { default as LocationItem } from "./LocationItem";
+export { default as ServibotInputText } from "./ServibotInputText";
+export { default as SuggestionBotton } from "./SuggestionBotton";
+export { default as ServiBot } from "./ServiBot";
+export { default as TypingText } from "./TypingText";

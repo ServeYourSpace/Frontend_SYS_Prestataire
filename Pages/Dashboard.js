@@ -17,9 +17,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import { DashboardClient, DashboardPrestataire, SideBar } from "../Components";
-import { getAllServices } from "../Features/services/servicesSlice";
+// import { getAllServices } from "../Features/services/servicesSlice";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { updateUserLocation } from "../Features/location/locationSlice";
+import ServiBot from "../Components/ServiBot";
 
 const Dashboard = () => {
   const [sidebarVisible, setSidebarVisible] = useState(false);
@@ -30,7 +31,7 @@ const Dashboard = () => {
   const { userInfos, isLoading, isFinalUser } = useSelector(
     (state) => state.user
   );
-  const { services } = useSelector((state) => state.services);
+  // const { services } = useSelector((state) => state.services);
 
   // Vérification connexion
   // useEffect(() => {
@@ -49,14 +50,14 @@ const Dashboard = () => {
   // Récupération user + services
   useEffect(() => {
     dispatch(fetchUser());
-    dispatch(getAllServices());
+    // dispatch(getAllServices());
   }, [dispatch]);
   useEffect(() => {
     const fetchUser = async () => {
       const token = await AsyncStorage.getItem("token");
       const email = await AsyncStorage.getItem("email");
-      console.log("👤 Utilisateur connecté :", email);
-      console.log("🔑 Token JWT :", token);
+      // console.log("👤 Utilisateur connecté :", email);
+      // console.log("🔑 Token JWT :", token);
     };
 
     fetchUser();
@@ -79,7 +80,7 @@ const Dashboard = () => {
         const latitude = location.coords.latitude;
         const longitude = location.coords.longitude;
 
-        console.log("📍 Position actuelle :", latitude, longitude);
+        // console.log("📍 Position actuelle :", latitude, longitude);
 
         const userData = await AsyncStorage.getItem("user");
         const user = userData ? JSON.parse(userData) : null;
@@ -205,6 +206,9 @@ const Dashboard = () => {
             </TouchableOpacity>
           </View>
         )}
+        <View style={[styles.serviBotWrapper, sidebarVisible && { zIndex: 0 }]}>
+          <ServiBot />
+        </View>
 
         {/* Dashboard selon type utilisateur */}
         {userInfos?.typeUtilisateur === "PRESTATAIRE" ? (
@@ -214,7 +218,7 @@ const Dashboard = () => {
             userInfos={userInfos}
             isLoading={isLoading}
             isFinalUser={isFinalUser}
-            services={services}
+            // services={services}
             navigation={navigation}
           />
         )}
@@ -225,7 +229,10 @@ const Dashboard = () => {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#f5f5f5" },
-  container: { flex: 1, position: "relative" },
+  container: {
+    flex: 1,
+    position: "relative",
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -248,7 +255,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     overflow: "hidden",
   },
-  profilePhoto: { width: "100%", height: "100%", borderRadius: 20 },
+  profilePhoto: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 20,
+  },
   profileInitialBackground: {
     backgroundColor: "#8a47fa",
     width: "100%",
@@ -263,13 +274,28 @@ const styles = StyleSheet.create({
     height: "100%",
     zIndex: 100,
   },
+  serviBotWrapper: {
+    position: "absolute",
+    bottom: 20,
+    right: 20,
+    zIndex: 50, // normal (au-dessus du dashboard)
+  },
+
   sidebarOverlay: {
     flexDirection: "row",
     width: "100%",
     height: "100%",
     backgroundColor: "rgba(0,0,0,0.4)",
   },
-  sidebarContainer: { width: "70%", height: "100%", backgroundColor: "#fff" },
+  sidebarContainer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    zIndex: 999,
+  },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.3)",
@@ -320,6 +346,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginLeft: 8,
   },
+
   cancelButtonText: { color: "#5E17EB", fontWeight: "bold", fontSize: 16 },
   menuButton: {},
   rightIconButton: {},

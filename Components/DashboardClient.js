@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -10,15 +10,19 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import Modal from "react-native-modal"; // 👈 à installer : npm i react-native-modal
 import { url } from "../utils/axios";
+import { PrestateurOnMapsScreen } from "../Pages";
 
 const DashboardClient = ({
-  userInfos,
-  isLoading,
-  isFinalUser,
-  services,
+  userInfos = {},
+  isLoading = false,
+  isFinalUser = false,
+  services = [],
   navigation,
 }) => {
+  const [isMapVisible, setIsMapVisible] = useState(false);
+
   const getInitials = () => {
     if (userInfos?.nom && userInfos?.prenom) {
       return userInfos.nom[0].toUpperCase() + userInfos.prenom[0].toUpperCase();
@@ -27,92 +31,110 @@ const DashboardClient = ({
   };
 
   return (
-    <ScrollView style={styles.content}>
-      {" "}
-      <View style={styles.welcomeSection}>
-        {isLoading ? (
-          <Text style={styles.text}>Chargement...</Text>
-        ) : (
-          <>
-            {" "}
-            <Text style={styles.greeting}>
-              Bonjour {userInfos?.genre === "Male" ? "Mr" : "Mme"}{" "}
-            </Text>{" "}
-            <Text style={styles.userName}>
-              {userInfos?.nom && userInfos?.prenom
-                ? `${userInfos.nom} ${userInfos.prenom}`
-                : "Utilisateur"}{" "}
-            </Text>{" "}
-            <Text style={styles.subtitle}>
-              Besoin de services chez vous sans sortir ?{" "}
-            </Text>
-            {isFinalUser && (
-              <Text style={styles.userRole}>Utilisateur final</Text>
-            )}
-          </>
-        )}{" "}
-      </View>
-      ```
-      {/* Barre de recherche */}
-      <View style={styles.searchContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Rechercher un service..."
-          placeholderTextColor="#999"
-        />
-        <View style={styles.searchIconContainer}>
-          <Ionicons name="search" size={24} style={styles.searchIcon} />
+    <View style={{ flex: 1 }}>
+      {/* === CONTENU PRINCIPAL === */}
+      <ScrollView style={styles.content}>
+        <View style={styles.welcomeSection}>
+          {isLoading ? (
+            <Text style={styles.text}>Chargement...</Text>
+          ) : (
+            <>
+              <Text style={styles.greeting}>
+                Bonjour {userInfos?.genre === "Male" ? "Mr" : "Mme"}
+              </Text>
+              <Text style={styles.userName}>
+                {userInfos?.nom && userInfos?.prenom
+                  ? `${userInfos.nom} ${userInfos.prenom}`
+                  : "Utilisateur"}
+              </Text>
+              <Text style={styles.subtitle}>
+                Besoin de services chez vous sans sortir ?
+              </Text>
+              {isFinalUser && (
+                <Text style={styles.userRole}>Utilisateur final</Text>
+              )}
+            </>
+          )}
         </View>
-      </View>
-      {/* Bouton carte */}
-      <TouchableOpacity
-        style={styles.mapButton}
-        onPress={() => navigation.navigate("Maps")}
-      >
-        <Ionicons name="map" size={24} color="#fff" />
-        <Text style={styles.mapButtonText}>Voir la carte des services</Text>
-      </TouchableOpacity>
-      {/* Liste des services */}
-      <Text style={styles.sectionTitle}>Nos Services</Text>
-      <View style={styles.servicesGrid}>
-        {services.length > 0 ? (
-          services.map((service) => (
-            <TouchableOpacity
-              key={service.id}
-              style={styles.serviceCard}
-              onPress={() =>
-                navigation.navigate("PrestateurOnMapsScreen", {
-                  selectedServiceId: service.id,
-                })
-              }
-            >
-              <Image
-                source={{
-                  uri: `${url}/assets/servicesImages/${service.serviceImage}`,
-                }}
-                style={styles.serviceImage}
-              />
-              <LinearGradient
-                colors={["transparent", "rgba(0,0,0,0.8)"]}
-                style={styles.serviceTextOverlay}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
+
+        {/* Barre de recherche */}
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Rechercher un service..."
+            placeholderTextColor="#999"
+          />
+          <View style={styles.searchIconContainer}>
+            <Ionicons name="search" size={24} style={styles.searchIcon} />
+          </View>
+        </View>
+
+        {/* Bouton carte */}
+        <TouchableOpacity
+          style={styles.mapButton}
+          onPress={() => navigation.navigate("Maps")}
+        >
+          <Ionicons name="map" size={24} color="#fff" />
+          <Text style={styles.mapButtonText}>Voir la carte des services</Text>
+        </TouchableOpacity>
+
+        {/* Liste des services */}
+        <Text style={styles.sectionTitle}>Nos Services</Text>
+        <View style={styles.servicesGrid}>
+          {Array.isArray(services) && services.length > 0 ? (
+            services.map((service) => (
+              <TouchableOpacity
+                key={service.id}
+                style={styles.serviceCard}
+                onPress={() => setIsMapVisible(true)} // 👈 même effet
               >
-                <Text style={styles.serviceTitle}>{service.nom}</Text>
-                <Text style={styles.serviceLink}>Voir plus →</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-          ))
-        ) : (
-          <Text>Aucun service disponible.</Text>
-        )}
-      </View>
-    </ScrollView>
+                <Image
+                  source={{
+                    uri: `${url}/assets/servicesImages/${service.serviceImage}`,
+                  }}
+                  style={styles.serviceImage}
+                />
+                <LinearGradient
+                  colors={["transparent", "rgba(0,0,0,0.8)"]}
+                  style={styles.serviceTextOverlay}
+                >
+                  <Text style={styles.serviceTitle}>{service.nom}</Text>
+                  <Text style={styles.serviceLink}>Voir plus →</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <Text>Aucun service disponible.</Text>
+          )}
+        </View>
+      </ScrollView>
+
+      {/* === MODAL (BOTTOM SHEET STYLE YANGO) === */}
+      <Modal
+        isVisible={isMapVisible}
+        style={styles.modalContainer}
+        onBackdropPress={() => setIsMapVisible(false)} // ferme en cliquant dehors
+        swipeDirection="down"
+        onSwipeComplete={() => setIsMapVisible(false)}
+        backdropOpacity={0.5} // 👈 fond noir transparent
+        animationIn="slideInUp"
+        animationOut="slideOutDown"
+        useNativeDriver
+      >
+        <View style={styles.modalContent}>
+          <View style={styles.modalHandle} />
+          <PrestateurOnMapsScreen />
+        </View>
+      </Modal>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  content: { flex: 1, padding: 20 },
+  content: {
+    flex: 1,
+    padding: 20,
+  },
   welcomeSection: {
     backgroundColor: "#fff",
     padding: 20,
@@ -124,14 +146,22 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  greeting: { fontSize: 18, color: "#333", marginBottom: 5 },
+  greeting: {
+    fontSize: 18,
+    color: "#333",
+    marginBottom: 5,
+  },
   userName: {
     fontSize: 26,
     fontWeight: "bold",
     color: "#8a47fa",
     marginBottom: 10,
   },
-  subtitle: { fontSize: 14, color: "#666", marginBottom: 10 },
+  subtitle: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 10,
+  },
   userRole: {
     fontSize: 12,
     color: "#8a47fa",
@@ -142,7 +172,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignSelf: "flex-start",
   },
-  searchContainer: { position: "relative", marginBottom: 20 },
+  searchContainer: {
+    position: "relative",
+    marginBottom: 20,
+  },
   searchInput: {
     backgroundColor: "#fff",
     paddingHorizontal: 50,
@@ -162,7 +195,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "center",
   },
-  searchIcon: { color: "#666" },
+  searchIcon: {
+    color: "#666",
+  },
   mapButton: {
     backgroundColor: "#8a47fa",
     flexDirection: "row",
@@ -200,7 +235,10 @@ const styles = StyleSheet.create({
     elevation: 3,
     position: "relative",
   },
-  serviceImage: { width: "100%", height: 120 },
+  serviceImage: {
+    width: "100%",
+    height: 120,
+  },
   serviceTextOverlay: {
     position: "absolute",
     top: 0,
@@ -211,8 +249,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.4)",
   },
-  serviceTitle: { fontSize: 16, fontWeight: "bold", color: "#fff" },
-  serviceLink: { fontSize: 14, color: "#fff", marginTop: 5 },
+  serviceTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#fff",
+    textAlign: "center",
+  },
+  serviceLink: {
+    fontSize: 14,
+    color: "#fff",
+    marginTop: 5,
+    textAlign: "center",
+  },
+
+  // === Modal styles ===
+  modalContainer: {
+    justifyContent: "flex-end",
+    margin: 0, // occupe tout l’écran
+  },
+  modalContent: {
+    height: "90%", // 👈 hauteur du panneau
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    overflow: "hidden",
+  },
+  modalHandle: {
+    width: 60,
+    height: 5,
+    backgroundColor: "#ccc",
+    borderRadius: 3,
+    alignSelf: "center",
+    marginVertical: 10,
+  },
 });
 
 export default DashboardClient;

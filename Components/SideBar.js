@@ -19,10 +19,6 @@ const Sidebar = ({ onClose }) => {
 
   const { userInfos } = useSelector((state) => state.user);
 
-  useEffect(() => {
-    dispatch(fetchUser());
-  }, [dispatch]);
-
   const menuItems = [
     { id: 1, title: "Acceuille", icon: "home", route: "Home" },
     { id: 2, title: "Recherche", icon: "search", route: "Search" },
@@ -134,10 +130,24 @@ const Sidebar = ({ onClose }) => {
 
 const styles = StyleSheet.create({
   container: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
     width: 280,
-    height: "100%",
     backgroundColor: "#6200ee",
+    zIndex: 1000,
   },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    zIndex: 999,
+  },
+
   scrollContainer: {
     flex: 1,
   },

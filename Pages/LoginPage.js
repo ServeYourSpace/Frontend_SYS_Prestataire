@@ -11,6 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser, setNormalLogin } from "../Features/user/userSlice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { showError, showSuccess } from "../utils/toast";
 
 const LoginPage = ({ navigation }) => {
   const dispatch = useDispatch();
@@ -21,51 +22,56 @@ const LoginPage = ({ navigation }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleLogin = () => {
-    setError("");
-
+  const handleLogin = async () => {
     if (!email || !password) {
-      setError("Veuillez remplir tous les champs.");
+      showError("Champs requis", "Veuillez remplir tous les champs.");
       return;
     }
 
     const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
     if (!emailRegex.test(email)) {
-      setError("L'email est invalide.");
+      showError("Email invalide", "Veuillez entrer une adresse email valide.");
       return;
     }
 
     dispatch(setNormalLogin());
 
-    dispatch(loginUser({ email, motDePasse: password }))
-      .unwrap()
-      .then(async (response) => {
-        console.log("✅ Réponse backend :", response);
+    try {
+      const response = await dispatch(
+        loginUser({ email, motDePasse: password }),
+      ).unwrap();
 
-        // Exemple de retour : { accessToken: "xxxxx" }
-        const token = response.accessToken;
+      // 🔹 Backend Spring renvoie seulement accessToken si tout va bien
+      const { accessToken } = response;
 
-        if (!token) {
-          console.warn("⚠️ Aucun token reçu !");
-          return;
-        }
+      if (!accessToken) {
+        showError("Erreur serveur", "Aucun token reçu.");
+        return;
+      }
 
-        // ✅ On sauvegarde les infos en local
-        await AsyncStorage.setItem("isLoggedIn", "true");
-        await AsyncStorage.setItem("token", token);
+      await AsyncStorage.setItem("isLoggedIn", "true");
+      await AsyncStorage.setItem("token", accessToken);
+      await AsyncStorage.setItem("email", email);
 
-        // On peut aussi sauvegarder l'email de l'utilisateur (utile pour fetch ses infos ensuite)
-        await AsyncStorage.setItem("email", email);
+      showSuccess("Connexion réussie", "Bienvenue sur ServiGo");
 
-        // ✅ Redirection vers Dashboard
+      setTimeout(() => {
         navigation.replace("Dashboard");
-      })
-      .catch((error) => {
-        console.log("Erreur de connexion:", error.response?.data || error);
-        setError("Erreur de connexion, veuillez réessayer.");
-      });
-  };
+      }, 800);
+    } catch (err) {
+      // 🔹 Ici err est exactement ce que tu as passé à rejectWithValue
+      const message = err || "Erreur de connexion, veuillez réessayer.";
 
+      // 🔹 Si tu veux, tu peux parser le message pour 401/402
+      if (message.includes("Compte n'existe pas")) {
+        showError("Compte inexistant", message);
+      } else if (message.includes("Mot de passe incorrect")) {
+        showError("Mot de passe incorrect", message);
+      } else {
+        showError("Erreur de connexion", message);
+      }
+    }
+  };
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />

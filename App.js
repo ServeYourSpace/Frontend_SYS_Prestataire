@@ -8,7 +8,6 @@ import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import { Provider, useDispatch } from "react-redux";
 import { store } from "./store";
-
 import {
   AccueillePage,
   Dashboard,
@@ -20,7 +19,11 @@ import {
 } from "./Pages";
 
 import { updateUserLocation } from "./Features/location/locationSlice";
-import { UseAutoLocation } from "./Components";
+import { ServiBot, UseAutoLocation } from "./Components";
+
+import ServiBotPage from "./Pages/ServiBotPage";
+import Toast, { BaseToast, ErrorToast } from "react-native-toast-message";
+import { ToastConfig } from "./Components/ToastConfig";
 
 const Stack = createStackNavigator();
 
@@ -55,7 +58,7 @@ const LocationHandler = () => {
         if (status !== "granted") {
           Alert.alert(
             "Localisation désactivée",
-            "Veuillez activer la localisation pour être visible sur la carte."
+            "Veuillez activer la localisation pour être visible sur la carte.",
           );
           return;
         }
@@ -71,14 +74,14 @@ const LocationHandler = () => {
             latitude,
             longitude,
             userId: storedUser.idUtilisateur,
-          })
+          }),
         );
 
-        console.log("✅ Localisation mise à jour :", latitude, longitude);
+        // console.log("✅ Localisation mise à jour :", latitude, longitude);
       } catch (err) {
         console.error(
           "Erreur lors de la mise à jour de la localisation :",
-          err
+          err,
         );
       }
     };
@@ -110,8 +113,10 @@ export default function App() {
             name="PrestateurOnMapsScreen"
             component={PrestateurOnMapsScreen}
           />
+          <Stack.Screen name="ServiBotPage" component={ServiBotPage} />
         </Stack.Navigator>
       </NavigationContainer>
+      <Toast config={ToastConfig} ref={(ref) => Toast.setRef(ref)} />
     </Provider>
   );
 }

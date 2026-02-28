@@ -67,20 +67,20 @@ export const signUpUser = createAsyncThunk(
       }
 
       const resp = await customFetch.post(
-        "/api/v1/utilisateur/addUtilisateur",
+        "/api/utilisateur/addUtilisateur",
         formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
 
       return resp.data;
     } catch (error) {
       console.error(
         "Erreur API signup:",
-        error.response?.data || error.message
+        error.response?.data || error.message,
       );
       const errorMessage =
         error.response?.data?.message ||
@@ -89,7 +89,7 @@ export const signUpUser = createAsyncThunk(
         "Erreur lors de l'inscription";
       return thunkAPI.rejectWithValue(errorMessage);
     }
-  }
+  },
 );
 
 // LOGIN
@@ -108,7 +108,7 @@ export const loginUser = createAsyncThunk(
         "Erreur de connexion";
       return thunkAPI.rejectWithValue(errorMessage);
     }
-  }
+  },
 );
 
 // FETCH USER INFOS
@@ -125,22 +125,22 @@ export const fetchUser = createAsyncThunk(
       }
       // Ajout du header Authorization avec le Bearer Token
       const resp = await customFetch.get(
-        `/api/v1/utilisateur/user-info?idUtilisateur=${userId}`,
+        `/api/utilisateur/user-info?idUtilisateur=${userId}`,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`, // Utilisation de l'Access Token pour l'authentification
           },
           withCredentials: true, // Inclure les cookies si nécessaire
-        }
+        },
       );
 
       return resp.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response?.data?.msg || "Erreur fetch user"
+        error.response?.data?.msg || "Erreur fetch user",
       );
     }
-  }
+  },
 );
 
 // export const uploadImage = createAsyncThunk(

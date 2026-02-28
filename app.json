@@ -3,9 +3,42 @@
     "name": "serviGo_frontEnd",
     "slug": "serviGo_frontEnd",
     "version": "1.0.0",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
+
     "android": {
-      "package": "com.anonymous.serviGo_frontEnd"
-    }
+      "package": "com.anonymous.serviGo_frontEnd",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
+        }
+      }
+    },
+
+    "ios": {
+      "config": {
+        "googleMapsApiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Cette application a besoin de votre position pour afficher les prestataires autour de vous.",
+        "NSLocationAlwaysUsageDescription": "Votre position est utilisée pour localiser les services à proximité, même si l'application est en arrière-plan.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Votre localisation est utilisée pour fournir des services précis."
+      }
+    },
+
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ]
+    ]
   }
 }
