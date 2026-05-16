@@ -7,6 +7,7 @@ const GreetingText = () => {
 
   return (
     <View style={styles.container}>
+      {/* <Text>{userInfos}</Text> */}
       <Text style={styles.greeting}>Bonjour !{"\n"}chère partenaire</Text>
       {userInfos?.prenom && (
         <Text style={styles.subtext}>
@@ -20,6 +21,7 @@ const GreetingText = () => {
 
 const styles = StyleSheet.create({
   container: {
+    marginTop: 30,
     marginLeft: 16,
     marginRight: 16,
     marginBottom: 10,

@@ -13,14 +13,15 @@ import SuggestionBotton from "../Components/SuggestionBotton";
 import ServibotInputText from "../Components/ServibotInputText";
 import { useDispatch, useSelector } from "react-redux";
 import { sendMessageToBot } from "../Features/serviBot/serviBotSlice";
-import { TypingText } from "../Components";
 import { useNavigation } from "@react-navigation/native";
+import { TypingText } from "../Components";
+import TypeWriter from "react-native-typewriter";
 
 export default function ServiBotPage() {
   const dispatch = useDispatch();
   const { messages } = useSelector((state) => state.serviBot);
   const flatListRef = useRef(null);
-
+  const [botTyping, setBotTyping] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [showSRobot, setShowSRobot] = useState(true);
   const [showScrollDown, setShowScrollDown] = useState(false);
@@ -36,10 +37,17 @@ export default function ServiBotPage() {
 
   const handleSendMessage = (message) => {
     if (!message.trim()) return;
+
     setShowSuggestions(false);
     setShowSRobot(false);
-    dispatch(sendMessageToBot(message));
+
+    setBotTyping(true); // le bot commence à écrire
+
+    dispatch(sendMessageToBot(message)).then(() => {
+      setBotTyping(false); // réponse reçue
+    });
   };
+
   const scrollToBottom = (animated = true) => {
     flatListRef.current?.scrollToEnd({ animated });
   };
@@ -91,9 +99,13 @@ export default function ServiBotPage() {
         <FlatList
           ref={flatListRef}
           data={messages}
-          keyExtractor={(_, index) => index.toString()}
+          keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             const isUser = item.from === "user";
+
+            // Récupération sécurisée du texte
+            const messageText = String(item?.text ?? "");
+
             return (
               <View
                 style={[
@@ -108,33 +120,28 @@ export default function ServiBotPage() {
                   ]}
                 >
                   {isUser ? (
-                    <Text style={styles.userText}>{item.text}</Text>
-                  ) : (
-                    <TypingText
-                      text={item.text}
-                      speed={30}
+                    <Text style={styles.userText}>{messageText}</Text>
+                  ) : messageText ? (
+                    <TypeWriter
+                      typing={1} // commence l'animation
+                      maxDelay={50} // vitesse de frappe (ms par caractère)
+                      initialDelay={100} // délai avant de commencer
                       style={styles.botText}
-                    />
-                  )}
+                    >
+                      {messageText}
+                    </TypeWriter>
+                  ) : null}
                 </View>
               </View>
             );
           }}
           contentContainerStyle={styles.chatContent}
           onContentSizeChange={() =>
-            flatListRef.current?.scrollToEnd({ animated: false })
+            flatListRef.current?.scrollToEnd({ animated: true })
           }
-          onScroll={({ nativeEvent }) => {
-            const { layoutMeasurement, contentOffset, contentSize } =
-              nativeEvent;
-
-            const isAtBottom =
-              layoutMeasurement.height + contentOffset.y >=
-              contentSize.height - 20;
-
-            setShowScrollDown(!isAtBottom);
-          }}
           scrollEventThrottle={16}
+          removeClippedSubviews={false}
+          initialNumToRender={20}
         />
         {/* Flèche scroll down */}
         {showScrollDown && (

@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import customFetch from "../../utils/axios";
 import { jwtDecode } from "jwt-decode";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { all } from "axios";
 
 // === Fonctions de gestion AsyncStorage ===
 export const addUserToStorage = async (user) => {
@@ -32,14 +33,17 @@ export const getUserFromStorage = async () => {
 
 // === État initial ===
 const initialState = {
-  isLoading: false,
+  isLoading: true,
   user: null,
+  allServices: null,
+  prestateurServices: [],
   userInfos: null,
   googleUser: null,
   error: null,
   isFinalUser: false,
   isGoogleLogin: false,
   profile: null,
+  clientAccepted: null,
   // uploadedPhoto: null,
 };
 
@@ -93,11 +97,29 @@ export const signUpUser = createAsyncThunk(
 );
 
 // LOGIN
+// export const loginUser = createAsyncThunk(
+//   "user/loginUser",
+//   async (user, thunkAPI) => {
+//     try {
+//       const resp = await customFetch.post("/auth/login", user);
+//       return resp.data;
+//     } catch (error) {
+//       console.error("Erreur API login:", error.response?.data || error.message);
+//       const errorMessage =
+//         error.response?.data?.message ||
+//         error.response?.data?.error ||
+//         error.message ||
+//         "Erreur de connexion";
+//       return thunkAPI.rejectWithValue(errorMessage);
+//     }
+//   },
+// );
+
 export const loginUser = createAsyncThunk(
   "user/loginUser",
   async (user, thunkAPI) => {
     try {
-      const resp = await customFetch.post("/auth/login", user);
+      const resp = await customFetch.post("/auth/login/prestataire", user);
       return resp.data;
     } catch (error) {
       console.error("Erreur API login:", error.response?.data || error.message);
@@ -110,7 +132,6 @@ export const loginUser = createAsyncThunk(
     }
   },
 );
-
 // FETCH USER INFOS
 export const fetchUser = createAsyncThunk(
   "user/fetchUser",
@@ -133,6 +154,7 @@ export const fetchUser = createAsyncThunk(
           withCredentials: true, // Inclure les cookies si nécessaire
         },
       );
+      // console.log("User infos récupérées :", resp.data);
 
       return resp.data;
     } catch (error) {
@@ -143,6 +165,30 @@ export const fetchUser = createAsyncThunk(
   },
 );
 
+// get prestateur services to hide the elements of services
+export const getPrestateurServices = createAsyncThunk(
+  "prestateur/getServices",
+  async (_, { rejectWithValue }) => {
+    const storedUser = await getUserFromStorage(); // Récupérer l'utilisateur depuis AsyncStorage
+    const userId = storedUser?.userId;
+    const accessToken = storedUser?.accessToken; // Récupérer le token d'accès
+    try {
+      const response = await customFetch.get(
+        `/api/utilisateur/${userId}/services`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`, // Utilisation de l'Access Token pour l'authentification
+          },
+          withCredentials: true, // Inclure les cookies si nécessaire
+        },
+      );
+
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Error fetching services");
+    }
+  },
+);
 // export const uploadImage = createAsyncThunk(
 //   "user/uploadImage",
 //   async (fileUri, thunkAPI) => {
@@ -180,6 +226,34 @@ export const fetchUser = createAsyncThunk(
 //     }
 //   }
 // );
+
+export const fetchClientAccepted = createAsyncThunk(
+  "user/fetchClientAccepted",
+  async (idClientAccepted, thunkAPI) => {
+    const storedUser = await getUserFromStorage(); // Récupérer l'utilisateur depuis AsyncStorage
+    // const userId = storedUser?.userId;
+    const accessToken = storedUser?.accessToken; // Récupérer le token d'accès
+
+    try {
+      const resp = await customFetch.get(
+        `/api/utilisateur/user-info?idUtilisateur=${idClientAccepted}`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`, // Utilisation de l'Access Token pour l'authentification
+          },
+          withCredentials: true, // Inclure les cookies si nécessaire
+        },
+      );
+      // console.log("User infos récupérées :", resp.data);
+      console.log("Client accepté :", resp.data);
+      return resp.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.msg || "Erreur fetch user",
+      );
+    }
+  },
+);
 
 // === Slice utilisateur ===
 const userSlice = createSlice({
@@ -254,14 +328,41 @@ const userSlice = createSlice({
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.userInfos = action.payload;
-        state.isFinalUser =
-          action.payload.typeUtilisateur === "PRESTATEUR_CLIENT";
+        // state.isFinalUser = action.payload.typeUtilisateur === "PRESTATEUR";
       })
       .addCase(fetchUser.rejected, (state, action) => {
         state.isLoading = false;
         state.error = true;
         state.message = action.payload || "Erreur inconnue";
-        console.log("rejcted");
+        console.log("rejcted " + state.message);
+      })
+      .addCase(fetchClientAccepted.pending, (state) => {
+        state.isLoading = true;
+        state.error = false;
+        state.message = "";
+      })
+      .addCase(fetchClientAccepted.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.clientAccepted = action.payload;
+        state.isFinalUser = action.payload.typeUtilisateur === "PRESTATEUR";
+      })
+      .addCase(fetchClientAccepted.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = true;
+        state.message = action.payload || "Erreur inconnue";
+        console.log("rejcted " + state.message);
+      })
+      .addCase(getPrestateurServices.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(getPrestateurServices.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.prestateurServices = action.payload;
+      })
+      .addCase(getPrestateurServices.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload || "Erreur inconnue";
       });
     // .addCase(uploadImage.pending, (state) => {
     //   state.isLoading = true;

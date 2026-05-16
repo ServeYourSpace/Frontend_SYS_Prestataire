@@ -9,6 +9,7 @@ export default function ServibotInputText() {
 
   const sendMessage = () => {
     if (!message.trim()) return;
+    console.log("this is the message : " + message);
     dispatch(sendMessageToBot(message));
     setMessage("");
   };

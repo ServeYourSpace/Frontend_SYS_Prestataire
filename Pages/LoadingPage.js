@@ -13,13 +13,13 @@ export default function LoadingPage() {
         toValue: 1,
         duration: 3000,
         useNativeDriver: true,
-      })
+      }),
     ).start();
 
     const checkUser = async () => {
       try {
         const token = await AsyncStorage.getItem("token");
-        console.log("Token existant :", token);
+        // console.log("Token existant :", token);
 
         // Redirection selon token
         if (token) {

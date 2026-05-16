@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,76 +10,99 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
+import { useSelector, useDispatch } from "react-redux";
+import { getAllServices } from "../Features/services/servicesSlice";
+import { getPrestateurServices } from "../Features/user/userSlice";
 
 if (Platform.OS === "android") {
   UIManager.setLayoutAnimationEnabledExperimental &&
     UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const services = [
-  {
-    id: 1,
-    title: "Plombier",
-    subtitle: "+100 plombiers confirmés",
-    icon: "construct",
-    description:
-      "Installation, réparation et entretien des systèmes de plomberie.",
+// 🎨 Config UI
+const serviceUIConfig = {
+  Plombier: {
+    icon: "brush",
     gradient: ["#8B5CF6", "#7C3AED"],
   },
-  {
-    id: 2,
-    title: "Électricien",
-    subtitle: "+100 Électriciens confirmés",
+  Electricien: {
     icon: "flash",
-    description:
-      "Intervention sur les installations électriques domestiques et industrielles.",
     gradient: ["#A855F7", "#7C3AED"],
   },
-  {
-    id: 3,
-    title: "Peintre",
-    subtitle: "+100 Peintres confirmés",
+  Peintre: {
     icon: "brush",
-    description:
-      "Travaux de peinture intérieure et extérieure, décoration murale.",
     gradient: ["#8B5CF6", "#A855F7"],
   },
-  {
-    id: 4,
-    title: "Jardinier",
-    subtitle: "+100 Jardiniers confirmés",
+  Jardinier: {
     icon: "leaf",
-    description: "Entretien de jardins, taille, arrosage, plantations.",
     gradient: ["#7C3AED", "#8B5CF6"],
   },
-  {
-    id: 5,
-    title: "Femme de ménage",
-    subtitle: "+100 Femmes de ménage confirmées",
+  "Femme de ménage": {
     icon: "sparkles",
-    description: "Nettoyage, entretien, repassage, et ménage à domicile.",
     gradient: ["#A855F7", "#8B5CF6"],
   },
-];
+};
 
 const CardService = () => {
   const [expandedCardId, setExpandedCardId] = useState(null);
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
+  const { services, isLoading } = useSelector((state) => state.services);
+  const { prestateurServices } = useSelector((state) => state.user);
+
+  // 🚀 Fetch API
+  useEffect(() => {
+    dispatch(getAllServices());
+    dispatch(getPrestateurServices()); // 👈 id prestataire
+  }, []);
+  const disabledServiceNames =
+    prestateurServices?.map((s) => s.nom?.trim().toLowerCase()) || [];
+
+  // 🔥 Mapper API → UI
+  const formattedServices = services.map((service) => {
+    const config = serviceUIConfig[service.nom] || {};
+
+    const isDisabled = disabledServiceNames.includes(
+      service.nom?.trim().toLowerCase(),
+    );
+
+    return {
+      id: service.id,
+      title: service.nom,
+      subtitle: `+100 ${service.nom}s confirmés`,
+      description: service.description || "Service professionnel disponible",
+      icon: config.icon || "construct",
+      gradient: config.gradient || ["#8B5CF6", "#7C3AED"],
+      disabled: isDisabled,
+    };
+  });
 
   const toggleExpand = (id) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpandedCardId(expandedCardId === id ? null : id);
   };
 
+  if (isLoading) {
+    return (
+      <Text style={{ textAlign: "center", marginTop: 20 }}>Chargement...</Text>
+    );
+  }
+
   return (
     <View style={styles.listContainer}>
-      {services.map((service) => {
+      {formattedServices.map((service) => {
         const isExpanded = expandedCardId === service.id;
+
         return (
           <TouchableOpacity
             key={service.id}
-            style={styles.cardContainer}
-            activeOpacity={0.95}
-            onPress={() => toggleExpand(service.id)}
+            style={[styles.cardContainer, service.disabled && { opacity: 0.6 }]}
+            activeOpacity={service.disabled ? 1 : 0.95}
+            onPress={() => {
+              if (service.disabled) return;
+              toggleExpand(service.id);
+            }}
           >
             <LinearGradient
               colors={service.gradient}
@@ -91,8 +114,10 @@ const CardService = () => {
                 <View style={styles.iconContainer}>
                   <Ionicons name={service.icon} size={20} color="#8B5CF6" />
                 </View>
+
                 <View style={styles.cardContent}>
                   <Text style={styles.cardTitle}>{service.title}</Text>
+
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
                       {isExpanded ? "Voir moins" : "Voir plus"}
@@ -109,8 +134,17 @@ const CardService = () => {
                 </Text>
               )}
 
-              <TouchableOpacity style={styles.cardBtn}>
-                <Text style={styles.cardBtnText}>On y va ?</Text>
+              <TouchableOpacity
+                style={[
+                  styles.cardBtn,
+                  service.disabled && { backgroundColor: "#ccc" },
+                ]}
+                disabled={service.disabled}
+                onPress={() => navigation.navigate("ServiceSetup", { service })}
+              >
+                <Text style={styles.cardBtnText}>
+                  {service.disabled ? "Déjà ajouté" : "On y va ?"}
+                </Text>
               </TouchableOpacity>
             </LinearGradient>
           </TouchableOpacity>
@@ -123,6 +157,7 @@ const CardService = () => {
 const styles = StyleSheet.create({
   listContainer: {
     paddingHorizontal: 20,
+    marginTop: 30,
   },
   cardContainer: {
     marginBottom: 16,

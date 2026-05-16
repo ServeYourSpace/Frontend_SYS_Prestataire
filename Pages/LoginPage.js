@@ -56,7 +56,8 @@ const LoginPage = ({ navigation }) => {
       showSuccess("Connexion réussie", "Bienvenue sur ServiGo");
 
       setTimeout(() => {
-        navigation.replace("Dashboard");
+        // navigation.replace("DashboardMain"); // the main after having services
+        navigation.replace("Dashboard"); // before having services
       }, 800);
     } catch (err) {
       // 🔹 Ici err est exactement ce que tu as passé à rejectWithValue

@@ -1,9 +1,13 @@
 export { default as AccueillePage } from "./AcceuillePage";
-export { default as Dashboard } from "./Dashboard";
+// export { default as Dashboard } from "./Dashboard";
 export { default as HomePage } from "./HomePage";
 export { default as LoadingPage } from "./LoadingPage";
 export { default as LocationPage } from "./LocationPage";
 export { default as LoginPage } from "./LoginPage";
 export { default as QuestionnaireSignUP } from "./QuestionnaireSignUP";
-export { default as MapsPageReal } from "./MapsPageReal";
 export { default as PrestateurOnMapsScreen } from "./PrestateurOnMapsScreen";
+export { default as ServiBotPage } from "./ServiBotPage";
+export { default as ServiceSetupScreen } from "./ServiceSetupScreen";
+export { default as ChatPrestateurSide } from "./ChatPrestateurSide";
+export { default as DashboardRouter } from "./DashBoardRouter";
+export { default as PrestataireServiceScreens } from "./PrestataireServiceScreen";

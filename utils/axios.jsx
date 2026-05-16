@@ -1,7 +1,7 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const url = "http://192.168.1.27:8085"; // URL de l'API backend
+export const url = "http://10.146.48.78:8085"; // URL de l'API backend
 
 const customFetch = axios.create({
   baseURL: url,
@@ -23,7 +23,7 @@ customFetch.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 export default customFetch;

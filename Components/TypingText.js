@@ -1,20 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { Text } from "react-native";
 
-export default function TypingText({ text, speed = 50, style }) {
+export default function TypingText({ text = "", speed = 30, style }) {
   const [displayedText, setDisplayedText] = useState("");
 
   useEffect(() => {
-    let index = 0;
+    if (!text) return; // si text undefined ou vide, on ne fait rien
+
     setDisplayedText("");
+    let index = -1;
+    const chars = Array.from(text);
+
     const interval = setInterval(() => {
-      setDisplayedText((prev) => prev + text[index]);
-      index++;
-      if (index >= text.length) clearInterval(interval);
+      if (index < chars.length) {
+        setDisplayedText((prev) => prev + chars[index]);
+        index++;
+      } else {
+        clearInterval(interval);
+      }
     }, speed);
 
     return () => clearInterval(interval);
-  }, [text]);
+  }, [text, speed]);
 
   return <Text style={style}>{displayedText}</Text>;
 }

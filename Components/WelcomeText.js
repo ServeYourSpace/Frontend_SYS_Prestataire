@@ -13,10 +13,11 @@ const WelcomeText = () => {
       </Text>
 
       <Text style={styles.description}>
-        Trouver un prestataire de service n'a jamais été aussi simple ! Que vous
-        ayez besoin d'un électricien, d'un plombier, d'un mécanicien ou d'un
-        autre professionnel, ServiGo vous met en relation avec les meilleurs
-        prestataires près de chez vous.
+        Rejoignez ServiGo en tant que prestataire et développez votre activité !
+        {"\n"}
+        Recevez des demandes de clients près de chez vous, gérez vos services
+        {"\n"}
+        facilement et augmentez vos revenus en quelques clics.
       </Text>
     </View>
   );

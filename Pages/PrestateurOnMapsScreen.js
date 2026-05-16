@@ -18,7 +18,7 @@ import { updateUserLocation } from "../Features/location/locationSlice";
 export default function PrestateurOnMapsScreen() {
   const dispatch = useDispatch();
   const { searchResults = [], isLoading } = useSelector(
-    (state) => state.localisation
+    (state) => state.localisation,
   );
 
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -48,7 +48,7 @@ export default function PrestateurOnMapsScreen() {
         latitude: parseFloat(location.lat),
         longitude: parseFloat(location.lon),
         userId: 1,
-      })
+      }),
     );
   };
 
