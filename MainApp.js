@@ -1,19 +1,19 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { StyleSheet, Alert } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
-import { Provider, useDispatch } from "react-redux";
-import { store } from "./store";
+import { useDispatch } from "react-redux";
 import {
   AccueillePage,
   Dashboard,
   LoadingPage,
   LoginPage,
   QuestionnaireSignUP,
+  MapsPageReal,
   PrestateurOnMapsScreen,
   ServiceSetupScreen,
   ServiBotPage,
@@ -23,20 +23,15 @@ import {
 } from "./Pages";
 
 import { updateUserLocation } from "./Features/location/locationSlice";
-import {
-  DashBoardMain,
-  DashboardPrestataire,
-  ServiBot,
-  UseAutoLocation,
-} from "./Components";
-
-import Toast, { BaseToast, ErrorToast } from "react-native-toast-message";
-import { ToastConfig } from "./Components/ToastConfig";
 import { fetchUser } from "./Features/user/userSlice";
+import { DashboardPrestataire } from "./Components";
+import NotificationScreen from "./Components/NotificationScreen";
+import Toast from "react-native-toast-message";
+import { ToastConfig } from "./Components/ToastConfig";
 
 const Stack = createStackNavigator();
 
-/* === Notifications === */
+/* === Notification Handler === */
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -45,7 +40,6 @@ Notifications.setNotificationHandler({
   }),
 });
 
-/* === Get user from storage === */
 const getUserFromStorage = async () => {
   try {
     const userData = await AsyncStorage.getItem("user");
@@ -56,48 +50,37 @@ const getUserFromStorage = async () => {
   }
 };
 
-/* === Location handler === */
 const LocationHandler = () => {
   const dispatch = useDispatch();
-
   useEffect(() => {
     const enableLocation = async () => {
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
         if (status !== "granted") {
-          Alert.alert(
-            "Localisation désactivée",
-            "Veuillez activer la localisation.",
-          );
+          Alert.alert("Localisation désactivée", "Veuillez activer la localisation.");
           return;
         }
-
         const location = await Location.getCurrentPositionAsync({});
         const storedUser = await getUserFromStorage();
         if (!storedUser) return;
 
-        dispatch(
-          updateUserLocation({
-            latitude: location.coords.latitude,
-            longitude: location.coords.longitude,
-            userId: storedUser.idUtilisateur,
-          }),
-        );
+        dispatch(updateUserLocation({
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          userId: storedUser.idUtilisateur,
+        }));
       } catch (err) {
         console.error("Erreur localisation :", err);
       }
     };
-
     enableLocation();
   }, []);
-
   return null;
 };
 
 const MainApp = () => {
   const dispatch = useDispatch();
 
-  // 🔥 FETCH USER UNE SEULE FOIS
   useEffect(() => {
     dispatch(fetchUser());
   }, [dispatch]);
@@ -116,21 +99,14 @@ const MainApp = () => {
         <Stack.Screen name="Login" component={LoginPage} />
         <Stack.Screen name="Register" component={QuestionnaireSignUP} />
         <Stack.Screen name="Dashboard" component={DashboardRouter} />
-        <Stack.Screen
-          name="DashboardPrestataire"
-          component={DashboardPrestataire}
-        />
-        <Stack.Screen
-          name="PrestateurOnMapsScreen"
-          component={PrestateurOnMapsScreen}
-        />
+        <Stack.Screen name="DashboardPrestataire" component={DashboardPrestataire} />
+        <Stack.Screen name="Maps" component={MapsPageReal} />
+        <Stack.Screen name="PrestateurOnMapsScreen" component={PrestateurOnMapsScreen} />
         <Stack.Screen name="ServiBotPage" component={ServiBotPage} />
         <Stack.Screen name="ServiceSetup" component={ServiceSetupScreen} />
         <Stack.Screen name="Messages" component={ChatPrestateurSide} />
-        <Stack.Screen
-          name="PrestataireService"
-          component={PrestataireServiceScreens}
-        />
+        <Stack.Screen name="PrestataireService" component={PrestataireServiceScreens} />
+        <Stack.Screen name="Notifications" component={NotificationScreen} />
       </Stack.Navigator>
 
       <Toast config={ToastConfig} />

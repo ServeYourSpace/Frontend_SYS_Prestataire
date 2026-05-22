@@ -49,7 +49,9 @@
     "react-navigation": "^5.0.0",
     "react-redux": "^9.2.0",
     "redux": "^5.0.1",
-    "sockjs-client": "^1.6.1"
+    "sockjs-client": "^1.6.1",
+    "socket.io-client": "^4.8.3",
+    "text-encoding": "^0.7.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
