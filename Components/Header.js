@@ -10,7 +10,7 @@ const Header = ({ toggleSidebar, userInfos, getInitials }) => (
 
     <TouchableOpacity style={styles.rightIconButton}>
       <Image
-        source={require("../assets/images/sg.png")}
+        source={require("../assets/images/SyS_Logo.png")}
         style={styles.rightIcon}
       />
     </TouchableOpacity>
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
     borderBottomColor: "#eee",
   },
   rightIcon: {
-    width: 40,
-    height: 40,
+    width: 80,
+    height: 80,
     resizeMode: "contain",
   },
   profileIcon: {

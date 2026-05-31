@@ -38,7 +38,7 @@ const Questionnaire1 = ({ navigation }) => {
   return (
     <ScrollView style={styles.container}>
       {/* Titre (ServiGo) */}
-      <Text style={styles.title}>ServiGo</Text>
+      <Text style={styles.title}>ServeYourSpace</Text>
 
       {/* Dots de navigation */}
       <View style={styles.dotsWrapper}>

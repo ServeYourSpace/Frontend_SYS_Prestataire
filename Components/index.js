@@ -33,3 +33,4 @@ export { default as CircularProgressForDayGoals } from "./CirculareProgressForDa
 export { default as StatusCards } from "./StatusCard ";
 export { default as ServiceHistorique } from "./ServiceHistorique";
 export { default as DashboardBodyPrestataireMain } from "./DashboardBodyPrestataireMain";
+export { default as SplashVideoScreen } from "./SplashVideoScreen";

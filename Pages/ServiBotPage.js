@@ -66,7 +66,7 @@ export default function ServiBotPage() {
         </TouchableOpacity>
 
         <Image
-          source={require("../assets/images/ServiGologoBgNone.png")}
+          source={require("../assets/images/SyS_Logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
@@ -200,6 +200,7 @@ const styles = StyleSheet.create({
 
   header: {
     height: 60,
+    marginTop: 15,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -212,6 +213,7 @@ const styles = StyleSheet.create({
   logo: {
     width: 110,
     height: 60,
+    transform: [{ scale: 1.5 }],
   },
 
   content: {

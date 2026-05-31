@@ -6,12 +6,14 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser, setNormalLogin } from "../Features/user/userSlice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showError, showSuccess } from "../utils/toast";
+import SYS from "../assets/images/SYS.png";
 
 const LoginPage = ({ navigation }) => {
   const dispatch = useDispatch();
@@ -53,7 +55,7 @@ const LoginPage = ({ navigation }) => {
       await AsyncStorage.setItem("token", accessToken);
       await AsyncStorage.setItem("email", email);
 
-      showSuccess("Connexion réussie", "Bienvenue sur ServiGo");
+      showSuccess("Connexion réussie", "Bienvenue sur serveyourspace");
 
       setTimeout(() => {
         // navigation.replace("DashboardMain"); // the main after having services
@@ -80,10 +82,12 @@ const LoginPage = ({ navigation }) => {
       <Text style={styles.title}>Log IN</Text>
 
       <View style={styles.whiteContainer}>
-        <Text style={styles.logo}>
-          <Text style={{ fontWeight: "bold" }}>Servi</Text>
-          <Text style={{ color: "#5E17EB", fontWeight: "bold" }}>Go</Text>
-        </Text>
+        {/* <Text style={styles.logo}>
+          <Text style={{ fontWeight: "bold" }}>Serve</Text>
+          <Text style={{ color: "#5E17EB", fontWeight: "bold" }}>You</Text>
+          <Text style={{ fontWeight: "bold" }}>Space</Text>
+        </Text> */}
+        <Image source={SYS} style={styles.logo} resizeMode="contain" />
 
         <Text style={styles.loginText}>Login</Text>
 
@@ -148,7 +152,7 @@ const LoginPage = ({ navigation }) => {
         </Text>
 
         {/* Footer */}
-        <Text style={styles.footer}>© ServiGo 2025</Text>
+        <Text style={styles.footer}>© ServeYourSpace 2025</Text>
       </View>
     </View>
   );
@@ -183,9 +187,10 @@ const styles = StyleSheet.create({
     fontSize: 28,
   },
   logo: {
-    fontSize: 30,
-    textAlign: "center",
-    marginBottom: 50,
+    width: 140,
+    height: 140,
+    marginBottom: 15,
+    transform: [{ scale: 3 }],
   },
   inputContainer: {
     flexDirection: "row",

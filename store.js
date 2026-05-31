@@ -4,6 +4,7 @@ import servicesSlice from "./Features/services/servicesSlice";
 import locationSlice from "./Features/location/locationSlice";
 import serviBotSlice from "./Features/serviBot/serviBotSlice";
 import notificationReducer from "./Features/notifications/notificationSlice";
+import propositionReducer from "./Features/propositionsOfServices/propositionSlice";
 
 export const store = configureStore({
   reducer: {
@@ -12,5 +13,6 @@ export const store = configureStore({
     localisation: locationSlice,
     serviBot: serviBotSlice,
     notifications: notificationReducer,
+    propositions: propositionReducer,
   },
 });

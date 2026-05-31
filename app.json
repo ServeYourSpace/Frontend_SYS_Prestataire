@@ -1,12 +1,11 @@
 {
   "expo": {
-    "name": "serviGo_frontEnd",
-    "slug": "serviGo_frontEnd",
+    "name": "serveyourspace_frontend",
+    "slug": "serveyourspace_frontend",
     "version": "1.0.0",
     "newArchEnabled": false,
-
     "android": {
-      "package": "com.anonymous.serviGo_frontEnd",
+      "package": "com.anonymous.serveyourspace_frontend",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -20,7 +19,6 @@
         }
       }
     },
-
     "ios": {
       "config": {
         "googleMapsApiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
@@ -31,14 +29,14 @@
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Votre localisation est utilisée pour fournir des services précis."
       }
     },
-
     "plugins": [
       [
         "expo-location",
         {
           "isAndroidBackgroundLocationEnabled": true
         }
-      ]
+      ],
+      "expo-video"
     ]
   }
 }

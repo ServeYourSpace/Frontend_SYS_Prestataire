@@ -86,9 +86,9 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.serviGo_frontEnd'
+    namespace 'com.anonymous.serveyourspace_frontEnd'
     defaultConfig {
-        applicationId 'com.anonymous.serviGo_frontEnd'
+        applicationId 'com.anonymous.serveyourspace_frontEnd'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

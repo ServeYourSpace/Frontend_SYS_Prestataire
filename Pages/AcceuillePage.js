@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet, StatusBar, SafeAreaView, Image } from "react-native";
 import { LoginButtons, Logo, WelcomeText } from "../Components";
 // import Animated from "react-native-reanimated";
-import ServiGologo from "../assets/images/ServiGologoBgNone.png";
+import ServiGologo from "../assets/images/ServeyourSpacelogoWhiteBgNone.png";
 const AccueillePage = () => {
   return (
     <SafeAreaView style={styles.container}>
@@ -28,9 +28,8 @@ const styles = StyleSheet.create({
     paddingVertical: 40,
   },
   logo: {
-    width: 250, // Ajuste la taille de l'image si nécessaire
-    height: 200, // Ajuste la taille de l'image si nécessaire
-    marginBottom: 20, // Ajoute de l'espace entre l'image et le texte/boutons
+    width: 350, // Ajuste la taille de l'image si nécessaire
+    height: 250, // Ajuste la taille de l'image si nécessaire
   },
 });
 

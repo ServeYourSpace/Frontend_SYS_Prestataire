@@ -1,4 +1,4 @@
-package com.anonymous.serviGo_frontEnd
+package com.anonymous.serveyourspace_frontEnd
 
 import android.app.Application
 import android.content.res.Configuration

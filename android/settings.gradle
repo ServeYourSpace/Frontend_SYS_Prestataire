@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'serviGo_frontEnd'
+rootProject.name = 'serveyourspace_frontend'
 
 dependencyResolutionManagement {
   versionCatalogs {

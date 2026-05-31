@@ -61,7 +61,7 @@ const QuestionnaireSignUP = () => {
       // Nettoyage si besoin (supprimer confirmPassword, etc)
       const userToSend = { ...formData, confirmPassword: null };
       await dispatch(
-        signUpUser({ user: userToSend, imageUri: formData.photoUri })
+        signUpUser({ user: userToSend, imageUri: formData.photoUri }),
       ).unwrap();
       navigation.navigate("Login");
     } catch (error) {
@@ -114,7 +114,7 @@ const QuestionnaireSignUP = () => {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.container}>
-            <Text style={styles.logo}>ServiGo</Text>
+            <Text style={styles.logo}>ServeYourSpace</Text>
             <PaginationDots totalSteps={3} currentStep={step} />
             <View style={styles.formContainer}>{renderStep()}</View>
           </View>

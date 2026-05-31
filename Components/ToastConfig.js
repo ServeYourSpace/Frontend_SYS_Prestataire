@@ -4,13 +4,13 @@ import { Ionicons } from "@expo/vector-icons";
 
 export const ToastConfig = {
   success: ({ text1, text2 }) => (
-    <ServiGoToast type="success" text1={text1} text2={text2} />
+    <ServeYourSpaceToast type="success" text1={text1} text2={text2} />
   ),
   error: ({ text1, text2 }) => (
-    <ServiGoToast type="error" text1={text1} text2={text2} />
+    <ServeYourSpaceToast type="error" text1={text1} text2={text2} />
   ),
   violet: ({ text1, text2 }) => (
-    <ServiGoToast type="violet" text1={text1} text2={text2} />
+    <ServeYourSpaceToast type="violet" text1={text1} text2={text2} />
   ),
 };
 
@@ -20,7 +20,7 @@ const bandColors = {
   violet: "#5E17EB",
 };
 
-const ServiGoToast = ({ type, text1, text2 }) => {
+const ServeYourSpaceToast = ({ type, text1, text2 }) => {
   const slideAnim = useRef(new Animated.Value(-300)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -54,7 +54,7 @@ const ServiGoToast = ({ type, text1, text2 }) => {
       {/* Bande gauche qui change selon type */}
       <View style={[styles.leftBand, { backgroundColor: bandColors[type] }]} />
 
-      {/* Rectangle violet ServiGo */}
+      {/* Rectangle violet ServeYourSpace */}
       <View style={styles.toastBody}>
         <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
           <Ionicons
@@ -71,7 +71,7 @@ const ServiGoToast = ({ type, text1, text2 }) => {
         </View>
       </View>
 
-      {/* Bande droite fixe violette ServiGo */}
+      {/* Bande droite fixe violette ServeYourSpace */}
       <View style={styles.rightBand} />
     </Animated.View>
   );
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   },
   rightBand: {
     width: 8,
-    backgroundColor: "#5E17EB", // ServiGo violet fixe
+    backgroundColor: "#5E17EB", // ServeYourSpace violet fixe
     borderTopRightRadius: 12,
     borderBottomRightRadius: 12,
   },
