@@ -1,0 +1,917 @@
+import React, { useEffect, useMemo } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+  Platform,
+  ActivityIndicator,
+  Share,
+  useWindowDimensions,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigation } from "@react-navigation/native";
+import { useTranslation } from "react-i18next";
+import { fetchUser } from "../Features/user/userSlice";
+import { url as API_BASE_URL } from "../utils/axios";
+import useAppTheme from "../Features/theme/Useapptheme";
+
+// ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
+const PURPLE_DARK = "#4C1D95";
+const PURPLE = "#7C3AED";
+const PURPLE_LIGHT = "#A78BFA";
+const GOLD = "#F5A623";
+const GREEN = "#16A34A";
+
+const TINTS = {
+  phone: "#6366F1",
+  email: "#0EA5E9",
+  address: "#F97316",
+  birthday: "#EC4899",
+  genre: "#14B8A6",
+  id: PURPLE,
+};
+
+const PROFILE_IMAGE_BASE = `${API_BASE_URL}/assets/userProfile/`;
+
+// ── Helpers ─────────────────────────────────────────────────────────────
+const formatDate = (value) => {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${day}-${month}-${d.getFullYear()}`;
+};
+
+const formatReviewDate = (value) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+};
+
+// t est injecté par le composant pour rester traduisible
+const genreLabel = (g, t) => {
+  if (!g) return null;
+  const v = g.toLowerCase();
+  if (v.startsWith("f")) return { label: t("profile.female"), icon: "female" };
+  if (v.startsWith("m") || v.startsWith("h"))
+    return { label: t("profile.male"), icon: "male" };
+  return { label: g, icon: "person" };
+};
+
+const initialsFromName = (prenom = "", nom = "") =>
+  `${prenom?.[0] ?? ""}${nom?.[0] ?? ""}`.toUpperCase();
+
+// ── Watermark logo, discret, en fond du hero ───────────────────────────────
+const BrandWatermark = ({ size }) => (
+  <Image
+    pointerEvents="none"
+    source={require("../assets/images/SYS_white.png")}
+    style={[
+      styles.watermarkImg,
+      { width: size, height: size, top: -size * 0.3, right: -size * 0.32 },
+    ]}
+  />
+);
+
+// ── Étoiles ─────────────────────────────────────────────────────────────
+const RatingStars = ({ note = 0, max = 5, size = 13, color = GOLD }) => (
+  <View style={{ flexDirection: "row" }}>
+    {Array.from({ length: max }).map((_, i) => (
+      <Ionicons
+        key={i}
+        name={i + 1 <= Math.round(note) ? "star" : "star-outline"}
+        size={size}
+        color={color}
+        style={{ marginRight: 1 }}
+      />
+    ))}
+  </View>
+);
+
+// ── Carte badge : identité + vérification + localisation ──────────────────
+const IdentityBadge = ({
+  userInfos,
+  avatarUri,
+  isOnline,
+  isVerified,
+  t,
+  colors,
+}) => {
+  return (
+    <View style={[styles.badgeCard, { backgroundColor: colors.surface }]}>
+      {isVerified && (
+        <View style={styles.verifiedRibbon}>
+          <Ionicons name="shield-checkmark" size={12} color="#fff" />
+          <Text style={styles.verifiedRibbonText}>{t("profile.verified")}</Text>
+        </View>
+      )}
+
+      <View style={styles.badgeTopRow}>
+        <View style={styles.avatarRing}>
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatarImg} />
+          ) : (
+            <View style={styles.avatarFallback}>
+              <Text style={styles.avatarInitials}>
+                {initialsFromName(userInfos?.prenom, userInfos?.nom)}
+              </Text>
+            </View>
+          )}
+          <View
+            style={[
+              styles.onlineDot,
+              {
+                backgroundColor: isOnline ? GREEN : "#C4C4D1",
+                borderColor: colors.surface,
+              },
+            ]}
+          />
+        </View>
+
+        <View style={{ flex: 1, marginLeft: 14 }}>
+          <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
+            {userInfos ? `${userInfos.prenom} ${userInfos.nom}` : "—"}
+          </Text>
+
+          <View style={[styles.rolePill, { backgroundColor: `${PURPLE}15` }]}>
+            <Ionicons name="construct" size={12} color={PURPLE} />
+            <Text style={[styles.rolePillText, { color: PURPLE }]}>
+              {t("profile.roleProvider")}
+            </Text>
+          </View>
+
+          {userInfos?.ville && (
+            <View style={styles.locationRow}>
+              <Ionicons
+                name="location"
+                size={12}
+                color={colors.textSecondary}
+              />
+              <Text
+                style={[styles.locationText, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {userInfos.ville}
+              </Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+// ── Chips de compétences (issues des vrais services du prestataire) ───────
+const SkillsRow = ({ services, t, colors }) => {
+  if (!services?.length) return null;
+  return (
+    <View style={styles.section}>
+      <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+        {t("profile.skills")}
+      </Text>
+      <View style={styles.skillsWrap}>
+        {services.map((s, i) => (
+          <View
+            key={s.idService ?? i}
+            style={[
+              styles.skillChip,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Ionicons name="hammer-outline" size={13} color={colors.purple} />
+            <Text style={[styles.skillChipText, { color: colors.purpleDark }]}>
+              {s.nom ?? s.nomService ?? s}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+};
+
+// ── Stats bento (services / avis / statut) ─────────────────────────────────
+const StatTile = ({ icon, tint, value, label, colors }) => (
+  <View style={[styles.statTile, { backgroundColor: `${tint}1A` }]}>
+    <View style={[styles.statTileIcon, { backgroundColor: tint }]}>
+      <Ionicons name={icon} size={16} color="#fff" />
+    </View>
+    <Text style={[styles.statTileValue, { color: colors.text }]}>{value}</Text>
+    <Text style={[styles.statTileLabel, { color: colors.textSecondary }]}>
+      {label}
+    </Text>
+  </View>
+);
+
+// ── Avis clients ────────────────────────────────────────────────────────
+const ReviewCard = ({ avis, t, colors }) => (
+  <View
+    style={[
+      styles.reviewCard,
+      { backgroundColor: colors.surface, borderColor: colors.border },
+    ]}
+  >
+    <View style={styles.reviewAccent} />
+    <View style={styles.reviewBody}>
+      <View style={styles.reviewHeader}>
+        <View
+          style={[styles.reviewAvatar, { backgroundColor: colors.surfaceAlt }]}
+        >
+          {avis.auteurImage ? (
+            <Image
+              source={{ uri: `${PROFILE_IMAGE_BASE}${avis.auteurImage}` }}
+              style={styles.reviewAvatarImg}
+            />
+          ) : (
+            <Text
+              style={[styles.reviewAvatarInitials, { color: colors.purple }]}
+            >
+              {initialsFromName(avis.auteurNom)}
+            </Text>
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={[styles.reviewAuthor, { color: colors.text }]}
+            numberOfLines={1}
+          >
+            {avis.auteurNom || t("profile.defaultReviewer")}
+          </Text>
+          <RatingStars note={avis.note} size={11} />
+        </View>
+        <Text style={[styles.reviewDate, { color: colors.textSecondary }]}>
+          {formatReviewDate(avis.date)}
+        </Text>
+      </View>
+      <Text
+        style={[styles.reviewComment, { color: colors.textSecondary }]}
+        numberOfLines={3}
+      >
+        {avis.commentaire}
+      </Text>
+    </View>
+  </View>
+);
+
+const ReviewsEmptyState = ({ t, colors }) => (
+  <View
+    style={[
+      styles.reviewsEmpty,
+      { backgroundColor: colors.surface, borderColor: colors.border },
+    ]}
+  >
+    <View
+      style={[styles.reviewsEmptyIcon, { backgroundColor: colors.surfaceAlt }]}
+    >
+      <Ionicons
+        name="chatbox-ellipses-outline"
+        size={20}
+        color={colors.purple}
+      />
+    </View>
+    <View style={{ flex: 1 }}>
+      <Text style={[styles.reviewsEmptyTitle, { color: colors.text }]}>
+        {t("profile.noReviewsYet")}
+      </Text>
+      <Text style={[styles.reviewsEmptyText, { color: colors.textSecondary }]}>
+        {t("profile.noReviewsText")}
+      </Text>
+    </View>
+  </View>
+);
+
+const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
+  <View style={styles.section}>
+    <View style={styles.sectionHeaderRow}>
+      <Text
+        style={[
+          styles.sectionLabel,
+          { color: colors.textSecondary, marginBottom: 0 },
+        ]}
+      >
+        {t("profile.customerReviews")}
+      </Text>
+      {avisCount > 0 && (
+        <TouchableOpacity activeOpacity={0.7}>
+          <Text style={[styles.sectionLink, { color: colors.purple }]}>
+            {t("common.seeAll")}
+          </Text>
+        </TouchableOpacity>
+      )}
+    </View>
+
+    {avisCount > 0 ? (
+      <>
+        <View
+          style={[
+            styles.ratingSummaryCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <Text style={[styles.ratingBigNumber, { color: colors.text }]}>
+            {note.toFixed(1)}
+          </Text>
+          <View>
+            <RatingStars note={note} size={15} />
+            <Text
+              style={[styles.ratingCountText, { color: colors.textSecondary }]}
+            >
+              {avisCount} {t("profile.reviews")}
+            </Text>
+          </View>
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingRight: 20 }}
+        >
+          {avis.map((item) => (
+            <ReviewCard key={item.idAvis} avis={item} t={t} colors={colors} />
+          ))}
+        </ScrollView>
+      </>
+    ) : (
+      <ReviewsEmptyState t={t} colors={colors} />
+    )}
+  </View>
+);
+
+// ── Bento d'informations personnelles ──────────────────────────────────────
+const InfoTile = ({ icon, tint, label, value, notProvided, colors }) => (
+  <View style={[styles.infoTile, { backgroundColor: `${tint}1A` }]}>
+    <View style={[styles.infoTileIcon, { backgroundColor: tint }]}>
+      <Ionicons name={icon} size={15} color="#fff" />
+    </View>
+    <Text style={[styles.infoTileLabel, { color: colors.textSecondary }]}>
+      {label}
+    </Text>
+    <Text
+      style={[styles.infoTileValue, { color: colors.text }]}
+      numberOfLines={2}
+    >
+      {value ?? notProvided}
+    </Text>
+  </View>
+);
+
+const ProfileScreen = () => {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const navigation = useNavigation();
+  const { width } = useWindowDimensions();
+  const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
+
+  const { userInfos, isLoading, error } = useSelector((state) => state.user);
+
+  useEffect(() => {
+    if (!userInfos) dispatch(fetchUser());
+  }, []);
+
+  const avatarUri = useMemo(() => {
+    if (!userInfos?.userImage) return null;
+    if (userInfos.userImage.startsWith("http")) return userInfos.userImage;
+    return `${PROFILE_IMAGE_BASE}${userInfos.userImage}`;
+  }, [userInfos?.userImage]);
+
+  const servicesCount = userInfos?.services?.length ?? 0;
+  const isOnline = !!userInfos?.is_online;
+  const isVerified = !!userInfos?.carteNationale; // relation OneToOne réelle côté Prestataire
+
+  // Champs pas encore exposés par l'API : état vide géré proprement plutôt
+  // que d'inventer des données. À ajouter dans user-info quand prêt.
+  const note = userInfos?.note ?? 0;
+  const avisCount = userInfos?.avisCount ?? 0;
+  const avisList = userInfos?.avis ?? [];
+  const genre = useMemo(
+    () => genreLabel(userInfos?.genre, t),
+    [userInfos?.genre, t],
+  );
+
+  const handleShare = () => {
+    if (!userInfos) return;
+    Share.share({
+      message: t("profile.shareMessage", {
+        prenom: userInfos.prenom,
+        nom: userInfos.nom,
+      }),
+    });
+  };
+
+  // ── État chargement ──────────────────────────────────────────────────
+  if (isLoading && !userInfos) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          styles.centerAll,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <StatusBar barStyle={colors.statusBar} />
+        <ActivityIndicator size="large" color={colors.purple} />
+        <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+          {t("profile.loading")}
+        </Text>
+      </View>
+    );
+  }
+
+  // ── État erreur ──────────────────────────────────────────────────────
+  if (error && !userInfos) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          styles.centerAll,
+          { paddingHorizontal: 32, backgroundColor: colors.background },
+        ]}
+      >
+        <StatusBar barStyle={colors.statusBar} />
+        <Ionicons
+          name="cloud-offline-outline"
+          size={40}
+          color={colors.textSecondary}
+        />
+        <Text style={[styles.errorTitle, { color: colors.text }]}>
+          {t("profile.unavailableTitle")}
+        </Text>
+        <Text style={[styles.errorText, { color: colors.textSecondary }]}>
+          {t("profile.unavailableText")}
+        </Text>
+        <TouchableOpacity
+          style={[styles.retryBtn, { backgroundColor: colors.purple }]}
+          onPress={() => dispatch(fetchUser())}
+        >
+          <Text style={styles.retryBtnText}>{t("common.retry")}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle="light-content" backgroundColor={PURPLE_DARK} />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40 }}
+      >
+        {/* ── Hero compact (dégradé violet, identique dans les deux thèmes) ── */}
+        <LinearGradient
+          colors={[PURPLE_DARK, PURPLE, PURPLE_LIGHT]}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={styles.hero}
+        >
+          <BrandWatermark size={width * 0.7} />
+          <View style={styles.heroTopBar}>
+            <View>
+              <Text style={styles.headerTitle}>{t("profile.title")}</Text>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <TouchableOpacity
+                style={styles.roundBtn}
+                onPress={handleShare}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="share-social-outline" size={17} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.roundBtn}
+                onPress={() => navigation.navigate("SettingsScreen")}
+                activeOpacity={0.7}
+              >
+                <Ionicons name="settings-outline" size={17} color="#fff" />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </LinearGradient>
+
+        {/* ── Badge d'identité, flottant sur le hero ───────────────── */}
+        <View style={styles.badgeWrap}>
+          <IdentityBadge
+            userInfos={userInfos}
+            avatarUri={avatarUri}
+            isOnline={isOnline}
+            isVerified={isVerified}
+            t={t}
+            colors={colors}
+          />
+        </View>
+
+        {/* ── Compétences ───────────────────────────────────────────  */}
+        <SkillsRow services={userInfos?.services} t={t} colors={colors} />
+
+        {/* ── Stats ─────────────────────────────────────────────────  */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+            {t("profile.activity")}
+          </Text>
+          <View style={styles.statsGrid}>
+            <StatTile
+              icon="briefcase"
+              tint="#6366F1"
+              value={servicesCount}
+              label={t("profile.servicesLabel")}
+              colors={colors}
+            />
+            <StatTile
+              icon="star"
+              tint={GOLD}
+              value={avisCount > 0 ? note.toFixed(1) : "—"}
+              label={
+                avisCount > 0
+                  ? `${avisCount} ${t("profile.reviews")}`
+                  : t("profile.noReviews")
+              }
+              colors={colors}
+            />
+            <StatTile
+              icon={isOnline ? "flash" : "moon"}
+              tint={isOnline ? GREEN : "#94A3B8"}
+              value={isOnline ? t("profile.active") : t("profile.inactive")}
+              label={t("profile.status")}
+              colors={colors}
+            />
+          </View>
+        </View>
+
+        {/* ── Avis clients ─────────────────────────────────────────── */}
+        <ReviewsSection
+          note={note}
+          avisCount={avisCount}
+          avis={avisList}
+          t={t}
+          colors={colors}
+        />
+
+        {/* ── Informations personnelles ────────────────────────────── */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+            {t("profile.personalInfo")}
+          </Text>
+          <View style={styles.infoGrid}>
+            <InfoTile
+              icon="call"
+              tint={TINTS.phone}
+              label={t("profile.phone")}
+              value={userInfos?.telephone}
+              notProvided={t("profile.notProvided")}
+              colors={colors}
+            />
+            <InfoTile
+              icon="mail"
+              tint={TINTS.email}
+              label={t("profile.email")}
+              value={userInfos?.email}
+              notProvided={t("profile.notProvided")}
+              colors={colors}
+            />
+            <InfoTile
+              icon="location"
+              tint={TINTS.address}
+              label={t("profile.address")}
+              value={userInfos?.ville}
+              notProvided={t("profile.notProvided")}
+              colors={colors}
+            />
+            <InfoTile
+              icon="gift"
+              tint={TINTS.birthday}
+              label={t("profile.birthdayShort")}
+              value={formatDate(userInfos?.dateNaissance)}
+              notProvided={t("profile.notProvided")}
+              colors={colors}
+            />
+            {genre && (
+              <InfoTile
+                icon={genre.icon}
+                tint={TINTS.genre}
+                label={t("profile.gender")}
+                value={genre.label}
+                notProvided={t("profile.notProvided")}
+                colors={colors}
+              />
+            )}
+            <InfoTile
+              icon="finger-print"
+              tint={TINTS.id}
+              label={t("profile.userId")}
+              value={
+                userInfos?.idUtilisateur ? `#${userInfos.idUtilisateur}` : null
+              }
+              notProvided={t("profile.notProvided")}
+              colors={colors}
+            />
+          </View>
+        </View>
+
+        {/* ── Actions ──────────────────────────────────────────────── */}
+        <View style={[styles.section, { flexDirection: "row", gap: 10 }]}>
+          <TouchableOpacity
+            style={[
+              styles.primaryBtn,
+              { backgroundColor: colors.purple, shadowColor: colors.purple },
+            ]}
+            activeOpacity={0.85}
+            onPress={() => navigation.navigate("EditProfile")}
+          >
+            <Ionicons name="create-outline" size={16} color="#fff" />
+            <Text style={styles.primaryBtnText}>
+              {t("profile.editProfile")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default ProfileScreen;
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  centerAll: { alignItems: "center", justifyContent: "center", gap: 10 },
+  loadingText: { fontSize: 13, fontWeight: "600" },
+  errorTitle: { fontSize: 16, fontWeight: "800", marginTop: 4 },
+  errorText: {
+    fontSize: 13,
+    textAlign: "center",
+    lineHeight: 18,
+  },
+  retryBtn: {
+    marginTop: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  headerTitle: { fontSize: 28, fontWeight: "900", color: "#fff" },
+  retryBtnText: { color: "#fff", fontWeight: "700", fontSize: 13 },
+
+  hero: {
+    paddingTop: Platform.OS === "ios" ? 54 : 40,
+    paddingBottom: 68,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    overflow: "hidden",
+  },
+  watermarkImg: {
+    position: "absolute",
+    resizeMode: "contain",
+    tintColor: "rgba(255,255,255,0.14)",
+  },
+  heroTopBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  roundBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  badgeWrap: { paddingHorizontal: 20, marginTop: -52 },
+  badgeCard: {
+    borderRadius: 22,
+    padding: 18,
+    shadowColor: PURPLE_DARK,
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 8,
+  },
+  verifiedRibbon: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: GREEN,
+    borderRadius: 20,
+    paddingVertical: 4,
+    paddingHorizontal: 9,
+  },
+  verifiedRibbonText: { color: "#fff", fontSize: 10.5, fontWeight: "800" },
+
+  badgeTopRow: { flexDirection: "row", alignItems: "center" },
+  avatarRing: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 2,
+    borderColor: PURPLE,
+    borderStyle: "dashed",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarImg: { width: 66, height: 66, borderRadius: 33 },
+  avatarFallback: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: PURPLE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitials: { color: "#fff", fontWeight: "800", fontSize: 22 },
+  onlineDot: {
+    position: "absolute",
+    bottom: 2,
+    right: 2,
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    borderWidth: 2,
+  },
+
+  name: { fontSize: 17.5, fontWeight: "800" },
+  rolePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    alignSelf: "flex-start",
+    borderRadius: 20,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    marginTop: 5,
+  },
+  rolePillText: { fontSize: 11, fontWeight: "700" },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    marginTop: 6,
+  },
+  locationText: { fontSize: 12, fontWeight: "600" },
+
+  section: { paddingHorizontal: 20, marginTop: 22 },
+  sectionHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  sectionLabel: {
+    fontSize: 11.5,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    marginBottom: 12,
+  },
+  sectionLink: { fontSize: 12.5, fontWeight: "700" },
+
+  skillsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  skillChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+  },
+  skillChipText: { fontSize: 12.5, fontWeight: "700" },
+
+  statsGrid: { flexDirection: "row", gap: 10 },
+  statTile: {
+    flex: 1,
+    borderRadius: 16,
+    padding: 12,
+    alignItems: "flex-start",
+  },
+  statTileIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 8,
+  },
+  statTileValue: { fontSize: 15, fontWeight: "800" },
+  statTileLabel: {
+    fontSize: 10.5,
+    fontWeight: "600",
+    marginTop: 1,
+  },
+
+  ratingSummaryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: 12,
+  },
+  ratingBigNumber: { fontSize: 30, fontWeight: "900" },
+  ratingCountText: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginTop: 4,
+  },
+
+  reviewCard: {
+    width: 236,
+    flexDirection: "row",
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: "hidden",
+  },
+  reviewAccent: { width: 4, backgroundColor: GOLD },
+  reviewBody: { flex: 1, padding: 13 },
+  reviewHeader: { flexDirection: "row", alignItems: "center", gap: 9 },
+  reviewAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  reviewAvatarImg: { width: 32, height: 32 },
+  reviewAvatarInitials: { fontWeight: "800", fontSize: 11 },
+  reviewAuthor: { fontSize: 12.5, fontWeight: "700" },
+  reviewDate: { fontSize: 10, fontWeight: "600" },
+  reviewComment: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 9,
+  },
+
+  reviewsEmpty: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    padding: 16,
+  },
+  reviewsEmptyIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  reviewsEmptyTitle: { fontSize: 13, fontWeight: "800" },
+  reviewsEmptyText: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginTop: 2,
+  },
+
+  infoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  infoTile: {
+    flexBasis: "47.5%",
+    borderRadius: 16,
+    padding: 13,
+  },
+  infoTileIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 9,
+  },
+  infoTileLabel: {
+    fontSize: 10,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    marginBottom: 2,
+  },
+  infoTileValue: { fontSize: 13.5, fontWeight: "700" },
+
+  primaryBtn: {
+    flex: 1,
+    flexDirection: "row",
+    gap: 7,
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5,
+  },
+  primaryBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
+});

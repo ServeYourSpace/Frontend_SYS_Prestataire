@@ -1,0 +1,562 @@
+{
+  "settings": {
+    "title": "Settings",
+    "editProfile": "Edit profile",
+    "account": "Account",
+    "profile": "Profile",
+    "profileSub": "Name, photo, information",
+    "password": "Password",
+    "passwordSub": "Change password",
+    "security": "Security",
+    "securitySub": "Two-factor authentication",
+    "payments": "Payments and balance",
+    "paymentsSub": "Cards, history, withdrawals",
+    "preferences": "Preferences",
+    "notifications": "Notifications",
+    "notificationsSub": "Push, e-mail, SMS notifications",
+    "darkMode": "Dark mode",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "language": "Language",
+    "location": "Location",
+    "locationSub": "Casablanca, Morocco",
+    "support": "Support",
+    "faq": "Frequently asked questions",
+    "feedback": "Send feedback",
+    "contactSupport": "Contact support",
+    "contactSupportSub": "Reply within 24 hours",
+    "rateApp": "Rate the app",
+    "legal": "Legal notices",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "shareApp": "Share the app",
+    "logout": "Log out",
+    "defaultUser": "User",
+    "noEmail": "Not provided"
+  },
+
+  "languageScreen": {
+    "title": "Choose a language"
+  },
+
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "cancel": "Cancel",
+    "close": "Close",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "retry": "Retry",
+    "understood": "Got it",
+    "seeAll": "See all"
+  },
+
+  "profile": {
+    "title": "Profile",
+    "loading": "Loading profile…",
+    "unavailableTitle": "Profile unavailable",
+    "unavailableText": "We couldn't retrieve your information right now.",
+    "roleClient": "Client",
+    "roleProvider": "Service provider",
+    "personalInfo": "Personal information",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "birthday": "Date of birth",
+    "birthdayShort": "Birthday",
+    "gender": "Gender",
+    "userId": "User ID",
+    "notProvided": "Not provided",
+    "female": "Female",
+    "male": "Male",
+    "editProfile": "Edit profile",
+    "shareMessage": "Check out {{prenom}} {{nom}}'s profile on ServeYourSpace 🔧",
+    "verified": "Verified",
+    "skills": "Skills",
+    "activity": "Activity",
+    "servicesLabel": "Services",
+    "reviews": "reviews",
+    "noReviews": "No reviews",
+    "active": "Active",
+    "inactive": "Inactive",
+    "status": "Status",
+    "customerReviews": "Customer reviews",
+    "noReviewsYet": "No reviews yet",
+    "noReviewsText": "Your clients' reviews will appear here after each job.",
+    "defaultReviewer": "Client"
+  },
+
+  "dashboard": {
+    "logoutTitle": "Log out",
+    "logoutMessage": "Are you sure you want to log out?",
+    "logoutConfirm": "Log out",
+    "greeting": "Hello {{title}}",
+    "mr": "Mr.",
+    "mrs": "Mrs.",
+    "defaultClient": "Client",
+    "subtitle": "Need services at home?",
+    "finalUser": "End user",
+    "searchPlaceholder": "Search for a service...",
+    "viewMap": "View services map",
+    "ourServices": "Our services",
+    "seeMore": "See more",
+    "chooseServices": "Choose your services:",
+    "confirmSelection": "Confirm selection",
+    "priceProposal": "Your price offer",
+    "estimatedPrice": "Estimated price: {{price}} DH",
+    "sendProposition": "Send offer",
+    "backToSelection": "Back to selection",
+    "limitReachedTitle": "Limit reached",
+    "limitReachedMessage": "The minimum price allowed for this service is {{min}} DH.",
+    "propositionError": "Unable to send the offer. Please try again later.",
+    "greetingName": "Hello {{nom}}",
+    "greetingSubtitle": "Here's your dashboard for today",
+    "subtitleNoOutside": "Need services at home without going out?"
+  },
+  "dashboardPrestataire": {
+    "greeting": "Hello!\ndear partner",
+    "askSkill": "Tell us, {{prenom}}, what are you good at?\nAdd a service here that you master well.",
+    "dailyGoalCard": {
+      "label": "Today's goal",
+      "motivation": {
+        "completed": "Goal reached! 🎉",
+        "almost": "Almost there, keep going!",
+        "good": "Great progress!",
+        "ongoing": "Keep it up...",
+        "beginning": "The day is just starting!"
+      }
+    },
+    "weekChart": {
+      "title": "This week's activity",
+      "currency": "DH"
+    }
+  },
+  "services": {
+    "confirmedSubtitle": "+100 confirmed {{nom}}s",
+    "defaultDescription": "Professional service available",
+    "seeMore": "See more",
+    "seeLess": "See less",
+    "alreadyAdded": "Already added",
+    "letsGo": "Shall we?",
+    "noSubService": "No sub-service available for this service"
+  },
+
+  "notifications": {
+    "title": "Notifications",
+    "unreadCount": "{{count}} unread",
+    "unreadCount_other": "{{count}} unread",
+    "emptyTitle": "Nothing to report",
+    "emptyText": "Your notifications and offers will appear here as soon as there's something new.",
+    "noNotifTitle": "No notifications",
+    "noNotifText": "You'll be notified here about new offers",
+    "seeDetails": "View details",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "filterRead": "Read",
+    "insufficientBalanceTitle": "Insufficient balance",
+    "propositionDetails": "Offer details",
+    "errorLoadDetails": "Unable to load details.",
+    "adjustmentLimit": "Adjustment limit reached",
+    "invalidAmount": "Please enter a valid amount.",
+    "counterOfferSent": "Your offer has been sent!",
+    "sendError": "An error occurred while sending.",
+    "offerAccepted": "Offer accepted successfully!",
+    "acceptError": "An error occurred while accepting the offer.",
+    "offerReceived": "Offer received",
+    "requestFrom": "Request from {{name}}",
+    "requestedServices": "Requested services",
+    "clientProposes": "The client offers",
+    "maxAdjustment": "Maximum adjustment ± 20 DH",
+    "sendMyProposition": "Send my offer",
+    "priceProposedByProvider": "Price offered by the provider",
+    "acceptOffer": "Accept offer",
+    "insufficientBalanceFallback": "Insufficient balance to continue."
+  },
+
+  "sidebar": {
+    "home": "Home",
+    "search": "Search",
+    "requests": "My requests",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "myProfile": "My profile",
+    "payments": "Payments and transactions",
+    "settings": "Settings",
+    "logout": "Log out",
+    "defaultUser": "User",
+    "visitor": "Guest"
+  },
+
+  "footer": {
+    "home": "Home",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "profile": "Profile"
+  },
+
+  "servibot": {
+    "messages": [
+      "Hello! How can I help you?",
+      "Need a service provider?",
+      "I can guide you through your dashboard!",
+      "Feel free to ask me a question!"
+    ]
+  },
+
+  "recherche": {
+    "title": "Search in progress",
+    "offersReceived": "One offer received",
+    "offersReceived_other": "{{count}} offers received",
+    "acceptOrRefuse": "Accept or decline each provider",
+    "waitingProviders": "Waiting for available providers…",
+    "retryBetterOffer": "Retry with a better offer",
+    "cancelRequest": "Cancel request"
+  },
+
+  "components": {
+    "viewer": {
+      "providerCount": "{{count}} provider",
+      "providerCount_other": "{{count}} providers",
+      "watching": "is viewing your offer",
+      "watching_other": "are viewing your offer"
+    },
+    "priceToast": {
+      "title": "Offer updated",
+      "newPrice": "New price: {{price}} DH"
+    },
+    "increasePriceModal": {
+      "title": "Increase your offer",
+      "subtitle": "Attract more providers with a more appealing budget",
+      "currentOffer": "Current offer",
+      "quickSuggestions": "Quick suggestions",
+      "recommended": "Recommended",
+      "confirmIncrease": "Confirm increase",
+      "keepCurrentOffer": "Keep current offer",
+      "currency": "DH",
+      "deltaFormat": "+{{amount}} DH"
+    },
+    "proposalCard": {
+      "requestedService": "Requested service",
+      "active": "Active",
+      "subServices": "Sub-services",
+      "yourOffer": "Your offer",
+      "increaseHint": "Increase your offer to attract more providers",
+      "timeAlmostUp": "Time is almost up!",
+      "searchExpiring": "The search is about to expire",
+      "currency": "DH",
+      "infoLabel": "Info:",
+      "infoText": "Providers see your offer in real time"
+    }
+  },
+
+  "auth": {
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "monthsShort": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+
+    "login": {
+      "pageTitle": "Log in",
+      "loginText": "Log in",
+      "connecting": "Logging in...",
+      "signIn": "Sign in",
+      "emailPlaceholder": "Email address",
+      "passwordPlaceholder": "Password",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "signUp": "Create an account",
+      "footer": "© ServeYourSpace 2025",
+      "requiredFieldsTitle": "Required fields",
+      "requiredFieldsMessage": "Please fill in all fields.",
+      "invalidEmailTitle": "Invalid email",
+      "invalidEmailMessage": "Please enter a valid email address.",
+      "serverErrorTitle": "Server error",
+      "serverErrorMessage": "No token received.",
+      "successTitle": "Login successful",
+      "successMessage": "Welcome to ServeYourSpace",
+      "accountNotFoundTitle": "Account not found",
+      "wrongPasswordTitle": "Incorrect password",
+      "connectionErrorTitle": "Connection error",
+      "defaultErrorMessage": "Connection error, please try again."
+    },
+
+    "signup": {
+      "stepInfo": "Information",
+      "stepAccount": "Account",
+      "stepWelcome": "Welcome",
+      "tagline": "Find the ideal provider, simply",
+      "alreadyHaveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "formComplete": "Form completed",
+      "successMessage": "Your account has been created successfully. Welcome!",
+      "genericError": "An error occurred during sign-up.",
+      "subtitleDefault": "Create your account in a few steps",
+      "subtitleAfterCin": "Just one step left to finish creating your account",
+      "cinVerifiedBanner": "Identity verified ✓ Some fields were automatically filled in from your national ID card. You can correct them if needed.",
+      "resultSuccessTitle": "Account created successfully",
+      "resultErrorTitle": "Sign-up error",
+      "resultSuccessMessage": "Your account has been created successfully. You can now log in.",
+      "resultErrorMessage": "An error occurred while creating your account. Please try again.",
+      "retry": "Retry",
+      "continueBtn": "Continue",
+      "closeBtn": "Close"
+    },
+
+    "pageOne": {
+      "title": "Let's create your profile",
+      "subtitle": "This information helps us offer you the best providers",
+      "firstNamePlaceholder": "First name",
+      "lastNamePlaceholder": "Last name",
+      "phonePlaceholder": "Phone number",
+      "invalidPhone": "Invalid phone number (10 digits).",
+      "selectBirthdate": "Select your date of birth.",
+      "genderLabel": "Gender",
+      "male": "Male",
+      "female": "Female",
+      "birthdateLabel": "Date of birth",
+      "selectDate": "Select a date",
+      "calendarTitle": "Date of birth",
+      "calendarSubtitle": "Select a date",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "next": "Next"
+    },
+
+    "pageTwo": {
+      "sendOtpError": "Unable to send the code. Please try again.",
+      "invalidOtp": "Invalid code. Please try again.",
+      "resendOtpError": "Unable to resend the code.",
+      "genericError": "An error occurred. Please try again.",
+      "emailStepTitle": "Create your account",
+      "emailStepSubtitle": "We'll send you a code to verify your email address.",
+      "emailPlaceholder": "Email address",
+      "invalidEmail": "Please enter a valid email address.",
+      "sendingCode": "Sending code…",
+      "receiveCode": "Receive code",
+      "galleryPermissionDenied": "Permission to access the photo gallery was denied.",
+      "imagePickError": "An error occurred while selecting the image.",
+      "passwordTooShort": "Password must be at least 6 characters long.",
+      "passwordMismatch": "Passwords do not match.",
+      "strengthWeak": "Weak",
+      "strengthMedium": "Medium",
+      "strengthStrong": "Strong",
+      "emailVerifiedTitle": "Email verified",
+      "emailVerifiedSubtitle": "Now choose a secure password.",
+      "passwordPlaceholder": "Password",
+      "confirmPasswordPlaceholder": "Confirm password",
+      "creating": "Creating…"
+    },
+
+    "pageThree": {
+      "registrationError": "Sign-up error",
+      "finalizing": "Finalizing...",
+      "letsGo": "Let's go",
+      "checklist": {
+        "accountCreated": "Account created successfully",
+        "identityVerified": "Identity verified",
+        "readyToStart": "Ready to start"
+      },
+      "profiles": {
+        "PRESTATAIRE": {
+          "badge": "Provider space",
+          "title": "Welcome, provider",
+          "titleNamed": "Welcome, provider {{prenom}}",
+          "subtitle": "You can now offer your services and manage your tasks."
+        },
+        "CLIENT": {
+          "badge": "Client space",
+          "title": "Welcome",
+          "titleNamed": "Welcome {{prenom}}",
+          "subtitle": "You'll be able to find and book the best providers near you."
+        },
+        "PRESTATEUR_CLIENT": {
+          "badge": "Mixed space",
+          "title": "Welcome",
+          "titleNamed": "Welcome {{prenom}}",
+          "subtitle": "Enjoy our services as a client or offer your services as a provider."
+        }
+      }
+    },
+
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email. You'll receive a temporary password to log back in.",
+      "placeholder": "your@email.com",
+      "submitLoading": "Sending…",
+      "submit": "Send password"
+    },
+
+    "verifyTempPassword": {
+      "title": "Verify your password",
+      "subtitle": "Enter the temporary password received by email.",
+      "placeholder": "Temporary password",
+      "submitLoading": "Verifying…",
+      "submit": "Verify",
+      "resendText": "Didn't receive anything? ",
+      "resendLink": "Resend password"
+    },
+
+    "newPassword": {
+      "title": "New password",
+      "subtitle": "Choose a new password for your account.",
+      "placeholderNew": "New password",
+      "placeholderConfirm": "Confirm password",
+      "hintMinLength": "Password must be at least 6 characters long.",
+      "errorMismatch": "Passwords do not match.",
+      "submit": "Confirm new password",
+      "submitLoading": "Updating…",
+      "modalTitle": "Password updated",
+      "modalMessage": "You can now log in with your new password.",
+      "modalButton": "Log in"
+    }
+  },
+
+  "otp": {
+    "incompleteTitle": "Incomplete code",
+    "incompleteMessage": "Enter the {{count}} digits received by email.",
+    "titleReset": "Verify your identity",
+    "titleLogin": "Verify your email",
+    "subtitleReset": "Enter the code sent to reset your password.",
+    "subtitleLogin": "Enter the 6-digit code sent to activate your account.",
+    "verify": "Verify code",
+    "verifying": "Verifying…",
+    "resendText": "Didn't receive anything? ",
+    "resendCountdown": "Resend in {{seconds}}s",
+    "resend": "Resend code"
+  },
+
+  "map": {
+    "defaultCategory": "Plumber",
+    "chooseLocation": "Choose your location",
+    "atHome": "At home",
+    "home": "Home",
+    "homeAddress": "Block 206 Derb Houria",
+    "nearby": "Nearby",
+    "unknownPlace": "Unknown place",
+    "typeLabel": "Type: {{type}}",
+    "noResult": "No place found"
+  },
+
+  "messages": {
+    "title": "Messages",
+    "defaultProviderName": "Provider",
+    "emptyText": "No conversation yet",
+    "noMessage": "No message"
+  },
+
+  "welcome": {
+    "greeting": "Welcome to",
+    "description": "Join ServeYourSpace as a provider and grow your business! Receive requests from nearby clients, easily manage your services and increase your revenue in just a few clicks.",
+    "createAccount": "Create an account",
+    "haveAccount": "Already have an account?",
+    "logIn": "Log in"
+  },
+  "carteNationale": {
+    "step": "Step 1 of 2",
+    "title": "Identity verification",
+    "subtitle": "Photograph the front and back of your national ID card. Make sure it is well lit, sharp, and fully visible. Your information will be extracted automatically to speed up your registration.",
+    "front": "Front",
+    "back": "Back",
+    "permissionTitle": "Permission required",
+    "permissionMessage": "Camera access is required to scan your national ID card.",
+    "missingPhotosTitle": "Missing photos",
+    "missingPhotosMessage": "Please photograph both the front AND the back of your national ID card.",
+    "verifyButton": "Verify my national ID card",
+    "verificationInProgress": "Verification in progress…",
+    "verificationMessage": "We're analyzing your national ID card. This will only take a few seconds.",
+    "identityConfirmed": "Identity confirmed for {{firstName}} {{lastName}}. Redirecting to sign-up…",
+    "retry": "Retake photos",
+    "disclaimer": "Your documents are stored securely and used only for identity verification purposes."
+  },
+  "serviceSetup": {
+    "subServicesTitle": "Types of services offered",
+    "pricingTitle": "Pricing type",
+    "hourlyRate": "Hourly rate",
+    "packageRate": "Flat rate",
+    "onQuote": "Custom quote",
+    "confirm": "Confirm"
+  },
+  "dailyGoal": {
+    "title": "Today's goal",
+    "subtitle": "What amount do you want to reach today?",
+    "alreadyEarned": "Already earned today:",
+    "placeholder": "E.g.: 500",
+    "tooLowError": "The goal must be higher than the amount already earned today ({{amount}} {{currency}}).",
+    "confirmBtn": "Confirm my goal",
+    "later": "Later"
+  },
+  "congratulations": {
+    "title": "Goal reached!",
+    "reachedGoal": "You've reached your goal of",
+    "today": "today!",
+    "keepGoing": "Congratulations, keep it up!",
+    "newGoalBtn": "Set a new goal"
+  },
+  "wallet": { "balance": "Balance" },
+  "statusCards": {
+    "completed": "Completed",
+    "inProgress": "In progress"
+  },
+  "serviceHistorique": {
+    "title": "History",
+    "empty": "No offers yet",
+    "defaultServiceName": "Service",
+    "seeMore": "see more →"
+  },
+  "negotiationPage": {
+    "headerTitle": "Offer details",
+    "active": "Active",
+    "serviceLabel": "SERVICE",
+    "clientLabel": "Client: {{name}}",
+    "includedServices": "Included services",
+    "clientProposedPrice": "Price proposed by the client",
+    "doubleTapHint": "Double-tap the price",
+    "doubleTapToPropose": "Double-tap to propose another price",
+    "tapToType": "Tap to type manually",
+    "stepAmount": "in steps of {{step}} MAD",
+    "minPercent": "Min −{{percent}}%",
+    "maxPercent": "Max +{{percent}}%",
+    "negotiationRange": "negotiation range",
+    "diffVsClient": "{{sign}}{{amount}} MAD vs client",
+    "sendShort": "Send {{price}} MAD",
+    "sendFull": "Send my offer · {{price}} MAD",
+    "cancelCounterOffer": "Cancel counter-offer",
+    "acceptOfferBtn": "Accept offer · {{price}} MAD",
+    "back": "Back",
+    "loadErrorText": "Unable to load the offer.",
+    "toastSent": "Offer sent successfully!",
+    "toastAccepted": "Offer accepted! Starting tracking…",
+    "toastAcceptError": "Error while accepting the offer"
+  },
+  "addServicePopup": {
+    "title": "Service added successfully",
+    "addAnother": "Add another service",
+    "continueWithCountdown": "Continue ({{countdown}}s)",
+    "continue": "Continue"
+  }
+}

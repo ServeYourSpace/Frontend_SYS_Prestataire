@@ -1,0 +1,562 @@
+{
+  "settings": {
+    "title": "Paramètres",
+    "editProfile": "Modifier le profil",
+    "account": "Compte",
+    "profile": "Profil",
+    "profileSub": "Nom, photo, informations",
+    "password": "Mot de passe",
+    "passwordSub": "Modifier le mot de passe",
+    "security": "Sécurité",
+    "securitySub": "Authentification à deux facteurs",
+    "payments": "Paiements et solde",
+    "paymentsSub": "Cartes, historique, retraits",
+    "preferences": "Préférences",
+    "themeSystem": "Système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "notifications": "Notifications",
+    "notificationsSub": "Notifications push, e-mail, SMS",
+    "darkMode": "Mode sombre",
+    "language": "Langue",
+    "location": "Localisation",
+    "locationSub": "Casablanca, Maroc",
+    "support": "Support",
+    "faq": "Questions fréquentes",
+    "feedback": "Envoyer un feedback",
+    "contactSupport": "Contacter le support",
+    "contactSupportSub": "Réponse sous 24 heures",
+    "rateApp": "Noter l'application",
+    "legal": "Mentions légales",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Politique de confidentialité",
+    "shareApp": "Partager l'application",
+    "logout": "Déconnexion",
+    "defaultUser": "Utilisateur",
+    "noEmail": "Non renseigné"
+  },
+
+  "languageScreen": {
+    "title": "Choisir une langue"
+  },
+
+  "common": {
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "retry": "Réessayer",
+    "understood": "Compris",
+    "seeAll": "Tout voir"
+  },
+
+  "profile": {
+    "title": "Profil",
+    "loading": "Chargement du profil…",
+    "unavailableTitle": "Profil indisponible",
+    "unavailableText": "Impossible de récupérer vos informations pour le moment.",
+    "roleClient": "Client",
+    "roleProvider": "Prestataire de service",
+    "personalInfo": "Informations personnelles",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "address": "Adresse",
+    "birthday": "Date de naissance",
+    "birthdayShort": "Naissance",
+    "gender": "Genre",
+    "userId": "ID utilisateur",
+    "notProvided": "Non renseigné",
+    "female": "Femme",
+    "male": "Homme",
+    "editProfile": "Modifier le profil",
+    "shareMessage": "Découvrez le profil de {{prenom}} {{nom}} sur ServeYourSpace 🔧",
+    "verified": "Vérifié",
+    "skills": "Compétences",
+    "activity": "Activité",
+    "servicesLabel": "Services",
+    "reviews": "avis",
+    "noReviews": "Pas d'avis",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "status": "Statut",
+    "customerReviews": "Avis clients",
+    "noReviewsYet": "Pas encore d'avis",
+    "noReviewsText": "Les avis de tes clients apparaîtront ici après chaque mission.",
+    "defaultReviewer": "Client"
+  },
+
+  "dashboard": {
+    "logoutTitle": "Déconnexion",
+    "logoutMessage": "Êtes-vous sûr de vouloir vous déconnecter ?",
+    "logoutConfirm": "Déconnexion",
+    "greeting": "Bonjour {{title}}",
+    "mr": "M.",
+    "mrs": "Mme",
+    "defaultClient": "Client",
+    "subtitle": "Besoin de services chez vous ?",
+    "finalUser": "Utilisateur final",
+    "searchPlaceholder": "Rechercher un service...",
+    "viewMap": "Voir la carte des services",
+    "ourServices": "Nos services",
+    "seeMore": "Voir plus",
+    "chooseServices": "Choisissez vos services :",
+    "confirmSelection": "Confirmer la sélection",
+    "priceProposal": "Votre proposition de prix",
+    "estimatedPrice": "Prix estimé : {{price}} DH",
+    "sendProposition": "Envoyer la proposition",
+    "backToSelection": "Retour à la sélection",
+    "limitReachedTitle": "Limite atteinte",
+    "limitReachedMessage": "Le prix minimum autorisé pour ce service est de {{min}} DH.",
+    "propositionError": "Impossible d'envoyer la proposition. Réessayez plus tard.",
+    "greetingName": "Bonjour {{nom}}",
+    "greetingSubtitle": "Voici ton dashboard du jour",
+    "subtitleNoOutside": "Besoin de services chez vous sans sortir ?"
+  },
+  "dashboardPrestataire": {
+    "greeting": "Bonjour !\nchère partenaire",
+    "askSkill": "Dis-nous, {{prenom}}, dans quoi es-tu doué ?\nAjoute ici un service que tu maîtrises bien.",
+    "dailyGoalCard": {
+      "label": "Objectif du jour",
+      "motivation": {
+        "completed": "Objectif atteint ! 🎉",
+        "almost": "Presque là, continue !",
+        "good": "Belle progression !",
+        "ongoing": "Continue comme ça...",
+        "beginning": "La journée commence !"
+      }
+    },
+    "weekChart": {
+      "title": "Activité de la semaine",
+      "currency": "DH"
+    }
+  },
+  "services": {
+    "confirmedSubtitle": "+100 {{nom}}s confirmés",
+    "defaultDescription": "Service professionnel disponible",
+    "seeMore": "Voir plus",
+    "seeLess": "Voir moins",
+    "alreadyAdded": "Déjà ajouté",
+    "letsGo": "On y va ?",
+    "noSubService": "Aucun service secondaire disponible pour ce service"
+  },
+
+  "notifications": {
+    "title": "Notifications",
+    "unreadCount": "{{count}} non lue",
+    "unreadCount_other": "{{count}} non lues",
+    "emptyTitle": "Rien à signaler",
+    "emptyText": "Vos notifications et propositions apparaîtront ici dès qu'il y aura du nouveau.",
+    "noNotifTitle": "Aucune notification",
+    "noNotifText": "Vous serez notifié ici des nouvelles offres",
+    "seeDetails": "Voir détails",
+    "filterAll": "Toutes",
+    "filterUnread": "Non lues",
+    "filterRead": "Lues",
+    "insufficientBalanceTitle": "Solde insuffisant",
+    "propositionDetails": "Détails de la proposition",
+    "errorLoadDetails": "Impossible de charger les détails.",
+    "adjustmentLimit": "Limite d'ajustement atteinte",
+    "invalidAmount": "Veuillez saisir un montant valide.",
+    "counterOfferSent": "Votre offre a été envoyée !",
+    "sendError": "Une erreur est survenue lors de l'envoi.",
+    "offerAccepted": "Offre acceptée avec succès !",
+    "acceptError": "Une erreur est survenue lors de l'acceptation de l'offre.",
+    "offerReceived": "Offre reçue",
+    "requestFrom": "Demande de {{name}}",
+    "requestedServices": "Services demandés",
+    "clientProposes": "Le client propose",
+    "maxAdjustment": "Ajustement maximum ± 20 DH",
+    "sendMyProposition": "Envoyer ma proposition",
+    "priceProposedByProvider": "Prix proposé par le prestataire",
+    "acceptOffer": "Accepter l'offre",
+    "insufficientBalanceFallback": "Solde insuffisant pour continuer."
+  },
+
+  "sidebar": {
+    "home": "Accueil",
+    "search": "Recherche",
+    "requests": "Mes demandes",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "myProfile": "Mon profil",
+    "payments": "Paiements et transactions",
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "defaultUser": "Utilisateur",
+    "visitor": "Visiteur"
+  },
+
+  "footer": {
+    "home": "Accueil",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "profile": "Profil"
+  },
+
+  "servibot": {
+    "messages": [
+      "Bonjour ! Comment puis-je vous aider ?",
+      "Besoin d'un prestataire ?",
+      "Je peux vous guider dans votre tableau de bord !",
+      "N'hésitez pas à me poser une question !"
+    ]
+  },
+
+  "recherche": {
+    "title": "Recherche en cours",
+    "offersReceived": "Une offre reçue",
+    "offersReceived_other": "{{count}} offres reçues",
+    "acceptOrRefuse": "Acceptez ou refusez chaque prestataire",
+    "waitingProviders": "En attente des prestataires disponibles…",
+    "retryBetterOffer": "Relancer avec une meilleure offre",
+    "cancelRequest": "Annuler la demande"
+  },
+
+  "components": {
+    "viewer": {
+      "providerCount": "{{count}} prestataire",
+      "providerCount_other": "{{count}} prestataires",
+      "watching": "consulte votre offre",
+      "watching_other": "consultent votre offre"
+    },
+    "priceToast": {
+      "title": "Offre mise à jour",
+      "newPrice": "Nouveau prix : {{price}} DH"
+    },
+    "increasePriceModal": {
+      "title": "Augmentez votre offre",
+      "subtitle": "Attirez davantage de prestataires avec un budget plus attractif",
+      "currentOffer": "Offre actuelle",
+      "quickSuggestions": "Suggestions rapides",
+      "recommended": "Recommandé",
+      "confirmIncrease": "Confirmer l'augmentation",
+      "keepCurrentOffer": "Garder l'offre actuelle",
+      "currency": "DH",
+      "deltaFormat": "+{{amount}} DH"
+    },
+    "proposalCard": {
+      "requestedService": "Service demandé",
+      "active": "Actif",
+      "subServices": "Services secondaires",
+      "yourOffer": "Votre offre",
+      "increaseHint": "Augmentez votre offre pour attirer davantage de prestataires",
+      "timeAlmostUp": "Le temps est presque écoulé !",
+      "searchExpiring": "La recherche va bientôt expirer",
+      "currency": "DH",
+      "infoLabel": "Information :",
+      "infoText": "Les prestataires voient votre offre en temps réel"
+    }
+  },
+
+  "auth": {
+    "months": [
+      "Janvier",
+      "Février",
+      "Mars",
+      "Avril",
+      "Mai",
+      "Juin",
+      "Juillet",
+      "Août",
+      "Septembre",
+      "Octobre",
+      "Novembre",
+      "Décembre"
+    ],
+    "monthsShort": [
+      "Jan",
+      "Fév",
+      "Mar",
+      "Avr",
+      "Mai",
+      "Juin",
+      "Juil",
+      "Aoû",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Déc"
+    ],
+
+    "login": {
+      "pageTitle": "Connexion",
+      "loginText": "Connexion",
+      "connecting": "Connexion...",
+      "signIn": "Se connecter",
+      "emailPlaceholder": "Adresse e-mail",
+      "passwordPlaceholder": "Mot de passe",
+      "forgotPassword": "Mot de passe oublié ?",
+      "noAccount": "Vous n'avez pas de compte ?",
+      "signUp": "Créer un compte",
+      "footer": "© ServeYourSpace 2025",
+      "requiredFieldsTitle": "Champs requis",
+      "requiredFieldsMessage": "Veuillez remplir tous les champs.",
+      "invalidEmailTitle": "E-mail invalide",
+      "invalidEmailMessage": "Veuillez saisir une adresse e-mail valide.",
+      "serverErrorTitle": "Erreur serveur",
+      "serverErrorMessage": "Aucun jeton reçu.",
+      "successTitle": "Connexion réussie",
+      "successMessage": "Bienvenue sur ServeYourSpace",
+      "accountNotFoundTitle": "Compte introuvable",
+      "wrongPasswordTitle": "Mot de passe incorrect",
+      "connectionErrorTitle": "Erreur de connexion",
+      "defaultErrorMessage": "Erreur de connexion, veuillez réessayer."
+    },
+
+    "signup": {
+      "stepInfo": "Informations",
+      "stepAccount": "Compte",
+      "stepWelcome": "Bienvenue",
+      "tagline": "Trouvez le prestataire idéal, simplement",
+      "alreadyHaveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter",
+      "formComplete": "Formulaire complété",
+      "successMessage": "Votre compte a été créé avec succès. Bienvenue !",
+      "genericError": "Une erreur s'est produite lors de l'inscription.",
+      "subtitleDefault": "Créez votre compte en quelques étapes",
+      "subtitleAfterCin": "Une seule étape pour terminer la création de votre compte",
+      "cinVerifiedBanner": "Identité vérifiée ✓ Certains champs ont été remplis automatiquement à partir de votre carte nationale. Vous pouvez les corriger si nécessaire.",
+      "resultSuccessTitle": "Compte créé avec succès",
+      "resultErrorTitle": "Erreur lors de l'inscription",
+      "resultSuccessMessage": "Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.",
+      "resultErrorMessage": "Une erreur s'est produite lors de la création de votre compte. Veuillez réessayer.",
+      "retry": "Réessayer",
+      "continueBtn": "Continuer",
+      "closeBtn": "Fermer"
+    },
+
+    "pageOne": {
+      "title": "Créons votre profil",
+      "subtitle": "Ces informations nous aident à vous proposer les meilleurs prestataires",
+      "firstNamePlaceholder": "Prénom",
+      "lastNamePlaceholder": "Nom",
+      "phonePlaceholder": "Numéro de téléphone",
+      "invalidPhone": "Numéro de téléphone invalide (10 chiffres).",
+      "selectBirthdate": "Sélectionnez votre date de naissance.",
+      "genderLabel": "Genre",
+      "male": "Homme",
+      "female": "Femme",
+      "birthdateLabel": "Date de naissance",
+      "selectDate": "Sélectionner une date",
+      "calendarTitle": "Date de naissance",
+      "calendarSubtitle": "Sélectionnez une date",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "next": "Suivant"
+    },
+
+    "pageTwo": {
+      "sendOtpError": "Impossible d'envoyer le code. Veuillez réessayer.",
+      "invalidOtp": "Code invalide. Veuillez réessayer.",
+      "resendOtpError": "Impossible de renvoyer le code.",
+      "genericError": "Une erreur s'est produite. Veuillez réessayer.",
+      "emailStepTitle": "Créez votre compte",
+      "emailStepSubtitle": "Nous vous enverrons un code pour vérifier votre adresse e-mail.",
+      "emailPlaceholder": "Adresse e-mail",
+      "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
+      "sendingCode": "Envoi du code…",
+      "receiveCode": "Recevoir le code",
+      "galleryPermissionDenied": "L'autorisation d'accéder à la galerie photos a été refusée.",
+      "imagePickError": "Une erreur s'est produite lors de la sélection de l'image.",
+      "passwordTooShort": "Le mot de passe doit contenir au moins 6 caractères.",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "strengthWeak": "Faible",
+      "strengthMedium": "Moyenne",
+      "strengthStrong": "Forte",
+      "emailVerifiedTitle": "E-mail vérifié",
+      "emailVerifiedSubtitle": "Choisissez maintenant un mot de passe sécurisé.",
+      "passwordPlaceholder": "Mot de passe",
+      "confirmPasswordPlaceholder": "Confirmer le mot de passe",
+      "creating": "Création en cours…"
+    },
+
+    "pageThree": {
+      "registrationError": "Erreur lors de l'inscription",
+      "finalizing": "Finalisation...",
+      "letsGo": "C'est parti",
+      "checklist": {
+        "accountCreated": "Compte créé avec succès",
+        "identityVerified": "Identité vérifiée",
+        "readyToStart": "Prêt à commencer"
+      },
+      "profiles": {
+        "PRESTATAIRE": {
+          "badge": "Espace prestataire",
+          "title": "Bienvenue, prestataire",
+          "titleNamed": "Bienvenue, prestataire {{prenom}}",
+          "subtitle": "Vous pourrez maintenant proposer vos services et gérer vos tâches."
+        },
+        "CLIENT": {
+          "badge": "Espace client",
+          "title": "Bienvenue",
+          "titleNamed": "Bienvenue {{prenom}}",
+          "subtitle": "Vous pourrez trouver et réserver les meilleurs prestataires près de chez vous."
+        },
+        "PRESTATEUR_CLIENT": {
+          "badge": "Espace mixte",
+          "title": "Bienvenue",
+          "titleNamed": "Bienvenue {{prenom}}",
+          "subtitle": "Profitez de nos services en tant que client ou proposez vos services en tant que prestataire."
+        }
+      }
+    },
+
+    "forgotPassword": {
+      "title": "Mot de passe oublié",
+      "subtitle": "Entrez votre e-mail. Vous recevrez un mot de passe provisoire pour vous reconnecter.",
+      "placeholder": "votre@email.com",
+      "submitLoading": "Envoi en cours…",
+      "submit": "Envoyer le mot de passe"
+    },
+
+    "verifyTempPassword": {
+      "title": "Vérifiez votre mot de passe",
+      "subtitle": "Entrez le mot de passe provisoire reçu par e-mail.",
+      "placeholder": "Mot de passe provisoire",
+      "submitLoading": "Vérification…",
+      "submit": "Vérifier",
+      "resendText": "Rien reçu ? ",
+      "resendLink": "Renvoyer le mot de passe"
+    },
+
+    "newPassword": {
+      "title": "Nouveau mot de passe",
+      "subtitle": "Choisissez un nouveau mot de passe pour votre compte.",
+      "placeholderNew": "Nouveau mot de passe",
+      "placeholderConfirm": "Confirmer le mot de passe",
+      "hintMinLength": "Le mot de passe doit contenir au moins 6 caractères.",
+      "errorMismatch": "Les mots de passe ne correspondent pas.",
+      "submit": "Valider le nouveau mot de passe",
+      "submitLoading": "Mise à jour…",
+      "modalTitle": "Mot de passe mis à jour",
+      "modalMessage": "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+      "modalButton": "Se connecter"
+    }
+  },
+
+  "otp": {
+    "incompleteTitle": "Code incomplet",
+    "incompleteMessage": "Entrez les {{count}} chiffres reçus par e-mail.",
+    "titleReset": "Vérifiez votre identité",
+    "titleLogin": "Vérifiez votre e-mail",
+    "subtitleReset": "Entrez le code envoyé pour réinitialiser votre mot de passe.",
+    "subtitleLogin": "Entrez le code à 6 chiffres envoyé pour activer votre compte.",
+    "verify": "Vérifier le code",
+    "verifying": "Vérification…",
+    "resendText": "Vous n'avez rien reçu ? ",
+    "resendCountdown": "Renvoyer dans {{seconds}}s",
+    "resend": "Renvoyer le code"
+  },
+
+  "map": {
+    "defaultCategory": "Plombier",
+    "chooseLocation": "Choisissez votre position",
+    "atHome": "À domicile",
+    "home": "Domicile",
+    "homeAddress": "Bloc 206 Derb Houria",
+    "nearby": "À proximité",
+    "unknownPlace": "Lieu inconnu",
+    "typeLabel": "Type : {{type}}",
+    "noResult": "Aucun lieu trouvé"
+  },
+
+  "messages": {
+    "title": "Messages",
+    "defaultProviderName": "Prestataire",
+    "emptyText": "Aucune conversation pour le moment",
+    "noMessage": "Aucun message"
+  },
+
+  "welcome": {
+    "greeting": "Bienvenue sur",
+    "description": "Rejoignez ServeYourSpace en tant que prestataire et développez votre activité ! Recevez les demandes des clients à proximité, gérez facilement vos services et augmentez vos revenus en quelques clics.",
+    "createAccount": "Créer un compte",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "logIn": "Se connecter"
+  },
+  "carteNationale": {
+    "step": "Étape 1 sur 2",
+    "title": "Vérification d'identité",
+    "subtitle": "Photographiez le recto et le verso de votre carte nationale. Assurez-vous qu'elle est bien éclairée, nette, et entièrement visible. Vos informations seront extraites automatiquement pour accélérer votre inscription.",
+    "front": "Recto",
+    "back": "Verso",
+    "permissionTitle": "Permission requise",
+    "permissionMessage": "L'accès à la caméra est nécessaire pour scanner votre carte nationale.",
+    "missingPhotosTitle": "Photos manquantes",
+    "missingPhotosMessage": "Merci de photographier le recto ET le verso de votre carte nationale.",
+    "verifyButton": "Vérifier ma carte nationale",
+    "verificationInProgress": "Vérification en cours…",
+    "verificationMessage": "Nous analysons votre carte nationale. Cela ne prend que quelques secondes.",
+    "identityConfirmed": "Identité confirmée pour {{firstName}} {{lastName}}. Redirection vers l'inscription…",
+    "retry": "Reprendre les photos",
+    "disclaimer": "Vos documents sont stockés de manière sécurisée et utilisés uniquement à des fins de vérification d'identité."
+  },
+  "serviceSetup": {
+    "subServicesTitle": "Types de services proposés",
+    "pricingTitle": "Type de tarification",
+    "hourlyRate": "Tarif horaire",
+    "packageRate": "Tarif forfaitaire",
+    "onQuote": "Sur devis",
+    "confirm": "Confirmer"
+  },
+  "dailyGoal": {
+    "title": "Objectif du jour",
+    "subtitle": "Quel montant veux-tu atteindre aujourd'hui ?",
+    "alreadyEarned": "Déjà gagné aujourd'hui :",
+    "placeholder": "Ex: 500",
+    "tooLowError": "L'objectif doit être supérieur au montant déjà gagné aujourd'hui ({{amount}} {{currency}}).",
+    "confirmBtn": "Valider mon objectif",
+    "later": "Plus tard"
+  },
+  "congratulations": {
+    "title": "Objectif atteint !",
+    "reachedGoal": "Tu as atteint ton objectif de",
+    "today": "aujourd'hui !",
+    "keepGoing": "Félicitations, continue sur ta lancée !",
+    "newGoalBtn": "Fixer un nouvel objectif"
+  },
+  "wallet": { "balance": "Solde" },
+  "statusCards": {
+    "completed": "Terminées",
+    "inProgress": "En cours"
+  },
+  "serviceHistorique": {
+    "title": "Historique",
+    "empty": "Aucune proposition pour l'instant",
+    "defaultServiceName": "Service",
+    "seeMore": "voir plus →"
+  },
+  "negotiationPage": {
+    "headerTitle": "Détail de l'offre",
+    "active": "Active",
+    "serviceLabel": "SERVICE",
+    "clientLabel": "Client : {{name}}",
+    "includedServices": "Prestations incluses",
+    "clientProposedPrice": "Prix proposé par le client",
+    "doubleTapHint": "Double-tap sur le prix",
+    "doubleTapToPropose": "Double-tap pour proposer un autre prix",
+    "tapToType": "Tap pour saisir manuellement",
+    "stepAmount": "par palier de {{step}} MAD",
+    "minPercent": "Min −{{percent}}%",
+    "maxPercent": "Max +{{percent}}%",
+    "negotiationRange": "plage de négociation",
+    "diffVsClient": "{{sign}}{{amount}} MAD par rapport au client",
+    "sendShort": "Envoyer {{price}} MAD",
+    "sendFull": "Envoyer ma proposition · {{price}} MAD",
+    "cancelCounterOffer": "Annuler la contre-offre",
+    "acceptOfferBtn": "Accepter l'offre · {{price}} MAD",
+    "back": "Retour",
+    "loadErrorText": "Impossible de charger l'offre.",
+    "toastSent": "Proposition envoyée avec succès !",
+    "toastAccepted": "Offre acceptée ! Démarrage du suivi…",
+    "toastAcceptError": "Erreur lors de l'acceptation"
+  },
+  "addServicePopup": {
+    "title": "Service ajouté avec succès",
+    "addAnother": "Ajouter un autre service",
+    "continueWithCountdown": "Continuer ({{countdown}}s)",
+    "continue": "Continuer"
+  }
+}

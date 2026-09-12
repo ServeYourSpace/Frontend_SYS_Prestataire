@@ -1,26 +1,31 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 
 const WelcomeSection = ({ userInfos, isLoading, isFinalUser }) => {
-  const greeting = userInfos?.genre === "Male" ? "Mr" : "Mme";
+  const { t } = useTranslation();
+  const title =
+    userInfos?.genre === "Male" ? t("dashboard.mr") : t("dashboard.mrs");
 
   return (
     <View style={styles.welcomeSection}>
       {isLoading ? (
-        <Text style={styles.text}>Chargement...</Text>
+        <Text style={styles.text}>{t("common.loading")}</Text>
       ) : (
         <>
-          <Text style={styles.greeting}>Bonjour {greeting}</Text>
+          <Text style={styles.greeting}>
+            {t("dashboard.greeting", { title })}
+          </Text>
           <Text style={styles.userName}>
             {userInfos?.nom && userInfos?.prenom
               ? `${userInfos.nom} ${userInfos.prenom}`
-              : "Utilisateur"}
+              : t("settings.defaultUser")}
           </Text>
           <Text style={styles.subtitle}>
-            Besoin de services chez vous sans sortir ?
+            {t("dashboard.subtitleNoOutside")}
           </Text>
           {isFinalUser && (
-            <Text style={styles.userRole}>Utilisateur final</Text>
+            <Text style={styles.userRole}>{t("dashboard.finalUser")}</Text>
           )}
         </>
       )}
@@ -40,25 +45,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
   },
-  text: {
-    color: "#666",
-  },
-  greeting: {
-    fontSize: 18,
-    color: "#333",
-    marginBottom: 5,
-  },
+  text: { color: "#666" },
+  greeting: { fontSize: 18, color: "#333", marginBottom: 5 },
   userName: {
     fontSize: 26,
     fontWeight: "bold",
     color: "#8a47fa",
     marginBottom: 10,
   },
-  subtitle: {
-    fontSize: 14,
-    color: "#666",
-    marginBottom: 10,
-  },
+  subtitle: { fontSize: 14, color: "#666", marginBottom: 10 },
   userRole: {
     fontSize: 12,
     color: "#8a47fa",

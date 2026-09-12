@@ -33,3 +33,16 @@ export { default as CircularProgressForDayGoals } from "./CirculareProgressForDa
 export { default as StatusCards } from "./StatusCard ";
 export { default as ServiceHistorique } from "./ServiceHistorique";
 export { default as DashboardBodyPrestataireMain } from "./DashboardBodyPrestataireMain";
+export { default as SplashVideoScreen } from "./SplashVideoScreen";
+export { default as NotificationPopup } from "./NotificationPopup";
+export { default as DailyGoalModal } from "./DailyGoalModal";
+export { default as CongratulationsModal } from "./CongratulationsModal";
+export { default as CustomAlertModal } from "./CustomAlertModal";
+export { default as SoldeBadge } from "./SoldeBadge";
+export { default as LoadingScreen } from "./LoadingScreen";
+export { default as SignupResultModal } from "./SignupResultModal";
+// export { default as RootNavigation } from "./RootNavigation";
+export { default as CarteNationaleUploadScreenWrapper } from "./CarteNationaleUploadScreenWrapper";
+export { default as VerificationStatusCard } from "./VerificationStatusCard";
+export { default as PasswordStep } from "./PasswordStep";
+export { default as EmailStep } from "./EmailStep";

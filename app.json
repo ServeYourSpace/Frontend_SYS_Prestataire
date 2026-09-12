@@ -38,7 +38,9 @@
         {
           "isAndroidBackgroundLocationEnabled": true
         }
-      ]
+      ],
+      "expo-video",
+      "expo-localization"
     ]
   }
 }

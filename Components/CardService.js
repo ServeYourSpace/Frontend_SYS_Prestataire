@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -10,59 +10,66 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { getAllServices } from "../Features/services/servicesSlice";
 import { getPrestateurServices } from "../Features/user/userSlice";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 if (Platform.OS === "android") {
   UIManager.setLayoutAnimationEnabledExperimental &&
     UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-// 🎨 Config UI
 const serviceUIConfig = {
   Plombier: {
     icon: "brush",
-    gradient: ["#8B5CF6", "#7C3AED"],
+    gradient: { light: ["#8B5CF6", "#7C3AED"], dark: ["#5B3AC7", "#4C1D95"] },
   },
   Electricien: {
     icon: "flash",
-    gradient: ["#A855F7", "#7C3AED"],
+    gradient: { light: ["#A855F7", "#7C3AED"], dark: ["#6D3FB0", "#4C1D95"] },
   },
   Peintre: {
     icon: "brush",
-    gradient: ["#8B5CF6", "#A855F7"],
+    gradient: { light: ["#8B5CF6", "#A855F7"], dark: ["#5B3AC7", "#6D3FB0"] },
   },
   Jardinier: {
     icon: "leaf",
-    gradient: ["#7C3AED", "#8B5CF6"],
+    gradient: { light: ["#7C3AED", "#8B5CF6"], dark: ["#4C1D95", "#5B3AC7"] },
   },
   "Femme de ménage": {
     icon: "sparkles",
-    gradient: ["#A855F7", "#8B5CF6"],
+    gradient: { light: ["#A855F7", "#8B5CF6"], dark: ["#6D3FB0", "#5B3AC7"] },
   },
 };
 
 const CardService = () => {
+  const { t } = useTranslation();
+  const { colors, isDark } = useAppTheme();
   const [expandedCardId, setExpandedCardId] = useState(null);
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { services, isLoading } = useSelector((state) => state.services);
   const { prestateurServices } = useSelector((state) => state.user);
 
-  // 🚀 Fetch API
-  useEffect(() => {
-    dispatch(getAllServices());
-    dispatch(getPrestateurServices()); // 👈 id prestataire
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      dispatch(getAllServices());
+      dispatch(getPrestateurServices());
+    }, [dispatch]),
+  );
+
   const disabledServiceNames =
     prestateurServices?.map((s) => s.nom?.trim().toLowerCase()) || [];
 
-  // 🔥 Mapper API → UI
   const formattedServices = services.map((service) => {
     const config = serviceUIConfig[service.nom] || {};
-
+    const gradient = config.gradient?.[isDark ? "dark" : "light"] || [
+      "#8B5CF6",
+      "#7C3AED",
+    ];
     const isDisabled = disabledServiceNames.includes(
       service.nom?.trim().toLowerCase(),
     );
@@ -70,10 +77,10 @@ const CardService = () => {
     return {
       id: service.id,
       title: service.nom,
-      subtitle: `+100 ${service.nom}s confirmés`,
-      description: service.description || "Service professionnel disponible",
+      subtitle: t("services.confirmedSubtitle", { nom: service.nom }),
+      description: service.description || t("services.defaultDescription"),
       icon: config.icon || "construct",
-      gradient: config.gradient || ["#8B5CF6", "#7C3AED"],
+      gradient,
       disabled: isDisabled,
     };
   });
@@ -85,7 +92,15 @@ const CardService = () => {
 
   if (isLoading) {
     return (
-      <Text style={{ textAlign: "center", marginTop: 20 }}>Chargement...</Text>
+      <Text
+        style={{
+          textAlign: "center",
+          marginTop: 20,
+          color: colors.textSecondary,
+        }}
+      >
+        {t("common.loading")}
+      </Text>
     );
   }
 
@@ -97,7 +112,10 @@ const CardService = () => {
         return (
           <TouchableOpacity
             key={service.id}
-            style={[styles.cardContainer, service.disabled && { opacity: 0.6 }]}
+            style={[
+              styles.cardContainer,
+              service.disabled && { opacity: isDark ? 0.75 : 0.6 },
+            ]}
             activeOpacity={service.disabled ? 1 : 0.95}
             onPress={() => {
               if (service.disabled) return;
@@ -111,8 +129,17 @@ const CardService = () => {
               style={[styles.card, isExpanded && { paddingBottom: 24 }]}
             >
               <View style={styles.cardHeader}>
-                <View style={styles.iconContainer}>
-                  <Ionicons name={service.icon} size={20} color="#8B5CF6" />
+                <View
+                  style={[
+                    styles.iconContainer,
+                    { backgroundColor: colors.surface },
+                  ]}
+                >
+                  <Ionicons
+                    name={service.icon}
+                    size={20}
+                    color={colors.purple}
+                  />
                 </View>
 
                 <View style={styles.cardContent}>
@@ -120,7 +147,9 @@ const CardService = () => {
 
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>
-                      {isExpanded ? "Voir moins" : "Voir plus"}
+                      {isExpanded
+                        ? t("services.seeLess")
+                        : t("services.seeMore")}
                     </Text>
                   </View>
                 </View>
@@ -137,13 +166,32 @@ const CardService = () => {
               <TouchableOpacity
                 style={[
                   styles.cardBtn,
-                  service.disabled && { backgroundColor: "#ccc" },
+                  {
+                    backgroundColor: isDark
+                      ? "rgba(255,255,255,0.15)"
+                      : colors.surface, // to check the light mode color for the button background
+                  },
+                  service.disabled && {
+                    backgroundColor: isDark
+                      ? "rgba(255,255,255,0.08)"
+                      : colors.textMuted,
+                  },
                 ]}
                 disabled={service.disabled}
                 onPress={() => navigation.navigate("ServiceSetup", { service })}
               >
-                <Text style={styles.cardBtnText}>
-                  {service.disabled ? "Déjà ajouté" : "On y va ?"}
+                <Text
+                  style={[
+                    styles.cardBtnText,
+                    { color: isDark ? "#fff" : colors.purple },
+                    service.disabled && {
+                      color: isDark ? "rgba(255,255,255,0.5)" : "#fff",
+                    },
+                  ]}
+                >
+                  {service.disabled
+                    ? t("services.alreadyAdded")
+                    : t("services.letsGo")}
                 </Text>
               </TouchableOpacity>
             </LinearGradient>
@@ -155,13 +203,8 @@ const CardService = () => {
 };
 
 const styles = StyleSheet.create({
-  listContainer: {
-    paddingHorizontal: 20,
-    marginTop: 30,
-  },
-  cardContainer: {
-    marginBottom: 16,
-  },
+  listContainer: { paddingHorizontal: 20, marginTop: 30 },
+  cardContainer: { marginBottom: 16 },
   card: {
     borderRadius: 16,
     padding: 16,
@@ -180,14 +223,11 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 12,
   },
-  cardContent: {
-    flex: 1,
-  },
+  cardContent: { flex: 1 },
   cardTitle: {
     color: "#fff",
     fontSize: 18,
@@ -201,11 +241,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     alignSelf: "flex-start",
   },
-  badgeText: {
-    color: "#fff",
-    fontSize: 11,
-    fontWeight: "500",
-  },
+  badgeText: { color: "#fff", fontSize: 11, fontWeight: "500" },
   cardSubtitle: {
     color: "#fff",
     fontSize: 14,
@@ -219,17 +255,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardBtn: {
-    backgroundColor: "#fff",
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 16,
     alignSelf: "flex-end",
   },
-  cardBtnText: {
-    color: "#8B5CF6",
-    fontWeight: "bold",
-    fontSize: 13,
-  },
+  cardBtnText: { fontWeight: "bold", fontSize: 13 },
 });
 
 export default CardService;

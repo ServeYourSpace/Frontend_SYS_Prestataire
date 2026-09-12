@@ -1,0 +1,1469 @@
+import React, { useState, useEffect, useRef } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  SafeAreaView,
+  StatusBar,
+  ScrollView,
+  Animated,
+  Alert,
+  Platform,
+  Modal,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useDispatch, useSelector } from "react-redux";
+import SockJS from "sockjs-client";
+import { Client } from "@stomp/stompjs";
+import customFetch, { url } from "../utils/axios";
+import ChatPrestataireSide from "./ChatPrestateurSide";
+import { updateConversationTracking } from "../Features/messagerie/messagerieSlice";
+import { getUserFromStorage } from "../Features/user/userSlice";
+
+const PURPLE = "#7C3AED";
+const PURPLE_LIGHT = "#EDE9FE";
+const PURPLE_BG = "#F5F3FF";
+const BORDER = "#DDD6FE";
+
+const STATUSES = [
+  {
+    key: "received",
+    label: "Demande reçue",
+    sublabel: "Vous avez accepté la mission",
+    icon: "checkmark-circle",
+    color: PURPLE,
+    chatMessage: null,
+  },
+  {
+    key: "on_the_way",
+    label: "En route",
+    sublabel: "Vous êtes en chemin vers le client",
+    icon: "bicycle",
+    color: "#F97316",
+    chatMessage: "Je suis en route, j'arrive bientôt !",
+  },
+  {
+    key: "arrived",
+    label: "Arrivé sur place",
+    sublabel: "Vous êtes arrivé chez le client",
+    icon: "location",
+    color: "#22C55E",
+    chatMessage: "Je suis arrivé sur place !",
+  },
+  {
+    key: "end_of_mission",
+    label: "Mission terminée",
+    sublabel: "La prestation est terminée avec succès",
+    icon: "trophy",
+    color: "#22c901",
+    chatMessage: "La prestation est terminée. Merci pour votre confiance !",
+  },
+];
+
+// ─────────────────────────────────────────────────────────────
+// ✅ Ces 2 enums backend gèrent des choses DIFFÉRENTES :
+//
+// TrackingStatus (endpoint /tracking, utilisé ici pour les étapes
+// de la mission EN COURS, une fois la proposition acceptée) :
+//   RECEIVED, ON_THE_WAY, ARRIVED, END_OF_MISSION
+//
+// PropositionStatus (cycle de vie de l'OFFRE elle-même, géré
+// ailleurs — pas par ce endpoint) :
+//   EN_ATTENTE, ACCEPTEE, EN_ROUTE, ARRIVEE_SUR_PLACE, REFUSEE,
+//   NEGOTIATION, TERMINEE
+// ─────────────────────────────────────────────────────────────
+const STATUS_BACKEND_MAP = {
+  received: "RECEIVED",
+  on_the_way: "ON_THE_WAY",
+  arrived: "ARRIVED",
+  end_of_mission: "END_OF_MISSION",
+};
+
+// Statut PropositionStatus renvoyé/attendu quand la proposition
+// repasse en attente (annulation client OU abandon prestataire).
+// ⚠️ Ceci concerne la Proposition, PAS le TrackingStatus.
+const STATUS_CANCELLED_BACKEND = "EN_ATTENTE";
+
+// =============================================================================
+// MODAL CONFIRMATION STATUT
+// =============================================================================
+function ConfirmModal({ visible, onClose, onConfirm, status, loading }) {
+  const scaleAnim = useRef(new Animated.Value(0.85)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          damping: 15,
+          stiffness: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(scaleAnim, {
+          toValue: 0.85,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
+
+  if (!status) return null;
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={modalStyles.overlay}>
+        <Animated.View
+          style={[
+            modalStyles.card,
+            { transform: [{ scale: scaleAnim }], opacity: opacityAnim },
+          ]}
+        >
+          <View
+            style={[
+              modalStyles.iconWrap,
+              { backgroundColor: status.color + "18" },
+            ]}
+          >
+            <Ionicons name={status.icon} size={32} color={status.color} />
+          </View>
+          <Text style={modalStyles.title}>Confirmer l'action</Text>
+          <Text style={modalStyles.subtitle}>
+            Passer le statut à{" "}
+            <Text style={[modalStyles.statusLabel, { color: status.color }]}>
+              "{status.label}"
+            </Text>{" "}
+            ?
+          </Text>
+          {status.chatMessage && (
+            <View
+              style={[
+                modalStyles.messageBubble,
+                { borderColor: status.color + "30" },
+              ]}
+            >
+              <Ionicons
+                name="chatbubble-ellipses"
+                size={14}
+                color={status.color}
+              />
+              <Text style={modalStyles.messageText}>
+                Un message sera envoyé automatiquement au client :
+              </Text>
+              <Text
+                style={[modalStyles.messageContent, { color: status.color }]}
+              >
+                "{status.chatMessage}"
+              </Text>
+            </View>
+          )}
+          <View style={modalStyles.btnRow}>
+            <TouchableOpacity
+              style={modalStyles.cancelBtn}
+              onPress={onClose}
+              activeOpacity={0.7}
+            >
+              <Text style={modalStyles.cancelText}>Annuler</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                modalStyles.confirmBtn,
+                { backgroundColor: status.color, opacity: loading ? 0.7 : 1 },
+              ]}
+              onPress={onConfirm}
+              activeOpacity={0.8}
+              disabled={loading}
+            >
+              {loading ? (
+                <Ionicons name="hourglass-outline" size={18} color="#fff" />
+              ) : (
+                <>
+                  <Ionicons name="checkmark" size={18} color="#fff" />
+                  <Text style={modalStyles.confirmText}>Confirmer</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+// =============================================================================
+// MODAL ANNULATION MISSION (client a annulé)
+// =============================================================================
+function CancelModal({ visible, onClose, onConfirm }) {
+  const scaleAnim = useRef(new Animated.Value(0.85)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          damping: 15,
+          stiffness: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(scaleAnim, {
+          toValue: 0.85,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={modalStyles.overlay}>
+        <Animated.View
+          style={[
+            modalStyles.card,
+            { transform: [{ scale: scaleAnim }], opacity: opacityAnim },
+          ]}
+        >
+          <View
+            style={[
+              modalStyles.iconWrap,
+              { backgroundColor: "rgba(239,68,68,0.12)" },
+            ]}
+          >
+            <Ionicons name="close-circle" size={32} color="#EF4444" />
+          </View>
+          <Text style={modalStyles.title}>Mission annulée</Text>
+          <Text style={modalStyles.subtitle}>
+            Le client a annulé la demande. Vous allez être redirigé vers votre
+            tableau de bord.
+          </Text>
+          <TouchableOpacity
+            style={[
+              modalStyles.confirmBtn,
+              { backgroundColor: "#EF4444", alignSelf: "stretch" },
+            ]}
+            onPress={onConfirm}
+            activeOpacity={0.8}
+          >
+            <Text style={modalStyles.confirmText}>
+              Retour au tableau de bord
+            </Text>
+          </TouchableOpacity>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+// =============================================================================
+// MODAL QUITTER (backBtn pressé pendant une mission en cours)
+// =============================================================================
+function QuitModal({ visible, onClose, onAbandon }) {
+  const scaleAnim = useRef(new Animated.Value(0.85)).current;
+  const opacityAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          damping: 15,
+          stiffness: 200,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 1,
+          duration: 200,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(scaleAnim, {
+          toValue: 0.85,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+        Animated.timing(opacityAnim, {
+          toValue: 0,
+          duration: 150,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="none"
+      onRequestClose={onClose}
+    >
+      <View style={modalStyles.overlay}>
+        <Animated.View
+          style={[
+            modalStyles.card,
+            { transform: [{ scale: scaleAnim }], opacity: opacityAnim },
+          ]}
+        >
+          {/* Icône */}
+          <View
+            style={[
+              modalStyles.iconWrap,
+              { backgroundColor: "rgba(239,68,68,0.10)" },
+            ]}
+          >
+            <Ionicons name="warning" size={32} color="#EF4444" />
+          </View>
+
+          <Text style={modalStyles.title}>Quitter la mission ?</Text>
+          <Text style={modalStyles.subtitle}>
+            Si vous quittez maintenant, la proposition sera{" "}
+            <Text style={{ fontWeight: "800", color: "#EF4444" }}>annulée</Text>{" "}
+            et le client sera notifié.
+            {"\n\n"}Cette action est irréversible.
+          </Text>
+
+          {/* Bloc d'avertissement */}
+          <View style={modalStyles.warningBox}>
+            <Ionicons name="information-circle" size={16} color="#F97316" />
+            <Text style={modalStyles.warningText}>
+              Le client recevra un message d'annulation automatique.
+            </Text>
+          </View>
+
+          <View style={modalStyles.btnRow}>
+            {/* Rester */}
+            <TouchableOpacity
+              style={modalStyles.stayBtn}
+              onPress={onClose}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="arrow-back" size={16} color={PURPLE} />
+              <Text style={modalStyles.stayText}>Rester</Text>
+            </TouchableOpacity>
+
+            {/* Abandonner */}
+            <TouchableOpacity
+              style={[modalStyles.confirmBtn, { backgroundColor: "#EF4444" }]}
+              onPress={onAbandon}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="exit-outline" size={16} color="#fff" />
+              <Text style={modalStyles.confirmText}>Quitter</Text>
+            </TouchableOpacity>
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+// =============================================================================
+// COMPOSANT PRINCIPAL
+// =============================================================================
+export default function OrderTrackingPrestataire({ route, navigation }) {
+  const {
+    propositionId,
+    conversationId = 1,
+    clientNom,
+    clientAvatar = null,
+    serviceNom,
+    montant,
+  } = route?.params || {};
+
+  const { userInfos } = useSelector((s) => s.user);
+  const dispatch = useDispatch();
+  const { loading: trackingLoading } = useSelector((s) => s.messagerie);
+
+  const [currentStatus, setCurrentStatus] = useState("received");
+  const [chatVisible, setChatVisible] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState(null);
+
+  // ── Modals ─────────────────────────────────────────────────────────────────
+  const [confirmModal, setConfirmModal] = useState({
+    visible: false,
+    statusKey: null,
+  });
+  const [cancelModal, setCancelModal] = useState(false);
+  const [quitModal, setQuitModal] = useState(false);
+
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const cardSlide = useRef(new Animated.Value(24)).current;
+  const cardOpacity = useRef(new Animated.Value(0)).current;
+  const stepAnims = useRef(STATUSES.map(() => new Animated.Value(0))).current;
+  const btnAnims = useRef(
+    STATUSES.slice(1).map(() => new Animated.Value(0)),
+  ).current;
+
+  const currentIdx = STATUSES.findIndex((s) => s.key === currentStatus);
+  const activeStatus = STATUSES[currentIdx];
+  const nextStatuses = STATUSES.filter((_, i) => i > currentIdx);
+  const clientInitial = clientNom?.[0]?.toUpperCase() || "C";
+  const pendingStatus = STATUSES.find((s) => s.key === confirmModal.statusKey);
+  const isMissionDone = currentStatus === "end_of_mission";
+
+  // ── Gestion du bouton retour ───────────────────────────────────────────────
+  const handleBack = () => {
+    if (isMissionDone) {
+      // Mission terminée → retour direct vers Dashboard
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "Dashboard" }],
+      });
+    } else {
+      // Mission en cours → demande confirmation + annulation
+      setQuitModal(true);
+    }
+  };
+
+  // ── Abandonner la mission ──────────────────────────────────────────────────
+  const handleAbandon = async () => {
+    setQuitModal(false);
+    // ✅ On annule la PROPOSITION (pas le tracking) → PropositionController
+    // possède déjà l'endpoint dédié pour ça :
+    // POST /api/v1/propositions/{propositionId}/annuler
+    // Ce endpoint fait repasser la Proposition en PropositionStatus.EN_ATTENTE
+    try {
+      const storedUser = await getUserFromStorage();
+      const accessToken = storedUser?.accessToken;
+
+      await customFetch.post(
+        `/api/v1/propositions/${propositionId}/annuler`,
+        {},
+        { headers: { Authorization: `Bearer ${accessToken}` } },
+      );
+    } catch (e) {
+      console.log(
+        "Erreur annulation proposition:",
+        e.response?.data || e.message,
+      );
+    }
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "Dashboard" }],
+    });
+  };
+
+  // ── Entrée animée ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(cardSlide, {
+        toValue: 0,
+        duration: 380,
+        useNativeDriver: true,
+      }),
+      Animated.timing(cardOpacity, {
+        toValue: 1,
+        duration: 380,
+        useNativeDriver: true,
+      }),
+    ]).start();
+    STATUSES.slice(1).forEach((_, i) => {
+      Animated.timing(btnAnims[i], {
+        toValue: 1,
+        duration: 340,
+        delay: 180 + i * 90,
+        useNativeDriver: true,
+      }).start();
+    });
+  }, []);
+
+  // ── Pulse ──────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.15,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 900,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [currentStatus]);
+
+  // ── Anime steps ────────────────────────────────────────────────────────────
+  useEffect(() => {
+    STATUSES.forEach((_, i) => {
+      Animated.timing(stepAnims[i], {
+        toValue: i <= currentIdx ? 1 : 0,
+        duration: 400,
+        delay: i * 120,
+        useNativeDriver: false,
+      }).start();
+    });
+  }, [currentStatus]);
+
+  // ── WebSocket ──────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!propositionId) return;
+    const prestataireId = userInfos?.idUtilisateur;
+    const wsClient = new Client({
+      webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
+      reconnectDelay: 5000,
+      onConnect: () => {
+        wsClient.subscribe(`/topic/proposition/${propositionId}`, (message) => {
+          const data = JSON.parse(message.body);
+          // ✅ Le client a annulé → la proposition repasse en EN_ATTENTE
+          if (data.statut === STATUS_CANCELLED_BACKEND) {
+            setCancelModal(true);
+          }
+        });
+        if (prestataireId) {
+          wsClient.subscribe(
+            `/topic/notifications/${prestataireId}`,
+            (message) => {
+              const data = JSON.parse(message.body);
+              console.log("🔔 [Prestataire] notif reçue:", data);
+            },
+          );
+        }
+      },
+      onDisconnect: () => console.log("🔌 [Prestataire] WS déconnecté"),
+    });
+    wsClient.activate();
+    return () => wsClient.deactivate();
+  }, [propositionId, userInfos?.idUtilisateur]);
+
+  // ── Ouvrir modal confirmation statut ──────────────────────────────────────
+  const handleStatusChange = (statusKey) => {
+    const newIdx = STATUSES.findIndex((s) => s.key === statusKey);
+    if (newIdx <= currentIdx || trackingLoading) return;
+    setConfirmModal({ visible: true, statusKey });
+  };
+
+  // ── Confirmer changement statut ────────────────────────────────────────────
+  const handleConfirm = async () => {
+    const statusKey = confirmModal.statusKey;
+    const status = STATUSES.find((s) => s.key === statusKey);
+    const previousStatus = currentStatus;
+
+    setCurrentStatus(statusKey);
+    setConfirmModal({ visible: false, statusKey: null });
+
+    const result = await dispatch(
+      updateConversationTracking({
+        conversationId,
+        status: STATUS_BACKEND_MAP[statusKey],
+        senderId: userInfos?.idUtilisateur,
+        senderType: "PRESTATAIRE",
+      }),
+    );
+
+    if (updateConversationTracking.rejected.match(result)) {
+      setCurrentStatus(previousStatus);
+
+      // ✅ result.payload peut être une string OU un objet d'erreur backend
+      // (ex: { timestamp, status, error, message, path }) → on extrait
+      // toujours une string pour éviter le crash natif d'Alert.alert
+      const raw = result.payload;
+      const errorMessage =
+        typeof raw === "string"
+          ? raw
+          : raw?.message ||
+            raw?.error ||
+            "Impossible de mettre à jour le statut";
+
+      console.log("Erreur updateConversationTracking:", raw);
+      Alert.alert("Erreur", errorMessage);
+      return;
+    }
+
+    if (status?.chatMessage) {
+      setPendingMessage(status.chatMessage);
+      setChatVisible(true);
+    }
+  };
+
+  // ── UI ─────────────────────────────────────────────────────────────────────
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+
+      {/* ── Modals ── */}
+      <ConfirmModal
+        visible={confirmModal.visible}
+        onClose={() => setConfirmModal({ visible: false, statusKey: null })}
+        onConfirm={handleConfirm}
+        status={pendingStatus}
+        loading={trackingLoading}
+      />
+      <CancelModal
+        visible={cancelModal}
+        onClose={() => setCancelModal(false)}
+        onConfirm={() => {
+          setCancelModal(false);
+          navigation.reset({
+            index: 0,
+            routes: [{ name: "Dashboard" }],
+          });
+        }}
+      />
+      <QuitModal
+        visible={quitModal}
+        onClose={() => setQuitModal(false)}
+        onAbandon={handleAbandon}
+      />
+
+      {/* ── Header ── */}
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backBtn}
+          onPress={handleBack}
+          activeOpacity={0.7}
+        >
+          {isMissionDone ? (
+            <Ionicons name="home-outline" size={20} color={PURPLE} />
+          ) : (
+            <Ionicons name="arrow-back" size={20} color={PURPLE} />
+          )}
+        </TouchableOpacity>
+
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>Ma mission</Text>
+          <Text style={styles.headerSub}>#{propositionId}</Text>
+        </View>
+
+        <View
+          style={[
+            styles.liveBadge,
+            { backgroundColor: activeStatus.color + "18" },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.liveDot,
+              {
+                backgroundColor: activeStatus.color,
+                transform: [{ scale: pulseAnim }],
+              },
+            ]}
+          />
+          <Text style={[styles.liveText, { color: activeStatus.color }]}>
+            {activeStatus.label}
+          </Text>
+        </View>
+      </View>
+
+      {/* ── Bandeau d'avertissement si mission en cours ── */}
+      {!isMissionDone && (
+        <View style={styles.warningBanner}>
+          <Ionicons
+            name="information-circle-outline"
+            size={15}
+            color="#F97316"
+          />
+          <Text style={styles.warningBannerText}>
+            Quitter annulera la mission en cours
+          </Text>
+          <TouchableOpacity
+            onPress={() => setQuitModal(true)}
+            activeOpacity={0.7}
+          >
+            {/* <Text style={styles.warningBannerLink}>Quitter</Text> */}
+          </TouchableOpacity>
+        </View>
+      )}
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.body}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* ── Carte service ── */}
+        <Animated.View
+          style={[
+            styles.card,
+            { opacity: cardOpacity, transform: [{ translateY: cardSlide }] },
+          ]}
+        >
+          <View style={styles.serviceIconWrap}>
+            <Ionicons name="construct" size={22} color={PURPLE} />
+          </View>
+          <View style={styles.cardInfo}>
+            <Text style={styles.cardLabel}>SERVICE</Text>
+            <Text style={styles.cardValue}>{serviceNom || "Service"}</Text>
+          </View>
+          <View style={styles.priceBadge}>
+            <Text style={styles.priceText}>{montant} MAD</Text>
+          </View>
+        </Animated.View>
+
+        {/* ── Carte client ── */}
+        <View style={styles.card}>
+          <View style={styles.clientAvatar}>
+            <Text style={styles.clientAvatarText}>{clientInitial}</Text>
+          </View>
+          <View style={styles.cardInfo}>
+            <Text style={styles.cardLabel}>CLIENT</Text>
+            <Text style={styles.cardValue}>{clientNom || "—"}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.chatIconBtn}
+            onPress={() => setChatVisible(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="chatbubble-ellipses" size={18} color={PURPLE} />
+          </TouchableOpacity>
+        </View>
+
+        {/* ── Hero ── */}
+        <View
+          style={[styles.heroCard, { borderColor: activeStatus.color + "35" }]}
+        >
+          <Animated.View
+            style={[styles.heroIcon, { backgroundColor: activeStatus.color }]}
+          >
+            <Ionicons name={activeStatus.icon} size={28} color="#fff" />
+          </Animated.View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heroLabel}>Statut actuel</Text>
+            <Text style={[styles.heroValue, { color: activeStatus.color }]}>
+              {activeStatus.label}
+            </Text>
+            <Text style={styles.heroSub}>{activeStatus.sublabel}</Text>
+          </View>
+        </View>
+
+        {/* ── Timeline ── */}
+        <View style={styles.timelineCard}>
+          <Text style={styles.sectionTitle}>Progression</Text>
+          {STATUSES.map((status, idx) => {
+            const isActive = idx === currentIdx;
+            const isDone = idx < currentIdx;
+            const isPending = idx > currentIdx;
+            return (
+              <View key={status.key} style={styles.stepRow}>
+                <View style={styles.stepLeft}>
+                  {isActive ? (
+                    <Animated.View
+                      style={[
+                        styles.stepCircle,
+                        {
+                          backgroundColor: status.color,
+                          transform: [{ scale: pulseAnim }],
+                        },
+                        styles.stepShadow,
+                      ]}
+                    >
+                      <Ionicons name={status.icon} size={16} color="#fff" />
+                    </Animated.View>
+                  ) : isDone ? (
+                    <Animated.View
+                      style={[
+                        styles.stepCircle,
+                        { backgroundColor: "#22C55E" },
+                        {
+                          opacity: stepAnims[idx],
+                          transform: [
+                            {
+                              scale: stepAnims[idx].interpolate({
+                                inputRange: [0, 1],
+                                outputRange: [0.7, 1],
+                              }),
+                            },
+                          ],
+                        },
+                      ]}
+                    >
+                      <Ionicons name="checkmark" size={15} color="#fff" />
+                    </Animated.View>
+                  ) : (
+                    <View style={[styles.stepCircle, styles.stepCirclePending]}>
+                      <Ionicons name={status.icon} size={14} color="#C4C4D4" />
+                    </View>
+                  )}
+                  {idx < STATUSES.length - 1 && (
+                    <Animated.View
+                      style={[
+                        styles.connector,
+                        {
+                          backgroundColor: isDone
+                            ? "#22C55E"
+                            : isActive
+                              ? PURPLE
+                              : PURPLE_LIGHT,
+                        },
+                      ]}
+                    />
+                  )}
+                </View>
+                <View style={styles.stepContent}>
+                  <Text
+                    style={[
+                      styles.stepTitle,
+                      isActive && { color: status.color, fontWeight: "800" },
+                      isDone && { color: "#22C55E", fontWeight: "700" },
+                      isPending && { color: "#C4C4D4" },
+                    ]}
+                  >
+                    {status.label}
+                  </Text>
+                  {(isActive || isDone) && (
+                    <Text style={styles.stepSub}>{status.sublabel}</Text>
+                  )}
+                  {isActive && (
+                    <View
+                      style={[
+                        styles.activeChip,
+                        { backgroundColor: status.color + "18" },
+                      ]}
+                    >
+                      <Text
+                        style={[styles.activeChipText, { color: status.color }]}
+                      >
+                        En cours
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </View>
+
+        {/* ── Boutons statut ── */}
+        {nextStatuses.length > 0 && (
+          <View style={styles.actionsCard}>
+            <Text style={styles.sectionTitle}>Mettre à jour le statut</Text>
+            <Text style={styles.actionsSubtitle}>
+              Le client sera notifié en temps réel
+            </Text>
+            {nextStatuses.map((status, i) => {
+              const animIdx = currentIdx + i;
+              const anim = btnAnims[animIdx] ?? new Animated.Value(1);
+              const labels = {
+                on_the_way: "Je suis en route",
+                arrived: "Je suis arrivé",
+                end_of_mission: "Terminer la mission",
+              };
+              return (
+                <Animated.View
+                  key={status.key}
+                  style={{
+                    opacity: anim,
+                    transform: [
+                      {
+                        translateY: anim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: [18, 0],
+                        }),
+                      },
+                    ],
+                  }}
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.actionBtn,
+                      {
+                        borderColor: status.color + "40",
+                        backgroundColor: status.color + "0D",
+                        opacity: trackingLoading ? 0.6 : 1,
+                      },
+                    ]}
+                    onPress={() => handleStatusChange(status.key)}
+                    activeOpacity={0.8}
+                    disabled={trackingLoading}
+                  >
+                    <View
+                      style={[
+                        styles.actionBtnIcon,
+                        { backgroundColor: status.color },
+                      ]}
+                    >
+                      <Ionicons name={status.icon} size={20} color="#fff" />
+                    </View>
+                    <View style={styles.actionBtnText}>
+                      <Text
+                        style={[styles.actionBtnLabel, { color: status.color }]}
+                      >
+                        {labels[status.key] || status.label}
+                      </Text>
+                      {status.chatMessage && (
+                        <Text style={styles.actionBtnHint}>
+                          Message auto : "{status.chatMessage}"
+                        </Text>
+                      )}
+                    </View>
+                    <Ionicons
+                      name={
+                        trackingLoading
+                          ? "hourglass-outline"
+                          : "chevron-forward"
+                      }
+                      size={18}
+                      color={status.color}
+                    />
+                  </TouchableOpacity>
+                </Animated.View>
+              );
+            })}
+          </View>
+        )}
+
+        {/* ── Bannière arrivé ── */}
+        {currentStatus === "arrived" && (
+          <View style={styles.arrivedBanner}>
+            <Ionicons name="location" size={28} color="#22C55E" />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.bannerTitle, { color: "#22C55E" }]}>
+                Vous êtes arrivé !
+              </Text>
+              <Text style={styles.bannerSub}>
+                Vous pouvez commencer la prestation.
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* ── Bannière mission terminée ── */}
+        {isMissionDone && (
+          <View style={styles.doneBanner}>
+            <Ionicons name="trophy" size={32} color="#22c901" />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.bannerTitle, { color: "#22c901" }]}>
+                Mission accomplie !
+              </Text>
+              <Text style={[styles.bannerSub, { color: "#246d15" }]}>
+                Vous avez terminé votre travail. On y va pour le suivant ?
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* ── Bouton retour dashboard si mission terminée ── */}
+        {isMissionDone && (
+          <TouchableOpacity
+            style={styles.dashboardBtn}
+            onPress={() =>
+              navigation.reset({
+                index: 0,
+                routes: [{ name: "Dashboard" }],
+              })
+            }
+            activeOpacity={0.85}
+          >
+            <Ionicons
+              name="home"
+              size={20}
+              color="#fff"
+              style={{ marginRight: 8 }}
+            />
+            <Text style={styles.dashboardBtnText}>
+              Retour au tableau de bord
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        {/* ── Bouton chat ── */}
+        <TouchableOpacity
+          style={styles.chatBtn}
+          onPress={() => setChatVisible(true)}
+          activeOpacity={0.85}
+        >
+          <Ionicons
+            name="chatbubbles"
+            size={20}
+            color="#fff"
+            style={{ marginRight: 8 }}
+          />
+          <Text style={styles.chatBtnText}>Contacter le client</Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* ── Chat modal ── */}
+      <ChatPrestataireSide
+        visible={chatVisible}
+        onClose={() => setChatVisible(false)}
+        conversationId={conversationId}
+        senderId={userInfos?.idUtilisateur ?? 2}
+        otherUserName={clientNom}
+        otherUserAvatar={clientAvatar}
+        otherUserInitial={clientInitial}
+        pendingMessage={pendingMessage}
+        onPendingMessageSent={() => {
+          setPendingMessage(null);
+          setChatVisible(false);
+        }}
+      />
+    </SafeAreaView>
+  );
+}
+
+// =============================================================================
+// STYLES MODAL
+// =============================================================================
+const modalStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 24,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    padding: 28,
+    width: "100%",
+    alignItems: "center",
+    gap: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.15,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 12,
+  },
+  iconWrap: {
+    width: 70,
+    height: 70,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: "#1E1535",
+    textAlign: "center",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6B7280",
+    textAlign: "center",
+    lineHeight: 22,
+  },
+  statusLabel: { fontWeight: "700" },
+  messageBubble: {
+    width: "100%",
+    backgroundColor: "#FAFAFA",
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    gap: 6,
+    marginTop: 4,
+  },
+  messageText: { fontSize: 11, color: "#9A9AAF", fontWeight: "600" },
+  messageContent: { fontSize: 13, fontWeight: "700", fontStyle: "italic" },
+  warningBox: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(249,115,22,0.08)",
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: "rgba(249,115,22,0.2)",
+  },
+  warningText: { flex: 1, fontSize: 12, color: "#92400E", lineHeight: 17 },
+  btnRow: { flexDirection: "row", gap: 12, width: "100%", marginTop: 8 },
+  cancelBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: "#F3F4F6",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  cancelText: { fontSize: 14, fontWeight: "700", color: "#6B7280" },
+  stayBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: PURPLE_BG,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: BORDER,
+    flexDirection: "row",
+    gap: 6,
+  },
+  stayText: { fontSize: 14, fontWeight: "700", color: PURPLE },
+  confirmBtn: {
+    flex: 1,
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+    gap: 6,
+  },
+  confirmText: { fontSize: 14, fontWeight: "700", color: "#fff" },
+});
+
+// =============================================================================
+// STYLES PRINCIPAL
+// =============================================================================
+const PURPLE_BG_LOCAL = "#F5F3FF";
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#fff" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingTop:
+      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 12 : 12,
+    backgroundColor: "#fff",
+    borderBottomWidth: 1,
+    borderBottomColor: PURPLE_LIGHT,
+    gap: 12,
+    shadowColor: PURPLE,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: PURPLE_BG,
+    borderWidth: 1,
+    borderColor: BORDER,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerCenter: { flex: 1 },
+  headerTitle: { fontSize: 16, fontWeight: "700", color: "#1E1535" },
+  headerSub: { fontSize: 11, color: "#A78BFA", marginTop: 1 },
+  liveBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+  },
+  liveDot: { width: 7, height: 7, borderRadius: 4 },
+  liveText: { fontSize: 10, fontWeight: "700" },
+
+  // ── Bandeau avertissement ──
+  warningBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(249,115,22,0.07)",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(249,115,22,0.15)",
+  },
+  warningBannerText: {
+    flex: 1,
+    fontSize: 11,
+    color: "#92400E",
+    fontWeight: "600",
+  },
+  warningBannerLink: {
+    fontSize: 11,
+    color: "#EF4444",
+    fontWeight: "800",
+    textDecorationLine: "underline",
+  },
+
+  scroll: { flex: 1 },
+  body: { padding: 16, paddingBottom: 48, gap: 12 },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1,
+    borderColor: PURPLE_LIGHT,
+    shadowColor: PURPLE,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
+  },
+  serviceIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: PURPLE_LIGHT,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardInfo: { flex: 1 },
+  cardLabel: {
+    fontSize: 10,
+    color: "#A78BFA",
+    letterSpacing: 0.8,
+    fontWeight: "700",
+  },
+  cardValue: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#1E1535",
+    marginTop: 2,
+  },
+  priceBadge: {
+    backgroundColor: PURPLE_LIGHT,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: BORDER,
+  },
+  priceText: { fontSize: 13, color: PURPLE, fontWeight: "700" },
+  clientAvatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: "#22C55E",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  clientAvatarText: { color: "#fff", fontWeight: "800", fontSize: 18 },
+  chatIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: PURPLE_LIGHT,
+    borderWidth: 1,
+    borderColor: BORDER,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  heroCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    borderWidth: 1.5,
+    shadowColor: PURPLE,
+    shadowOpacity: 0.07,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  heroIcon: {
+    width: 58,
+    height: 58,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+  },
+  heroLabel: { fontSize: 11, color: "#A78BFA", fontWeight: "600" },
+  heroValue: { fontSize: 19, fontWeight: "800", marginTop: 2 },
+  heroSub: { fontSize: 12, color: "#A78BFA", marginTop: 3 },
+  timelineCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: PURPLE_LIGHT,
+    shadowColor: PURPLE,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "#1E1535",
+    marginBottom: 18,
+  },
+  stepRow: { flexDirection: "row", gap: 14, minHeight: 66 },
+  stepLeft: { alignItems: "center", width: 34 },
+  stepCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepCirclePending: {
+    backgroundColor: PURPLE_BG,
+    borderWidth: 1,
+    borderColor: BORDER,
+  },
+  stepShadow: {
+    shadowOpacity: 0.32,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+  },
+  connector: {
+    width: 2,
+    flex: 1,
+    marginTop: 4,
+    borderRadius: 1,
+    minHeight: 24,
+  },
+  stepContent: { flex: 1, paddingBottom: 14, paddingTop: 4 },
+  stepTitle: { fontSize: 14, fontWeight: "600", color: "#1E1535" },
+  stepSub: { fontSize: 12, color: "#A78BFA", marginTop: 3 },
+  activeChip: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 20,
+    marginTop: 6,
+  },
+  activeChipText: { fontSize: 11, fontWeight: "700" },
+  actionsCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: PURPLE_LIGHT,
+    shadowColor: PURPLE,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
+    gap: 12,
+  },
+  actionsSubtitle: { fontSize: 11, color: "#A78BFA", marginTop: -10 },
+  actionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 14,
+  },
+  actionBtnIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  actionBtnText: { flex: 1 },
+  actionBtnLabel: { fontSize: 15, fontWeight: "700" },
+  actionBtnHint: {
+    fontSize: 10,
+    color: "#A78BFA",
+    marginTop: 3,
+    fontStyle: "italic",
+  },
+
+  // ── Bannières ──
+  arrivedBanner: {
+    backgroundColor: "rgba(34,197,94,0.08)",
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1,
+    borderColor: "rgba(34,197,94,0.2)",
+  },
+  doneBanner: {
+    backgroundColor: "rgba(105,249,22,0.08)",
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    borderWidth: 1,
+    borderColor: "#22c90148",
+  },
+  bannerTitle: { fontSize: 15, fontWeight: "800" },
+  bannerSub: { fontSize: 12, color: "#9A9AAF", marginTop: 2 },
+
+  // ── Bouton dashboard ──
+  dashboardBtn: {
+    backgroundColor: "#22c901",
+    borderRadius: 16,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#22c901",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 8,
+  },
+  dashboardBtnText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+
+  // ── Bouton chat ──
+  chatBtn: {
+    backgroundColor: PURPLE,
+    borderRadius: 16,
+    paddingVertical: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: PURPLE,
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 8,
+  },
+  chatBtnText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+    letterSpacing: 0.3,
+  },
+});

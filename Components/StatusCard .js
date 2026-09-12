@@ -2,6 +2,8 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Path, Circle } from "react-native-svg";
+import { useTranslation } from "react-i18next";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 const CheckIcon = () => (
   <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
@@ -43,21 +45,24 @@ const StatusCard = ({ icon, label, count, colors, shadowColor }) => (
 );
 
 const StatusCards = ({ completed = 18, inProgress = 8 }) => {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.container}>
       <StatusCard
         icon={<CheckIcon />}
-        label="Terminées"
+        label={t("statusCards.completed")}
         count={completed}
-        colors={["#2ecc71", "#27ae60"]}
-        shadowColor="#27ae60"
+        colors={[colors.greenGradientStart, colors.greenGradientEnd]}
+        shadowColor={colors.greenGradientEnd}
       />
       <StatusCard
         icon={<ClockIcon />}
-        label="En cours"
+        label={t("statusCards.inProgress")}
         count={inProgress}
-        colors={["#3498db", "#2980b9"]}
-        shadowColor="#2980b9"
+        colors={[colors.blueGradientStart, colors.blueGradientEnd]}
+        shadowColor={colors.blueGradientEnd}
       />
     </View>
   );
@@ -72,6 +77,7 @@ const styles = StyleSheet.create({
     padding: 10,
     flexDirection: "row",
     alignItems: "center",
+    minHeight: 80,
     gap: 10,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,

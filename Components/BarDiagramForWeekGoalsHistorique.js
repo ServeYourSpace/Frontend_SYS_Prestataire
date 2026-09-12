@@ -1,66 +1,103 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useTranslation } from "react-i18next";
+import { getShortDayLabel } from "../i18n/weekDayLabels";
+import useAppTheme from "../Features/theme/Useapptheme";
 
-const DEFAULT_DATA = [
-  { day: "Lun", value: 320 },
-  { day: "Mar", value: 450 },
-  { day: "Mer", value: 280 },
-  { day: "Jeu", value: 500 },
-  { day: "Ven", value: 390 },
-  { day: "Sam", value: 460 },
-  { day: "Dim", value: 200 },
-];
+const CHART_HEIGHT = 160;
 
-const Y_LABELS = [500, 400, 300, 200, 100, 0];
-const CHART_HEIGHT = 240;
-const MAX_VALUE = 500;
+const BarDiagramForWeekGoalsHistorique = ({ data = [] }) => {
+  const { t, i18n } = useTranslation();
+  const { isDark } = useAppTheme();
 
-const BarDiagramForWeekGoalsHistorique = ({ data = DEFAULT_DATA }) => {
+  const maxValue =
+    data.length > 0 ? Math.max(...data.map((d) => d.value), 1) : 1;
+
+  const yMax = Math.ceil(maxValue / 100) * 100 || 100;
+  const yLabels = [
+    yMax,
+    Math.round(yMax * 0.75),
+    Math.round(yMax * 0.5),
+    Math.round(yMax * 0.25),
+    0,
+  ];
+
+  const getDayLabel = (item) => {
+    if (item.date) {
+      const d = item.date instanceof Date ? item.date : new Date(item.date);
+      return getShortDayLabel(d, i18n.language);
+    }
+    return item.label;
+  };
+
+  // Fond plus sombre en dark mode → grid lines et labels un peu plus visibles
+  const yLabelColor = isDark
+    ? "rgba(255,255,255,0.7)"
+    : "rgba(255,255,255,0.55)";
+  const gridLineColor = isDark
+    ? "rgba(255,255,255,0.14)"
+    : "rgba(255,255,255,0.08)";
+  const xLabelColor = isDark
+    ? "rgba(255,255,255,0.7)"
+    : "rgba(255,255,255,0.55)";
+  const barInactiveGradient = isDark
+    ? ["rgba(255,255,255,0.55)", "rgba(255,255,255,0.25)"]
+    : ["rgba(255,255,255,0.45)", "rgba(255,255,255,0.2)"];
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Activité de la semaine</Text>
+      <Text style={styles.title}>
+        {t("dashboardPrestataire.weekChart.title")}
+      </Text>
 
       <View style={styles.chartArea}>
-        {/* Y-axis */}
         <View style={styles.yAxis}>
-          {Y_LABELS.map((label) => (
-            <Text key={label} style={styles.yLabel}>
+          {yLabels.map((label) => (
+            <Text key={label} style={[styles.yLabel, { color: yLabelColor }]}>
               {label}
             </Text>
           ))}
         </View>
 
-        {/* Bars */}
         <View style={styles.barsContainer}>
-          {/* Grid lines */}
-          {Y_LABELS.slice(0, -1).map((_, i) => (
+          {[0, 0.25, 0.5, 0.75].map((pct, i) => (
             <View
               key={i}
-              style={[styles.gridLine, { top: (i / 5) * CHART_HEIGHT }]}
+              style={[
+                styles.gridLine,
+                { top: pct * CHART_HEIGHT, backgroundColor: gridLineColor },
+              ]}
             />
           ))}
 
-          {/* Bars row */}
           <View style={styles.barsRow}>
             {data.map((item, index) => {
-              const heightPct = (item.value / MAX_VALUE) * CHART_HEIGHT;
-              const isHighlighted = index === 3;
+              const heightPct = (item.value / yMax) * CHART_HEIGHT;
+              const isToday = item.isToday === true;
               return (
                 <View key={index} style={styles.barWrapper}>
                   <View style={[styles.barOuter, { height: CHART_HEIGHT }]}>
                     <LinearGradient
                       colors={
-                        isHighlighted
-                          ? ["#fff", "rgba(255,255,255,0.7)"]
-                          : ["rgba(255,255,255,0.5)", "rgba(255,255,255,0.25)"]
+                        isToday
+                          ? ["#fff", "rgba(255,255,255,0.85)"]
+                          : barInactiveGradient
                       }
                       start={{ x: 0, y: 0 }}
                       end={{ x: 0, y: 1 }}
-                      style={[styles.bar, { height: heightPct }]}
+                      style={[styles.bar, { height: Math.max(heightPct, 4) }]}
                     />
                   </View>
-                  <Text style={styles.xLabel}>{item.day}</Text>
+                  <Text
+                    style={[
+                      styles.xLabel,
+                      { color: xLabelColor },
+                      isToday && styles.xLabelToday,
+                    ]}
+                  >
+                    {getDayLabel(item)}
+                  </Text>
                 </View>
               );
             })}
@@ -73,13 +110,13 @@ const BarDiagramForWeekGoalsHistorique = ({ data = DEFAULT_DATA }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 7,
+    paddingTop: 4,
   },
   title: {
     fontSize: 13,
     fontWeight: "700",
     color: "#fff",
-    marginBottom: 12,
+    marginBottom: 10,
     opacity: 0.95,
   },
   chartArea: {
@@ -87,13 +124,12 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   yAxis: {
-    height: CHART_HEIGHT + 20,
+    height: CHART_HEIGHT + 16,
     justifyContent: "space-between",
-    paddingBottom: 20,
+    paddingBottom: 16,
   },
   yLabel: {
     fontSize: 9,
-    color: "rgba(255,255,255,0.6)",
     textAlign: "right",
     lineHeight: 10,
   },
@@ -106,19 +142,17 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: "rgba(255,255,255,0.1)",
   },
   barsRow: {
     flexDirection: "row",
     alignItems: "flex-end",
     height: CHART_HEIGHT,
-    gap: 5,
+    gap: 8,
   },
   barWrapper: {
     flex: 1,
     alignItems: "center",
-    gap: 4,
-    height: CHART_HEIGHT + 20,
+    height: CHART_HEIGHT + 16,
     justifyContent: "flex-end",
   },
   barOuter: {
@@ -128,13 +162,15 @@ const styles = StyleSheet.create({
   bar: {
     width: "100%",
     borderRadius: 4,
-    minHeight: 4,
   },
   xLabel: {
     fontSize: 9,
-    color: "rgba(255,255,255,0.6)",
     fontWeight: "500",
     marginTop: 4,
+  },
+  xLabelToday: {
+    color: "#fff",
+    fontWeight: "800",
   },
 });
 

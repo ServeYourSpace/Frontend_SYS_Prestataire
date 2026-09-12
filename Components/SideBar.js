@@ -11,29 +11,50 @@ import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { useSelector, useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useTranslation } from "react-i18next";
 import { fetchUser, logoutUser, resetUser } from "../Features/user/userSlice"; // ← IMPORTANT
+import useAppTheme from "../Features/theme/Useapptheme";
 
 const Sidebar = ({ onClose }) => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
+  // Le panneau reste en violet plein (texte blanc) dans les deux thèmes,
+  // comme le hero de ProfileScreen ou AccueillePage. En dark mode on part de
+  // purpleDark ET on ajoute un voile noir semi-transparent par-dessus, pour
+  // garantir un rendu bien plus foncé même si purpleDark n'est pas assez sombre.
+  const sidebarBg = isDark ? colors.purpleDark : colors.purple;
 
   const { userInfos } = useSelector((state) => state.user);
 
+  // On utilise des clés de traduction (titleKey) plutôt que des libellés en dur,
+  // et on résout le texte affiché avec t() au moment du rendu.
   const menuItems = [
-    { id: 1, title: "Acceuille", icon: "home", route: "Home" },
-    { id: 2, title: "Recherche", icon: "search", route: "Search" },
-    { id: 3, title: "Mes demandes", icon: "assignment", route: "Requests" },
-    { id: 4, title: "Messages", icon: "chat", route: "Messages" },
+    { id: 1, titleKey: "sidebar.home", icon: "home", route: "Home" },
+    { id: 2, titleKey: "sidebar.search", icon: "search", route: "Search" },
+    {
+      id: 3,
+      titleKey: "sidebar.requests",
+      icon: "assignment",
+      route: "Requests",
+    },
+    {
+      id: 4,
+      titleKey: "sidebar.messages",
+      icon: "chat",
+      route: "MessagesList",
+    },
     {
       id: 5,
-      title: "Notifications",
+      titleKey: "sidebar.notifications",
       icon: "notifications",
       route: "Notifications",
     },
-    { id: 6, title: "Mon Profil", icon: "person", route: "Profile" },
+    { id: 6, titleKey: "sidebar.myProfile", icon: "person", route: "Profile" },
     {
       id: 7,
-      title: "Paiements & Transactions",
+      titleKey: "sidebar.payments",
       icon: "payment",
       route: "Payments",
     },
@@ -59,11 +80,20 @@ const Sidebar = ({ onClose }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: sidebarBg }]}>
+      {/* Voile noir supplémentaire en dark mode : garantit un violet bien
+          foncé même si colors.purpleDark n'est pas assez sombre à lui seul */}
+      {isDark && <View style={styles.darkOverlay} pointerEvents="none" />}
+
       <ScrollView style={styles.scrollContainer}>
         {/* Profil utilisateur */}
         <View style={styles.profileContainer}>
-          <View style={styles.profileImage}>
+          <View
+            style={[
+              styles.profileImage,
+              { backgroundColor: colors.purpleLight },
+            ]}
+          >
             {userInfos?.userImage ? (
               <Image
                 source={{ uri: userInfos.userImage }}
@@ -77,10 +107,10 @@ const Sidebar = ({ onClose }) => {
           <Text style={styles.profileName}>
             {userInfos?.nom && userInfos?.prenom
               ? `${userInfos.nom} ${userInfos.prenom}`
-              : "Utilisateur"}
+              : t("sidebar.defaultUser")}
           </Text>
           <Text style={styles.profileRole}>
-            {userInfos?.typeUtilisateur?.toLowerCase() || "visiteur"}
+            {userInfos?.typeUtilisateur?.toLowerCase() || t("sidebar.visitor")}
           </Text>
         </View>
 
@@ -98,7 +128,7 @@ const Sidebar = ({ onClose }) => {
                 color="#fff"
                 style={styles.icon}
               />
-              <Text style={styles.menuText}>{item.title}</Text>
+              <Text style={styles.menuText}>{t(item.titleKey)}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -107,20 +137,25 @@ const Sidebar = ({ onClose }) => {
         <View style={styles.footerContainer}>
           <TouchableOpacity
             style={styles.footerItem}
-            onPress={() => handleNavigation("Settings")}
+            onPress={() => handleNavigation("SettingsScreen")}
           >
             <Icon name="settings" size={24} color="#fff" style={styles.icon} />
-            <Text style={styles.menuText}>Paramètres</Text>
+            <Text style={styles.menuText}>{t("sidebar.settings")}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <TouchableOpacity
+            style={[styles.logoutButton, { backgroundColor: colors.surface }]}
+            onPress={handleLogout}
+          >
             <Icon
               name="logout"
               size={20}
-              color="#6200ee"
+              color={colors.purple}
               style={styles.logoutIcon}
             />
-            <Text style={styles.logoutText}>Déconnexion</Text>
+            <Text style={[styles.logoutText, { color: colors.purple }]}>
+              {t("sidebar.logout")}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -135,8 +170,7 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 280,
-    backgroundColor: "#6200ee",
-    zIndex: 1000,
+    zIndex: 9999,
   },
   overlay: {
     position: "absolute",
@@ -145,7 +179,15 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: "rgba(0,0,0,0.4)",
-    zIndex: 999,
+    zIndex: 9999,
+  },
+  darkOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.30)",
   },
 
   scrollContainer: {
@@ -161,7 +203,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#8a47fa",
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
@@ -214,7 +255,6 @@ const styles = StyleSheet.create({
   logoutButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
     marginHorizontal: 20,
     marginTop: 10,
     paddingVertical: 10,
@@ -225,7 +265,6 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   logoutText: {
-    color: "#6200ee",
     fontWeight: "bold",
   },
 });

@@ -9,6 +9,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import { useTranslation } from "react-i18next";
 
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -17,10 +18,13 @@ import {
 } from "../Features/services/servicesSlice";
 
 import { AddAnotherServicePopUp } from "../Components";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 export default function ServiceSetupScreen({ route }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const { colors, isDark } = useAppTheme();
 
   const { service } = route.params;
 
@@ -30,12 +34,14 @@ export default function ServiceSetupScreen({ route }) {
   const [showChoice, setShowChoice] = useState(false);
   const [pricingType, setPricingType] = useState("hour");
 
-  // 🔥 FETCH SOUS SERVICES
+  console.log("🚀 ServiceSetupScreen rendu, service:", service, service?.id);
+
+  // 🔥 FETCH SOUS SERVICES — utilise l'ID, pas le titre
   useEffect(() => {
-    if (service?.title) {
-      dispatch(getSousServices(service.title));
+    if (service?.id) {
+      dispatch(getSousServices(service.id));
     }
-  }, [service?.title, dispatch]);
+  }, [service?.id, dispatch]);
 
   // 🔥 CONFIRM SERVICE
   const handleConfirm = async () => {
@@ -47,16 +53,22 @@ export default function ServiceSetupScreen({ route }) {
         }),
       ).unwrap();
 
+      console.log("✅ Succès, showChoice va passer à true");
       setShowChoice(true);
     } catch (err) {
-      console.log(err);
+      console.log("❌ Erreur catch handleConfirm:", err);
     }
   };
-  // console.log("SERVICE:", service);
+
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       {/* HEADER */}
-      <LinearGradient colors={["#8a47fa", "#8B5CF6"]} style={styles.header}>
+      <LinearGradient
+        colors={isDark ? ["#5B3AC7", "#4C1D95"] : ["#8a47fa", "#8B5CF6"]}
+        style={styles.header}
+      >
         <TouchableOpacity
           style={styles.backBtn}
           onPress={() => navigation.goBack()}
@@ -70,52 +82,109 @@ export default function ServiceSetupScreen({ route }) {
       {/* CONTENT */}
       <View style={styles.content}>
         {/* SOUS SERVICES */}
-        <Text style={styles.sectionTitle}>Types de services proposés</Text>
+        <Text style={[styles.sectionTitle, { color: colors.purple }]}>
+          {t("serviceSetup.subServicesTitle")}
+        </Text>
 
         <View style={styles.tagsContainer}>
           {isLoading ? (
-            <Text>Chargement...</Text>
+            <Text style={{ color: colors.textSecondary }}>
+              {t("common.loading")}
+            </Text>
           ) : sousServices?.length > 0 ? (
-            sousServices.map((item, index) => (
-              <View key={index} style={styles.tag}>
-                <Text style={styles.tagText}>{item}</Text>
+            sousServices.map((item) => (
+              <View
+                key={item.id}
+                style={[
+                  styles.tag,
+                  {
+                    backgroundColor: isDark ? colors.surfaceAlt : "#EDE9FE",
+                  },
+                ]}
+              >
+                <Text style={[styles.tagText, { color: colors.purple }]}>
+                  {item.nom}
+                </Text>
               </View>
             ))
           ) : (
-            <Text>Aucun sous-service pour ce service</Text>
+            <Text style={{ color: colors.textSecondary }}>
+              {t("services.noSubService")}
+            </Text>
           )}
         </View>
 
         {/* PRICING */}
-        <Text style={styles.sectionTitle}>Type de tarification</Text>
+        <Text style={[styles.sectionTitle, { color: colors.purple }]}>
+          {t("serviceSetup.pricingTitle")}
+        </Text>
 
         <TouchableOpacity
-          style={styles.option}
+          style={[
+            styles.option,
+            {
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor:
+                pricingType === "hour" ? colors.purple : colors.border,
+            },
+          ]}
           onPress={() => setPricingType("hour")}
         >
-          <Text style={styles.optionTitle}>Tarif horaire</Text>
-          <Text>{pricingType === "hour" ? "✓" : ""}</Text>
+          <Text style={[styles.optionTitle, { color: colors.text }]}>
+            {t("serviceSetup.hourlyRate")}
+          </Text>
+          <Text style={{ color: colors.purple }}>
+            {pricingType === "hour" ? "✓" : ""}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.option}
+          style={[
+            styles.option,
+            {
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor:
+                pricingType === "package" ? colors.purple : colors.border,
+            },
+          ]}
           onPress={() => setPricingType("package")}
         >
-          <Text style={styles.optionTitle}>Tarif forfaitaire</Text>
-          <Text>{pricingType === "package" ? "✓" : ""}</Text>
+          <Text style={[styles.optionTitle, { color: colors.text }]}>
+            {t("serviceSetup.packageRate")}
+          </Text>
+          <Text style={{ color: colors.purple }}>
+            {pricingType === "package" ? "✓" : ""}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.option}
+          style={[
+            styles.option,
+            {
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor:
+                pricingType === "visit" ? colors.purple : colors.border,
+            },
+          ]}
           onPress={() => setPricingType("visit")}
         >
-          <Text style={styles.optionTitle}>Sur devis</Text>
-          <Text>{pricingType === "visit" ? "✓" : ""}</Text>
+          <Text style={[styles.optionTitle, { color: colors.text }]}>
+            {t("serviceSetup.onQuote")}
+          </Text>
+          <Text style={{ color: colors.purple }}>
+            {pricingType === "visit" ? "✓" : ""}
+          </Text>
         </TouchableOpacity>
 
         {/* CONFIRM */}
-        <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
-          <Text style={styles.confirmText}>Confirmer</Text>
+        <TouchableOpacity
+          style={[styles.confirmBtn, { backgroundColor: colors.purple }]}
+          onPress={handleConfirm}
+        >
+          <Text style={styles.confirmText}>{t("serviceSetup.confirm")}</Text>
         </TouchableOpacity>
 
         {/* POPUP */}
@@ -123,7 +192,7 @@ export default function ServiceSetupScreen({ route }) {
           visible={showChoice}
           onAddAnother={() => {
             setShowChoice(false);
-            navigation.goBack(); // ou navigate("ServicesList")
+            navigation.goBack();
           }}
           onContinue={() => {
             setShowChoice(false);
@@ -138,7 +207,6 @@ export default function ServiceSetupScreen({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
   },
 
   header: {
@@ -171,7 +239,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 15,
-    color: "#8a47fa",
   },
 
   tagsContainer: {
@@ -181,7 +248,6 @@ const styles = StyleSheet.create({
   },
 
   tag: {
-    backgroundColor: "#EDE9FE",
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 20,
@@ -193,7 +259,6 @@ const styles = StyleSheet.create({
   },
 
   tagText: {
-    color: "#8a47fa",
     fontWeight: "600",
   },
 
@@ -204,7 +269,6 @@ const styles = StyleSheet.create({
   option: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
     padding: 15,
     borderRadius: 12,
     marginBottom: 10,
@@ -216,7 +280,6 @@ const styles = StyleSheet.create({
 
   confirmBtn: {
     marginTop: 30,
-    backgroundColor: "#8a47fa",
     padding: 15,
     borderRadius: 25,
     alignItems: "center",
