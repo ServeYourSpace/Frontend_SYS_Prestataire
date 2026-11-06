@@ -15,6 +15,7 @@ import { addOneNotification } from "../Features/notifications/notificationSlice"
 import { Client } from "@stomp/stompjs";
 import "text-encoding";
 import NotificationToast from "./NotificationToast";
+import { WS_URL } from "../utils/config";
 
 const DashboardPrestataire = () => {
   const dispatch = useDispatch();
@@ -33,7 +34,7 @@ const DashboardPrestataire = () => {
     if (!userInfos?.idUtilisateur || !token) return;
 
     const client = new Client({
-      brokerURL: `ws://192.168.1.106:8087/ws-notifications/websocket`,
+      brokerURL: `${WS_URL}/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
       connectHeaders: { Authorization: `Bearer ${token}` },

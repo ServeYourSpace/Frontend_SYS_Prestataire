@@ -32,5 +32,8 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Docker build context (APK staged by CI)
+/build/
+
 # typescript
 *.tsbuildinfo

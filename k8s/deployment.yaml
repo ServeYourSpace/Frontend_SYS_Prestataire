@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sys-prestataire
+  namespace: recette
+  labels:
+    app: sys-prestataire
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sys-prestataire
+  template:
+    metadata:
+      labels:
+        app: sys-prestataire
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      containers:
+        - name: nginx
+          image: ghcr.io/serveyourspace/frontend_sys_prestataire:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi

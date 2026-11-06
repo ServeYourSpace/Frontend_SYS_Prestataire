@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ServeYourSpace — App Prestataire</title>
+    <style>
+      :root { color-scheme: light; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        margin: 0; min-height: 100vh;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #6F259F 0%, #FF2D95 50%, #FF5A00 100%);
+        color: #fff;
+      }
+      .card {
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 40px 48px; border-radius: 20px;
+        max-width: 420px; width: 90%; text-align: center;
+      }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      p { opacity: 0.85; margin: 0 0 24px; }
+      a.btn {
+        display: inline-block; padding: 14px 28px;
+        background: #fff; color: #6F259F; text-decoration: none;
+        border-radius: 999px; font-weight: 600;
+      }
+      .meta { margin-top: 20px; font-size: 13px; opacity: 0.7; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>ServeYourSpace</h1>
+      <p>Application Prestataire — Android</p>
+      <a class="btn" href="/sys-prestataire.apk" download>Télécharger l'APK</a>
+      <div class="meta">Ouvrez ce lien depuis votre téléphone pour installer l'application.</div>
+    </div>
+  </body>
+</html>
