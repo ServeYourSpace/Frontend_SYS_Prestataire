@@ -42,9 +42,7 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        run: |
-          chmod +x ./gradlew
-          ./gradlew assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       - name: Stage APK for Docker build
         run: |
