@@ -40,6 +40,9 @@ jobs:
       - name: Install npm dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
+      - name: Align Expo module versions
+        run: npx --yes expo install --fix --non-interactive || true
+
       - name: Build release APK
         working-directory: android
         run: gradle assembleRelease --no-daemon
