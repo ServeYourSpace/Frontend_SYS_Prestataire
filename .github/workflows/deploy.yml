@@ -10,6 +10,9 @@ env:
   IMAGE_NAME: ${{ github.repository }}
   K8S_NAMESPACE: recette
   DEPLOYMENT: sys-prestataire
+  JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+  ANDROID_HOME: /opt/android-sdk
+  ANDROID_SDK_ROOT: /opt/android-sdk
 
 jobs:
   build-and-deploy:
@@ -28,16 +31,11 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Verify JDK + Android SDK (pre-installed on runner)
+        run: |
+          java -version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Install npm dependencies
         run: npm ci --legacy-peer-deps
