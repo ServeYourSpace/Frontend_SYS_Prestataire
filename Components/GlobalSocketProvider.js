@@ -7,6 +7,8 @@
 //   showPopup,
 // } from "../Features/notifications/notificationSlice";
 // import { url } from "../utils/axios";
+import { isPropositionFocused } from "../utils/focusedProposition";
+import { refreshPropositionDetails } from "../Features/notifications/notificationSlice";
 // import { navigate } from "./RootNavigation";
 
 // export default function GlobalSocketProvider({ children }) {
@@ -121,6 +123,14 @@ export default function GlobalSocketProvider({ children }) {
           }
 
           dispatch(addOneNotification(notif));
+
+          // Proposition déjà ouverte en négociation : pas de popup,
+          // on met juste à jour le prix affiché.
+          if (isPropositionFocused(notif.proposition?.id)) {
+            dispatch(refreshPropositionDetails(notif.proposition.id));
+            return;
+          }
+
           dispatch(
             showPopup({
               notif,
