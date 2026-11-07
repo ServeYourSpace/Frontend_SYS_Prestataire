@@ -203,7 +203,11 @@
     "sendMyProposition": "إرسال عرضي",
     "priceProposedByProvider": "السعر المقترح من مقدّم الخدمة",
     "acceptOffer": "قبول العرض",
-    "insufficientBalanceFallback": "الرصيد غير كافٍ للمتابعة."
+    "insufficientBalanceFallback": "الرصيد غير كافٍ للمتابعة.",
+    "popupDefaultTitle": "عرض جديد",
+    "popupDefaultText": "أرسل لك زبون طلباً.",
+    "popupSee": "عرض",
+    "understood": "فهمت"
   },
 
   "sidebar": {
@@ -502,7 +506,10 @@
     "noMessage": "لا توجد رسالة",
     "finished": "المهمة منتهية",
     "readOnly": "المهمة منتهية: السجل للقراءة فقط",
-    "defaultClientName": "الزبون"
+    "defaultClientName": "الزبون",
+    "online": "متصل",
+    "connecting": "جارٍ الاتصال…",
+    "placeholder": "رسالة…"
   },
 
   "welcome": {
