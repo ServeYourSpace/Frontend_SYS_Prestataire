@@ -499,7 +499,10 @@
     "title": "الرسائل",
     "defaultProviderName": "مقدّم الخدمة",
     "emptyText": "لا توجد محادثة حالياً",
-    "noMessage": "لا توجد رسالة"
+    "noMessage": "لا توجد رسالة",
+    "finished": "المهمة منتهية",
+    "readOnly": "المهمة منتهية: السجل للقراءة فقط",
+    "defaultClientName": "الزبون"
   },
 
   "welcome": {
