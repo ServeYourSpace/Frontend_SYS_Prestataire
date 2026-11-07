@@ -231,7 +231,7 @@ export default function NegotiationPage({ route, navigation }) {
       showToast(t("negotiationPage.toastSent"));
       dispatch(resetNegotiateStatus());
       setTimeout(() => {
-        navigation.navigate("NotificationScreen");
+        navigation.navigate("Notifications");
       }, 1800);
     }
     if (negotiateError) showToast(negotiateError, "error");

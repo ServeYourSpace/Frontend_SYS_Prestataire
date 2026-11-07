@@ -170,9 +170,11 @@ const DashBoardMain = ({ onSeeMore }) => {
         setShowLogoutModal(true);
         return true;
       };
-      BackHandler.addEventListener("hardwareBackPress", onBackPress);
-      return () =>
-        BackHandler.removeEventListener("hardwareBackPress", onBackPress);
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress,
+      );
+      return () => subscription.remove();
     }, []),
   );
 

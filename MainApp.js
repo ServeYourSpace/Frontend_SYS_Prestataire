@@ -293,7 +293,6 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Location from "expo-location";
-import * as Notifications from "expo-notifications";
 import { useDispatch, useSelector } from "react-redux";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "./i18n/calendarLocaleConfig";
@@ -319,7 +318,7 @@ import {
   MessagesListScreen,
   LanguageScreen,
 } from "./Pages";
-
+import { Notifications } from "./utils/Notifications";
 import { updateUserLocation } from "./Features/location/locationSlice";
 import {
   CarteNationaleUploadScreenWrapper,
@@ -354,7 +353,7 @@ const getActiveRouteName = (state) => {
   return route.name;
 };
 
-Notifications.setNotificationHandler({
+Notifications?.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
     shouldPlaySound: false,
@@ -418,9 +417,9 @@ const MainApp = () => {
 
   // ── Lecture directe de userInfos pour décider du footer, tout se passe ici ──
   const { userInfos } = useSelector((state) => state.user);
-  const isOnDashboardWithNoServices =
-    activeRoute === "Dashboard" && (userInfos?.services?.length ?? 0) <= 0;
-
+  // const isOnDashboardWithNoServices =
+  //   activeRoute === "Dashboard" && (userInfos?.services?.length ?? 0) <= 0;
+  const isOnDashboardWithNoServices = false;
   const showFooter =
     FOOTER_ROUTES.includes(activeRoute) && !isOnDashboardWithNoServices;
 
