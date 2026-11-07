@@ -88,7 +88,9 @@ export default function OtpVerificationScreen({
   const subtitle =
     purpose === "reset-password"
       ? t("otp.subtitleReset")
-      : t("otp.subtitleLogin");
+      : purpose === "change-email"
+        ? t("otp.subtitleChangeEmail")
+        : t("otp.subtitleLogin");
 
   return (
     <View style={styles.container}>
