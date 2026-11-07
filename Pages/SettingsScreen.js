@@ -21,6 +21,7 @@ import { useTranslation } from "react-i18next";
 import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import ThemeSettingRow from "../Components/Themesettingrow";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { getUserImageUri } from "../utils/userImage";
 
 // ─── Ligne de réglage réutilisable ──────────────────────────────────────
 const SettingRow = ({
@@ -128,7 +129,7 @@ const SettingsScreen = () => {
       : user?.nom || t("settings.defaultUser");
 
   const userEmail = userInfos?.email || t("settings.noEmail");
-  const avatarUri = userInfos?.userImage;
+  const avatarUri = getUserImageUri(userInfos?.userImage);
 
   const currentLanguageLabel =
     { fr: "Français", en: "English", ar: "العربية" }[i18n.language] ||
