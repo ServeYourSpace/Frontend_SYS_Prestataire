@@ -11,6 +11,7 @@ import {
   Image,
   Animated,
   TouchableWithoutFeedback,
+  PanResponder,
   Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -41,6 +42,8 @@ const MODAL_HEIGHT = SCREEN_HEIGHT * 0.78;
  *  onPendingMessageSent () => void
  *  onNewMessage        () => void     ← appelé à chaque message du CLIENT reçu
  *  readOnly            bool   (mission terminée : on lit l'historique sans écrire)
+ *  closeOnBackdrop     bool   (toucher le fond ferme le chat ; false = seulement X ou glisser vers le bas)
+ *  closeSignal         number (à incrémenter pour fermer avec l'animation, ex. bouton retour Android)
  */
 export default function ChatPrestataireSide({
   visible,
@@ -54,6 +57,8 @@ export default function ChatPrestataireSide({
   onPendingMessageSent,
   onNewMessage, // ← nouveau
   readOnly = false,
+  closeOnBackdrop = true,
+  closeSignal = 0,
 }) {
   const { t, i18n } = useTranslation();
   const { colors, isDark } = useAppTheme();
@@ -104,6 +109,73 @@ export default function ChatPrestataireSide({
       ]).start();
     }
   }, [visible]);
+
+  // ── Fermeture animée : le chat descend, le fond s'efface, puis onClose ────
+  const closing = useRef(false);
+  const animatedClose = () => {
+    if (closing.current) return;
+    closing.current = true;
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: MODAL_HEIGHT,
+        duration: 230,
+        useNativeDriver: true,
+      }),
+      Animated.timing(overlayAnim, {
+        toValue: 0,
+        duration: 230,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      closing.current = false;
+      onClose?.();
+    });
+  };
+
+  // Ne réagit qu'à un changement après l'ouverture (pas à la valeur de départ)
+  const lastCloseSignal = useRef(closeSignal);
+  useEffect(() => {
+    if (closeSignal !== lastCloseSignal.current) {
+      lastCloseSignal.current = closeSignal;
+      if (visible) animatedClose();
+    }
+  }, [closeSignal]);
+
+  // ── Glisser vers le bas (poignée + en-tête) pour fermer ──────────────────
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) =>
+        g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => {
+        if (g.dy > 0) {
+          slideAnim.setValue(g.dy);
+          overlayAnim.setValue(Math.max(0, 1 - g.dy / MODAL_HEIGHT));
+        }
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 120 || g.vy > 0.8) {
+          closeRef.current();
+        } else {
+          Animated.parallel([
+            Animated.spring(slideAnim, {
+              toValue: 0,
+              tension: 80,
+              friction: 12,
+              useNativeDriver: true,
+            }),
+            Animated.timing(overlayAnim, {
+              toValue: 1,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      },
+    }),
+  ).current;
+  // le PanResponder est créé une fois : il appelle toujours la dernière version
+  const closeRef = useRef(animatedClose);
+  closeRef.current = animatedClose;
 
   // ── Charger l'historique ──────────────────────────────────────────────────
   useEffect(() => {
@@ -260,13 +332,17 @@ export default function ChatPrestataireSide({
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback
+        onPress={closeOnBackdrop ? animatedClose : undefined}
+      >
         <Animated.View style={[styles.overlay, { opacity: overlayAnim }]} />
       </TouchableWithoutFeedback>
 
       <Animated.View
         style={[styles.modal, { transform: [{ translateY: slideAnim }] }]}
       >
+        {/* Poignée + en-tête : glisser vers le bas pour fermer */}
+        <View {...panResponder.panHandlers}>
         <View style={styles.handle} />
 
         {/* Header */}
@@ -307,12 +383,13 @@ export default function ChatPrestataireSide({
             </View>
           </View>
           <TouchableOpacity
-            onPress={onClose}
+            onPress={animatedClose}
             style={styles.closeBtn}
             activeOpacity={0.7}
           >
             <Ionicons name="close" size={20} color={colors.purple} />
           </TouchableOpacity>
+        </View>
         </View>
 
         <View style={styles.divider} />
@@ -388,7 +465,7 @@ const makeStyles = (colors, isDark) =>
   closedText: { fontSize: 13, fontWeight: "600", color: colors.purple },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(10,8,20,0.55)",
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
   modal: {
     position: "absolute",
