@@ -38,10 +38,19 @@ jobs:
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
       - name: Install npm dependencies
-        run: npm install --legacy-peer-deps --no-audit --no-fund
+        run: npm install
 
       - name: Align Expo module versions
-        run: npx --yes expo install --fix --non-interactive || true
+        run: npx --yes expo install --fix
+
+      - name: Show Expo module versions
+        run: |
+          echo "=== expo ==="
+          cat node_modules/expo/package.json | grep '"version"'
+          echo "=== expo-modules-core ==="
+          cat node_modules/expo-modules-core/package.json | grep '"version"'
+          echo "=== expo-modules-core android plugin dir ==="
+          ls node_modules/expo-modules-core/android/ | head -20
 
       - name: Build release APK
         working-directory: android
