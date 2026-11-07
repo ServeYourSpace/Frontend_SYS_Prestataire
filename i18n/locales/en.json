@@ -203,7 +203,11 @@
     "sendMyProposition": "Send my offer",
     "priceProposedByProvider": "Price offered by the provider",
     "acceptOffer": "Accept offer",
-    "insufficientBalanceFallback": "Insufficient balance to continue."
+    "insufficientBalanceFallback": "Insufficient balance to continue.",
+    "popupDefaultTitle": "New proposal",
+    "popupDefaultText": "A client sent you a request.",
+    "popupSee": "View",
+    "understood": "Got it"
   },
 
   "sidebar": {
@@ -502,7 +506,10 @@
     "noMessage": "No message",
     "finished": "Mission completed",
     "readOnly": "Mission completed: read-only history",
-    "defaultClientName": "Client"
+    "defaultClientName": "Client",
+    "online": "Online",
+    "connecting": "Connecting…",
+    "placeholder": "Message…"
   },
 
   "welcome": {

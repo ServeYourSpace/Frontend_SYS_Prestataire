@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,9 @@ import { url } from "../utils/axios";
 import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
 import { useTranslation } from "react-i18next";
+import useAppTheme from "../Features/theme/Useapptheme";
+
+const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const MODAL_HEIGHT = SCREEN_HEIGHT * 0.78;
@@ -51,7 +54,10 @@ export default function ChatPrestataireSide({
   onNewMessage, // ← nouveau
   readOnly = false,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
+  const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
   const [messages, setMessages] = useState([]);
   // Passe à true si la mission se termine pendant que le chat est ouvert
   const [closed, setClosed] = useState(readOnly);
@@ -163,12 +169,12 @@ export default function ChatPrestataireSide({
   const formatTime = (timestamp) => {
     if (!timestamp) return "";
     const date = new Date(timestamp);
-    const time = date.toLocaleTimeString("fr-FR", {
+    const time = date.toLocaleTimeString(dateLocale, {
       hour: "2-digit",
       minute: "2-digit",
     });
     if (date.toDateString() === new Date().toDateString()) return time;
-    return `${date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} ${time}`;
+    return `${date.toLocaleDateString(dateLocale, { day: "2-digit", month: "2-digit" })} ${time}`;
   };
 
   // ── Envoi ─────────────────────────────────────────────────────────────────
@@ -239,7 +245,7 @@ export default function ChatPrestataireSide({
               <Ionicons
                 name="checkmark-done"
                 size={13}
-                color="#6C47FF"
+                color={colors.purple}
                 style={{ marginLeft: 3 }}
               />
             )}
@@ -286,15 +292,15 @@ export default function ChatPrestataireSide({
                 <View
                   style={[
                     styles.statusDot,
-                    { backgroundColor: connected && !closed ? "#22C55E" : "#C4C4D4" },
+                    { backgroundColor: connected && !closed ? "#22C55E" : colors.textMuted },
                   ]}
                 />
                 <Text style={styles.headerStatusText}>
                   {closed
                     ? t("messages.finished")
                     : connected
-                      ? "En ligne"
-                      : "Connexion…"}
+                      ? t("messages.online")
+                      : t("messages.connecting")}
                 </Text>
               </View>
             </View>
@@ -304,7 +310,7 @@ export default function ChatPrestataireSide({
             style={styles.closeBtn}
             activeOpacity={0.7}
           >
-            <Ionicons name="close" size={20} color="#6C47FF" />
+            <Ionicons name="close" size={20} color={colors.purple} />
           </TouchableOpacity>
         </View>
 
@@ -328,7 +334,7 @@ export default function ChatPrestataireSide({
 
         {closed ? (
           <View style={styles.closedBanner}>
-            <Ionicons name="lock-closed" size={14} color="#6C47FF" />
+            <Ionicons name="lock-closed" size={14} color={colors.purple} />
             <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
           </View>
         ) : (
@@ -337,13 +343,13 @@ export default function ChatPrestataireSide({
         >
           <View style={styles.inputRow}>
             <TouchableOpacity style={styles.attachBtn}>
-              <Ionicons name="attach" size={22} color="#A78BFA" />
+              <Ionicons name="attach" size={22} color={colors.purpleLight} />
             </TouchableOpacity>
             <TextInput
               value={text}
               onChangeText={setText}
-              placeholder="Message…"
-              placeholderTextColor="#B0AABF"
+              placeholder={t("messages.placeholder")}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
               onSubmitEditing={sendMessage}
               returnKeyType="send"
@@ -365,7 +371,8 @@ export default function ChatPrestataireSide({
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) =>
+  StyleSheet.create({
   closedBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -373,11 +380,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    backgroundColor: "#F0EEFF",
+    backgroundColor: colors.surfaceAlt,
     borderTopWidth: 1,
-    borderTopColor: "#E4DEFF",
+    borderTopColor: colors.border,
   },
-  closedText: { fontSize: 13, fontWeight: "600", color: "#6C47FF" },
+  closedText: { fontSize: 13, fontWeight: "600", color: colors.purple },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(10,8,20,0.55)",
@@ -388,7 +395,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: MODAL_HEIGHT,
-    backgroundColor: "#F8F7FF",
+    backgroundColor: colors.background,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: "hidden",
@@ -402,7 +409,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#DDD8F5",
+    backgroundColor: colors.border,
     alignSelf: "center",
     marginTop: 10,
     marginBottom: 4,
@@ -413,7 +420,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
   },
   chatHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 11 },
   headerAvatar: { width: 44, height: 44, borderRadius: 22 },
@@ -425,7 +432,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   headerAvatarText: { color: "#fff", fontWeight: "800", fontSize: 17 },
-  headerName: { fontSize: 15, fontWeight: "800", color: "#1A1A2E" },
+  headerName: { fontSize: 15, fontWeight: "800", color: colors.text },
   headerStatusRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -433,16 +440,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
-  headerStatusText: { fontSize: 11, color: "#9A9AAF" },
+  headerStatusText: { fontSize: 11, color: colors.textSecondary },
   closeBtn: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: "#F0EEFF",
+    backgroundColor: colors.surfaceAlt,
     alignItems: "center",
     justifyContent: "center",
   },
-  divider: { height: 1, backgroundColor: "#F0EEFF" },
+  divider: { height: 1, backgroundColor: colors.surfaceAlt },
   bgLogo: {
     position: "absolute",
     width: "70%",
@@ -475,23 +482,23 @@ const styles = StyleSheet.create({
   bubbleWrap: { maxWidth: "72%" },
   senderName: {
     fontSize: 11,
-    color: "#9A9AAF",
+    color: colors.textSecondary,
     fontWeight: "600",
     marginBottom: 3,
     marginLeft: 4,
   },
   bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20 },
   myBubble: {
-    backgroundColor: "#6C47FF",
+    backgroundColor: colors.purple,
     borderBottomRightRadius: 5,
-    shadowColor: "#6C47FF",
+    shadowColor: colors.purple,
     shadowOpacity: 0.22,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
   otherBubble: {
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
     borderBottomLeftRadius: 5,
     shadowColor: "#000",
     shadowOpacity: 0.06,
@@ -499,54 +506,54 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  bubbleText: { fontSize: 14, color: "#1A1A2E", lineHeight: 20 },
+  bubbleText: { fontSize: 14, color: colors.text, lineHeight: 20 },
   timeRow: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 2,
     marginTop: 3,
   },
-  bubbleTime: { fontSize: 10, color: "#B0AABF" },
+  bubbleTime: { fontSize: 10, color: colors.textMuted },
   inputRow: {
     flexDirection: "row",
     alignItems: "flex-end",
     padding: 12,
     paddingBottom: Platform.OS === "ios" ? 28 : 14,
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
     gap: 10,
     borderTopWidth: 1,
-    borderTopColor: "#F0EEFF",
+    borderTopColor: colors.surfaceAlt,
   },
   attachBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: "#F5F3FF",
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: "#E0D9FF",
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
   },
   input: {
     flex: 1,
-    backgroundColor: "#F5F3FF",
+    backgroundColor: colors.surfaceAlt,
     borderRadius: 22,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 14,
-    color: "#1A1A2E",
+    color: colors.text,
     borderWidth: 1,
-    borderColor: "#E0D9FF",
+    borderColor: colors.border,
     maxHeight: 100,
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#6C47FF",
+    backgroundColor: colors.purple,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#6C47FF",
+    shadowColor: colors.purple,
     shadowOpacity: 0.35,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },

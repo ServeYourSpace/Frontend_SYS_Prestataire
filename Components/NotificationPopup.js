@@ -12,6 +12,7 @@ import { checkSolde } from "../Features/user/userSlice";
 import { Ionicons } from "@expo/vector-icons";
 import CustomAlertModal from "./CustomAlertModal";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { useTranslation } from "react-i18next";
 
 /**
  * Popup globale à placer UNE FOIS dans ton App.js ou layout racine :
@@ -20,6 +21,7 @@ import useAppTheme from "../Features/theme/Useapptheme";
 export default function NotificationPopup({ onSavoirPlus }) {
   const dispatch = useDispatch();
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
   const popup = useSelector((s) => s.notifications.popup);
   const { userInfos } = useSelector((s) => s.user);
 
@@ -92,7 +94,11 @@ export default function NotificationPopup({ onSavoirPlus }) {
       onSavoirPlus?.(propositionId);
     } else {
       dismiss();
-      setAlertMessage(result.payload || "Solde insuffisant pour continuer.");
+      setAlertMessage(
+        typeof result.payload === "string"
+          ? result.payload
+          : t("notifications.insufficientBalanceFallback"),
+      );
       setAlertVisible(true);
     }
   };
@@ -138,14 +144,14 @@ export default function NotificationPopup({ onSavoirPlus }) {
                   style={[styles.title, { color: colors.text }]}
                   numberOfLines={1}
                 >
-                  {popup.notif?.titre || "Nouvelle proposition"}
+                  {popup.notif?.titre || t("notifications.popupDefaultTitle")}
                 </Text>
                 <Text
                   style={[styles.sub, { color: colors.textSecondary }]}
                   numberOfLines={2}
                 >
                   {popup.notif?.contenu ||
-                    "Un client vous a envoyé une demande."}
+                    t("notifications.popupDefaultText")}
                 </Text>
               </View>
 
@@ -162,7 +168,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
                   disabled={checking}
                 >
                   <Text style={[styles.savoirText, { color: colors.purple }]}>
-                    {checking ? "..." : "Voir"}
+                    {checking ? "..." : t("notifications.popupSee")}
                   </Text>
                   {!checking && (
                     <Ionicons
@@ -188,9 +194,9 @@ export default function NotificationPopup({ onSavoirPlus }) {
       <CustomAlertModal
         visible={alertVisible}
         type="warning"
-        title="Solde insuffisant"
+        title={t("notifications.insufficientBalanceTitle")}
         message={alertMessage}
-        confirmText="Compris"
+        confirmText={t("notifications.understood")}
         onConfirm={() => setAlertVisible(false)}
       />
     </>
