@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -10,9 +10,10 @@ import {
   RefreshControl,
   ActivityIndicator,
   Image,
+  Modal,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { fetchConversations } from "../Features/messagerie/messagerieSlice";
@@ -20,12 +21,12 @@ import { FooterNav } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { getUserImageUri } from "../utils/userImage";
 import { chatText } from "../utils/backendText";
+import ChatPrestataireSide from "./ChatPrestateurSide";
 
 // Mappe la langue i18n active vers un tag de locale utilisable par toLocaleTimeString/toLocaleDateString
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
 
 export default function MessagesListScreen() {
-  const navigation = useNavigation();
   const dispatch = useDispatch();
   const [refreshing, setRefreshing] = useState(false);
   const { t, i18n } = useTranslation();
@@ -33,6 +34,25 @@ export default function MessagesListScreen() {
   const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
 
   const userId = useSelector((state) => state.user.userInfos?.idUtilisateur);
+
+  // Conversation ouverte dans le modal qui monte du bas (par-dessus la liste)
+  const [openConv, setOpenConv] = useState(null);
+  const [chatVisible, setChatVisible] = useState(false);
+  const closeTimer = useRef(null);
+
+  const openChat = (conv) => {
+    clearTimeout(closeTimer.current);
+    setOpenConv(conv);
+    setChatVisible(true);
+  };
+
+  const closeChat = () => {
+    setChatVisible(false); // lance l'animation de descente
+    closeTimer.current = setTimeout(() => {
+      setOpenConv(null);
+      if (userId) dispatch(fetchConversations(userId)); // dernier message à jour
+    }, 260);
+  };
   const { conversations, status } = useSelector((state) => state.messagerie);
 
   const loadConversations = useCallback(() => {
@@ -79,7 +99,7 @@ export default function MessagesListScreen() {
         style={styles.row}
         activeOpacity={0.7}
         onPress={() =>
-          navigation.navigate("Messages", {
+          openChat({
             conversationId: item.conversationId,
             otherUserName: name,
             otherUserImage: avatarUri,
@@ -209,6 +229,27 @@ export default function MessagesListScreen() {
           }
         />
       )}
+      {/* Modal natif : passe aussi au-dessus de la barre du bas */}
+      <Modal
+        visible={!!openConv}
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        onRequestClose={closeChat}
+      >
+        {openConv && (
+          <ChatPrestataireSide
+            visible={chatVisible}
+            onClose={closeChat}
+            conversationId={openConv.conversationId}
+            senderId={userId}
+            otherUserName={openConv.otherUserName}
+            otherUserAvatar={openConv.otherUserImage || null}
+            otherUserInitial={openConv.otherUserName?.charAt(0)?.toUpperCase() || "C"}
+            readOnly={!!openConv.closed}
+          />
+        )}
+      </Modal>
     </SafeAreaView>
   );
 }
