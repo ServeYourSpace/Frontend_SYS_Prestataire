@@ -37,6 +37,7 @@ import DailyGoalModal from "../Components/DailyGoalModal";
 import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { getUserImageUri } from "../utils/userImage";
 
 const MIN_LOADING_DELAY = 1800;
 
@@ -261,7 +262,7 @@ const DashBoardMain = ({ onSeeMore }) => {
         <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
           {userInfos?.userImage ? (
             <Image
-              source={{ uri: userInfos.userImage }}
+              source={{ uri: getUserImageUri(userInfos.userImage) }}
               style={styles.avatarImg}
             />
           ) : (

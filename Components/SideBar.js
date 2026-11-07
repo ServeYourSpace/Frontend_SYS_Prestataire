@@ -14,6 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { fetchUser, logoutUser, resetUser } from "../Features/user/userSlice"; // ← IMPORTANT
 import useAppTheme from "../Features/theme/Useapptheme";
+import { getUserImageUri } from "../utils/userImage";
 
 const Sidebar = ({ onClose }) => {
   const navigation = useNavigation();
@@ -96,7 +97,7 @@ const Sidebar = ({ onClose }) => {
           >
             {userInfos?.userImage ? (
               <Image
-                source={{ uri: userInfos.userImage }}
+                source={{ uri: getUserImageUri(userInfos.userImage) }}
                 style={styles.profilePhoto}
                 resizeMode="cover"
               />
