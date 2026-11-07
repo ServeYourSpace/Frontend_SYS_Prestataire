@@ -601,5 +601,41 @@
     "addAnother": "Ajouter un autre service",
     "continueWithCountdown": "Continuer ({{countdown}}s)",
     "continue": "Continuer"
+  },
+  "backend": {
+    "notif": {
+      "WELCOME": {
+        "title": "Bienvenue sur SYS !",
+        "text": "Bonjour {{prenom}}, votre compte a été créé avec succès."
+      },
+      "PROPOSITION_NEW": {
+        "title": "Nouvelle proposition : {{service}}",
+        "text": "{{client}} propose {{prix}} DH pour {{service}}"
+      },
+      "OFFER_RECEIVED": {
+        "title": "Nouvelle contre-proposition reçue",
+        "text": "{{prestataire}} propose {{prix}} DH"
+      },
+      "PROPOSITION_ACCEPTED": {
+        "title": "Proposition acceptée !",
+        "text": "Votre proposition pour {{service}} a été acceptée"
+      },
+      "OFFER_ACCEPTED": {
+        "title": "Offre acceptée !",
+        "text": "Votre offre de {{prix}} DH a été acceptée"
+      },
+      "PAYMENT_DEBITED": {
+        "title": "Débit effectué",
+        "text": "Commission plateforme : {{montant}} DH débitée. Nouveau solde : {{solde}} DH"
+      },
+      "MESSAGE_NEW": {
+        "title": "Nouveau message"
+      }
+    },
+    "chat": {
+      "MISSION_EN_ROUTE": "Je suis en route, j'arrive bientôt !",
+      "MISSION_ARRIVE": "Je suis arrivé sur place !",
+      "MISSION_TERMINE": "La prestation est terminée. Merci pour votre confiance !"
+    }
   }
 }
