@@ -601,5 +601,41 @@
     "addAnother": "إضافة خدمة أخرى",
     "continueWithCountdown": "متابعة ({{countdown}} ثانية)",
     "continue": "متابعة"
+  },
+  "backend": {
+    "notif": {
+      "WELCOME": {
+        "title": "مرحباً بك في SYS!",
+        "text": "مرحباً {{prenom}}، تم إنشاء حسابك بنجاح."
+      },
+      "PROPOSITION_NEW": {
+        "title": "طلب جديد: {{service}}",
+        "text": "{{client}} يقترح {{prix}} درهم مقابل {{service}}"
+      },
+      "OFFER_RECEIVED": {
+        "title": "عرض مضاد جديد",
+        "text": "{{prestataire}} يقترح {{prix}} درهم"
+      },
+      "PROPOSITION_ACCEPTED": {
+        "title": "تم قبول طلبك!",
+        "text": "تم قبول طلبك لخدمة {{service}}"
+      },
+      "OFFER_ACCEPTED": {
+        "title": "تم قبول عرضك!",
+        "text": "تم قبول عرضك بقيمة {{prix}} درهم"
+      },
+      "PAYMENT_DEBITED": {
+        "title": "تم الخصم",
+        "text": "عمولة المنصة: تم خصم {{montant}} درهم. الرصيد الجديد: {{solde}} درهم"
+      },
+      "MESSAGE_NEW": {
+        "title": "رسالة جديدة"
+      }
+    },
+    "chat": {
+      "MISSION_EN_ROUTE": "أنا في الطريق، سأصل قريباً!",
+      "MISSION_ARRIVE": "لقد وصلت!",
+      "MISSION_TERMINE": "انتهت الخدمة. شكراً على ثقتكم!"
+    }
   }
 }

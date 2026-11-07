@@ -21,6 +21,7 @@ import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
 import { useTranslation } from "react-i18next";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { chatText } from "../utils/backendText";
 
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
 
@@ -234,7 +235,7 @@ export default function ChatPrestataireSide({
             style={[styles.bubble, isMe ? styles.myBubble : styles.otherBubble]}
           >
             <Text style={[styles.bubbleText, isMe && { color: "#fff" }]}>
-              {item.content}
+              {chatText(t, item.code, item.content)}
             </Text>
           </View>
           <View

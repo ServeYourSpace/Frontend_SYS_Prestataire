@@ -19,6 +19,7 @@ import { fetchConversations } from "../Features/messagerie/messagerieSlice";
 import { FooterNav } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { getUserImageUri } from "../utils/userImage";
+import { chatText } from "../utils/backendText";
 
 // Mappe la langue i18n active vers un tag de locale utilisable par toLocaleTimeString/toLocaleDateString
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
@@ -133,7 +134,8 @@ export default function MessagesListScreen() {
               ]}
               numberOfLines={1}
             >
-              {item.lastMessage || t("messages.noMessage")}
+              {chatText(t, item.lastMessageCode, item.lastMessage) ||
+                t("messages.noMessage")}
             </Text>
             {item.closed && (
               <View

@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { notifTitle, notifText } from "../utils/backendText";
 import {
   fetchNotifications,
   markAsRead,
@@ -154,7 +155,7 @@ export default function NotificationScreen({ navigation }) {
                 ]}
                 numberOfLines={1}
               >
-                {item.titre}
+                {notifTitle(t, item)}
               </Text>
               <View
                 style={[
@@ -173,7 +174,7 @@ export default function NotificationScreen({ navigation }) {
               style={[styles.cardBody, { color: colors.textSecondary }]}
               numberOfLines={2}
             >
-              {item.contenu}
+              {notifText(t, item)}
             </Text>
 
             <View style={styles.cardFooterRow}>
