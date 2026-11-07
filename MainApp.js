@@ -318,6 +318,7 @@ import {
   ProfileScreen,
   MessagesListScreen,
   LanguageScreen,
+  EditProfileScreen,
 } from "./Pages";
 
 import { updateUserLocation } from "./Features/location/locationSlice";
@@ -546,6 +547,7 @@ const MainApp = () => {
                   component={SettingsScreen}
                 />
                 <Stack.Screen name="Language" component={LanguageScreen} />
+                <Stack.Screen name="EditProfile" component={EditProfileScreen} />
               </Stack.Navigator>
             </View>
 

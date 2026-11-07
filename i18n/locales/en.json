@@ -84,7 +84,17 @@
     "customerReviews": "Customer reviews",
     "noReviewsYet": "No reviews yet",
     "noReviewsText": "Your clients' reviews will appear here after each job.",
-    "defaultReviewer": "Client"
+    "defaultReviewer": "Client",
+    "editTitle": "Edit profile",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "city": "City",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Profile updated",
+    "saveError": "Could not update the profile",
+    "requiredName": "First and last name are required",
+    "emailReadOnly": "Email cannot be changed here"
   },
 
   "dashboard": {

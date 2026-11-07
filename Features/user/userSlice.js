@@ -330,6 +330,36 @@ export const fetchUser = createAsyncThunk(
   },
 );
 
+// Mise à jour du profil (nom, prénom, téléphone, ville, genre)
+// → PUT /api/users/{id} (user-service, via la gateway)
+export const updateUserProfile = createAsyncThunk(
+  "user/updateUserProfile",
+  async (profile, thunkAPI) => {
+    try {
+      const storedUser = await getUserFromStorage();
+      const userId = storedUser?.userId;
+      const accessToken = storedUser?.accessToken;
+
+      if (!userId || !accessToken) {
+        return thunkAPI.rejectWithValue("User ID ou Access Token introuvable");
+      }
+
+      const resp = await customFetch.put(`/api/users/${userId}`, profile, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      // Recharge user-info pour que ProfileScreen affiche les nouvelles valeurs
+      await thunkAPI.dispatch(fetchUser());
+      return resp.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message ||
+          error.response?.data?.msg ||
+          "Erreur mise à jour du profil",
+      );
+    }
+  },
+);
+
 export const saveObjectifJour = createAsyncThunk(
   "user/saveObjectifJour",
   async (montant, thunkAPI) => {

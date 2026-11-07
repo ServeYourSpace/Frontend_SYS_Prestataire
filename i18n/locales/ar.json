@@ -84,7 +84,17 @@
     "customerReviews": "آراء العملاء",
     "noReviewsYet": "لا توجد تقييمات بعد",
     "noReviewsText": "ستظهر هنا تقييمات عملائك بعد كل مهمة.",
-    "defaultReviewer": "عميل"
+    "defaultReviewer": "عميل",
+    "editTitle": "تعديل الملف الشخصي",
+    "firstName": "الاسم",
+    "lastName": "اللقب",
+    "city": "المدينة",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم تحديث الملف الشخصي",
+    "saveError": "تعذّر تحديث الملف الشخصي",
+    "requiredName": "الاسم واللقب إلزاميان",
+    "emailReadOnly": "لا يمكن تعديل البريد الإلكتروني هنا"
   },
 
   "dashboard": {

@@ -84,7 +84,17 @@
     "customerReviews": "Avis clients",
     "noReviewsYet": "Pas encore d'avis",
     "noReviewsText": "Les avis de tes clients apparaîtront ici après chaque mission.",
-    "defaultReviewer": "Client"
+    "defaultReviewer": "Client",
+    "editTitle": "Modifier le profil",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "city": "Ville",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Profil mis à jour",
+    "saveError": "Impossible de mettre à jour le profil",
+    "requiredName": "Le nom et le prénom sont obligatoires",
+    "emailReadOnly": "L'e-mail ne peut pas être modifié ici"
   },
 
   "dashboard": {

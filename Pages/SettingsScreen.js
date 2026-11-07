@@ -206,7 +206,7 @@ const SettingsScreen = () => {
             <TouchableOpacity
               style={styles.editProfileBtn}
               activeOpacity={0.85}
-              onPress={() => navigation.navigate("profile")}
+              onPress={() => navigation.navigate("EditProfile")}
             >
               <Feather name="edit-2" size={13} color="#fff" />
               <Text style={styles.editProfileText}>
