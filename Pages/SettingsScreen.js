@@ -206,7 +206,7 @@ const SettingsScreen = () => {
             <TouchableOpacity
               style={styles.editProfileBtn}
               activeOpacity={0.85}
-              onPress={() => navigation.navigate("profile")}
+              onPress={() => navigation.navigate("EditProfile")}
             >
               <Feather name="edit-2" size={13} color="#fff" />
               <Text style={styles.editProfileText}>
@@ -224,14 +224,14 @@ const SettingsScreen = () => {
             icon={<Feather name="user" size={18} color={colors.purpleDark} />}
             label={t("settings.profile")}
             subLabel={t("settings.profileSub")}
-            onPress={() => navigation.navigate("profile")}
+            onPress={() => navigation.navigate("EditProfile")}
           />
           <SettingRow
             colors={colors}
             icon={<Feather name="lock" size={18} color={colors.purpleDark} />}
             label={t("settings.password")}
             subLabel={t("settings.passwordSub")}
-            onPress={() => navigation.navigate("ForgotPassword")}
+            onPress={() => navigation.navigate("ChangePassword")}
           />
           <SettingRow
             colors={colors}

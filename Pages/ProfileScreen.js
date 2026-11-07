@@ -624,7 +624,7 @@ const ProfileScreen = () => {
               { backgroundColor: colors.purple, shadowColor: colors.purple },
             ]}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate("SettingsScreen")}
+            onPress={() => navigation.navigate("EditProfile")}
           >
             <Ionicons name="create-outline" size={16} color="#fff" />
             <Text style={styles.primaryBtnText}>
