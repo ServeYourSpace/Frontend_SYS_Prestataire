@@ -19,4 +19,3 @@ export { default as VerifyTempPasswordScreen } from "./VerifyTempPasswordScreen"
 export { default as NewPasswordScreen } from "./NewPasswordScreen";
 export { default as MessagesListScreen } from "./MessagesListScreen";
 export { default as LanguageScreen } from "./LanguageScreen";
-export { default as EditProfileScreen } from "./EditProfileScreen";
