@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -35,24 +35,13 @@ export default function MessagesListScreen() {
 
   const userId = useSelector((state) => state.user.userInfos?.idUtilisateur);
 
-  // Conversation ouverte dans le modal qui monte du bas (par-dessus la liste)
+  // Conversation ouverte dans le modal qui monte du bas (par-dessus la liste).
+  // Pas de rechargement de la liste à la fermeture.
   const [openConv, setOpenConv] = useState(null);
-  const [chatVisible, setChatVisible] = useState(false);
-  const closeTimer = useRef(null);
+  const [closeSignal, setCloseSignal] = useState(0);
 
-  const openChat = (conv) => {
-    clearTimeout(closeTimer.current);
-    setOpenConv(conv);
-    setChatVisible(true);
-  };
-
-  const closeChat = () => {
-    setChatVisible(false); // lance l'animation de descente
-    closeTimer.current = setTimeout(() => {
-      setOpenConv(null);
-      if (userId) dispatch(fetchConversations(userId)); // dernier message à jour
-    }, 260);
-  };
+  const openChat = (conv) => setOpenConv(conv);
+  const closeChat = () => setOpenConv(null); // appelé après l'animation de descente
   const { conversations, status } = useSelector((state) => state.messagerie);
 
   const loadConversations = useCallback(() => {
@@ -184,7 +173,9 @@ export default function MessagesListScreen() {
     );
   };
 
-  const isLoading = status === "loading" && !refreshing;
+  // Spinner seulement au premier chargement : ensuite la liste reste affichée
+  const isLoading =
+    status === "loading" && !refreshing && !(conversations?.length > 0);
   const isEmpty = !isLoading && (!conversations || conversations.length === 0);
 
   return (
@@ -235,12 +226,14 @@ export default function MessagesListScreen() {
         transparent
         animationType="none"
         statusBarTranslucent
-        onRequestClose={closeChat}
+        onRequestClose={() => setCloseSignal((n) => n + 1)}
       >
         {openConv && (
           <ChatPrestataireSide
-            visible={chatVisible}
+            visible
             onClose={closeChat}
+            closeOnBackdrop={false}
+            closeSignal={closeSignal}
             conversationId={openConv.conversationId}
             senderId={userId}
             otherUserName={openConv.otherUserName}
