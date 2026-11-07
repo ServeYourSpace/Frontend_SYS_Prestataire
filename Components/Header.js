@@ -1,6 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity, Image, Text, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { getUserImageUri } from "../utils/userImage";
 
 const Header = ({ toggleSidebar, userInfos, getInitials }) => (
   <View style={styles.header}>
@@ -19,7 +20,7 @@ const Header = ({ toggleSidebar, userInfos, getInitials }) => (
       <View style={styles.profileIcon}>
         {userInfos?.userImage ? (
           <Image
-            source={{ uri: userInfos.userImage }}
+            source={{ uri: getUserImageUri(userInfos.userImage) }}
             style={styles.profilePhoto}
             resizeMode="cover"
           />
