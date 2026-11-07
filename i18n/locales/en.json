@@ -601,5 +601,41 @@
     "addAnother": "Add another service",
     "continueWithCountdown": "Continue ({{countdown}}s)",
     "continue": "Continue"
+  },
+  "backend": {
+    "notif": {
+      "WELCOME": {
+        "title": "Welcome to SYS!",
+        "text": "Hello {{prenom}}, your account has been created."
+      },
+      "PROPOSITION_NEW": {
+        "title": "New request: {{service}}",
+        "text": "{{client}} offers {{prix}} DH for {{service}}"
+      },
+      "OFFER_RECEIVED": {
+        "title": "New counter-offer received",
+        "text": "{{prestataire}} offers {{prix}} DH"
+      },
+      "PROPOSITION_ACCEPTED": {
+        "title": "Request accepted!",
+        "text": "Your request for {{service}} has been accepted"
+      },
+      "OFFER_ACCEPTED": {
+        "title": "Offer accepted!",
+        "text": "Your {{prix}} DH offer has been accepted"
+      },
+      "PAYMENT_DEBITED": {
+        "title": "Balance debited",
+        "text": "Platform fee: {{montant}} DH debited. New balance: {{solde}} DH"
+      },
+      "MESSAGE_NEW": {
+        "title": "New message"
+      }
+    },
+    "chat": {
+      "MISSION_EN_ROUTE": "I'm on my way, see you soon!",
+      "MISSION_ARRIVE": "I've arrived!",
+      "MISSION_TERMINE": "The job is done. Thank you for your trust!"
+    }
   }
 }

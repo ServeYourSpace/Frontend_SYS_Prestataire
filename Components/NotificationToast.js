@@ -9,11 +9,14 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { useTranslation } from "react-i18next";
+import { notifTitle, notifText } from "../utils/backendText";
 
 const { height } = Dimensions.get("window");
 
 const NotificationToast = ({ notification, onHide }) => {
   const { colors } = useAppTheme();
+  const { t } = useTranslation();
   const translateY = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const progressWidth = useRef(new Animated.Value(1)).current;
@@ -79,13 +82,13 @@ const NotificationToast = ({ notification, onHide }) => {
             style={[styles.title, { color: colors.text }]}
             numberOfLines={1}
           >
-            {notification.titre}
+            {notifTitle(t, notification)}
           </Text>
           <Text
             style={[styles.message, { color: colors.textSecondary }]}
             numberOfLines={1}
           >
-            {notification.contenu}
+            {notifText(t, notification)}
           </Text>
         </View>
         <TouchableOpacity onPress={dismiss} style={styles.closeBtn}>

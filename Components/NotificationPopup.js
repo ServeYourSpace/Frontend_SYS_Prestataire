@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import CustomAlertModal from "./CustomAlertModal";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { useTranslation } from "react-i18next";
+import { notifTitle, notifText } from "../utils/backendText";
 
 /**
  * Popup globale à placer UNE FOIS dans ton App.js ou layout racine :
@@ -144,13 +145,13 @@ export default function NotificationPopup({ onSavoirPlus }) {
                   style={[styles.title, { color: colors.text }]}
                   numberOfLines={1}
                 >
-                  {popup.notif?.titre || t("notifications.popupDefaultTitle")}
+                  {notifTitle(t, popup.notif) || t("notifications.popupDefaultTitle")}
                 </Text>
                 <Text
                   style={[styles.sub, { color: colors.textSecondary }]}
                   numberOfLines={2}
                 >
-                  {popup.notif?.contenu ||
+                  {notifText(t, popup.notif) ||
                     t("notifications.popupDefaultText")}
                 </Text>
               </View>
