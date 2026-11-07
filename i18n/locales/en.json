@@ -499,7 +499,10 @@
     "title": "Messages",
     "defaultProviderName": "Provider",
     "emptyText": "No conversation yet",
-    "noMessage": "No message"
+    "noMessage": "No message",
+    "finished": "Mission completed",
+    "readOnly": "Mission completed: read-only history",
+    "defaultClientName": "Client"
   },
 
   "welcome": {

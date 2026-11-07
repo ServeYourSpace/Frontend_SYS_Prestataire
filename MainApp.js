@@ -317,6 +317,7 @@ import {
   NewPasswordScreen,
   ProfileScreen,
   MessagesListScreen,
+  ConversationScreen,
   LanguageScreen,
   EditProfileScreen,
   ChangeEmailScreen,
@@ -504,7 +505,7 @@ const MainApp = () => {
                     transitionSpec: tabTransitionSpec,
                   }}
                 />
-                <Stack.Screen name="Messages" component={ChatPrestateurSide} />
+                <Stack.Screen name="Messages" component={ConversationScreen} />
 
                 <Stack.Screen
                   name="PrestataireService"

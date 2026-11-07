@@ -13,6 +13,8 @@ const initialState = {
   loading: false,
   error: null,
   currentConversation: null,
+  conversations: [],
+  status: "idle", // statut du chargement de la liste des conversations
 };
 
 // =======================
@@ -74,12 +76,21 @@ export const sendMessage = createAsyncThunk(
   },
 );
 
+// Historique : une ligne par conversation (nom du client, dernier message, closed
+// = mission terminée), de la plus récente à la plus ancienne.
 export const fetchConversations = createAsyncThunk(
   "messagerie/fetchConversations",
-  async (userId) => {
-    // ⚠️ adapte ce endpoint à ta route backend réelle
-    const res = await customFetch.post(`${url}/conversations/user/${userId}`);
-    return res.data; // attendu: [{ conversationId, prestataireNom, lastMessage, lastMessageDate, unreadCount, online }, ...]
+  async (userId, thunkAPI) => {
+    try {
+      const res = await customFetch.get(
+        `/api/messagerie/conversations/user/${userId}/summary`,
+      );
+      return res.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "Erreur fetch conversations",
+      );
+    }
   },
 );
 // =======================
@@ -111,6 +122,19 @@ const messagerieSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
+
+      // LISTE DES CONVERSATIONS
+      .addCase(fetchConversations.pending, (state) => {
+        state.status = "loading";
+      })
+      .addCase(fetchConversations.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.conversations = action.payload || [];
+      })
+      .addCase(fetchConversations.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload;
+      })
 
       // FETCH
       .addCase(fetchMessages.pending, (state) => {
