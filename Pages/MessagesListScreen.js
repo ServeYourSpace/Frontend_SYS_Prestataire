@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -9,14 +9,16 @@ import {
   StatusBar,
   RefreshControl,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { fetchConversations } from "../Features/messagerie/messagerieSlice";
 import { FooterNav } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { getUserImageUri } from "../utils/userImage";
 
 // Mappe la langue i18n active vers un tag de locale utilisable par toLocaleTimeString/toLocaleDateString
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
@@ -30,7 +32,6 @@ export default function MessagesListScreen() {
   const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
 
   const userId = useSelector((state) => state.user.userInfos?.idUtilisateur);
-  // Adapte ces noms de clés à la shape réelle de ton slice messagerie.
   const { conversations, status } = useSelector((state) => state.messagerie);
 
   const loadConversations = useCallback(() => {
@@ -38,9 +39,12 @@ export default function MessagesListScreen() {
     dispatch(fetchConversations(userId));
   }, [dispatch, userId]);
 
-  useEffect(() => {
-    loadConversations();
-  }, [loadConversations]);
+  // Recharge à chaque retour sur l'écran (nouveau message, mission terminée…)
+  useFocusEffect(
+    useCallback(() => {
+      loadConversations();
+    }, [loadConversations]),
+  );
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -67,6 +71,8 @@ export default function MessagesListScreen() {
 
   const renderItem = ({ item }) => {
     const hasUnread = item.unreadCount > 0;
+    const name = item.otherUserName || t("messages.defaultClientName");
+    const avatarUri = getUserImageUri(item.otherUserImage);
     return (
       <TouchableOpacity
         style={styles.row}
@@ -74,17 +80,23 @@ export default function MessagesListScreen() {
         onPress={() =>
           navigation.navigate("Messages", {
             conversationId: item.conversationId,
-            prestataireNom: item.prestataireNom,
+            otherUserName: name,
+            otherUserImage: avatarUri,
+            closed: item.closed,
           })
         }
       >
         <View style={styles.avatarWrap}>
-          <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
-            <Text style={styles.avatarText}>
-              {item.prestataireNom?.charAt(0)?.toUpperCase() || "?"}
-            </Text>
-          </View>
-          {item.online && (
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatar} />
+          ) : (
+            <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
+              <Text style={styles.avatarText}>
+                {name.charAt(0).toUpperCase() || "?"}
+              </Text>
+            </View>
+          )}
+          {item.otherUserOnline && !item.closed && (
             <View style={[styles.onlineDot, { borderColor: colors.surface }]} />
           )}
         </View>
@@ -99,7 +111,7 @@ export default function MessagesListScreen() {
               ]}
               numberOfLines={1}
             >
-              {item.prestataireNom || t("messages.defaultProviderName")}
+              {name}
             </Text>
             <Text
               style={[
@@ -123,6 +135,20 @@ export default function MessagesListScreen() {
             >
               {item.lastMessage || t("messages.noMessage")}
             </Text>
+            {item.closed && (
+              <View
+                style={[styles.finishedPill, { borderColor: colors.border }]}
+              >
+                <Ionicons
+                  name="checkmark-done"
+                  size={12}
+                  color={colors.textMuted}
+                />
+                <Text style={[styles.finishedText, { color: colors.textMuted }]}>
+                  {t("messages.finished")}
+                </Text>
+              </View>
+            )}
             {hasUnread && (
               <View style={[styles.badge, { backgroundColor: colors.purple }]}>
                 <Text style={styles.badgeText}>
@@ -245,6 +271,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   badgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+  finishedPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  finishedText: { fontSize: 11, fontWeight: "600" },
   centerFill: {
     flex: 1,
     justifyContent: "center",

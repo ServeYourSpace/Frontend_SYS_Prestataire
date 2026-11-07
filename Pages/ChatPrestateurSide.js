@@ -19,6 +19,7 @@ import { Client } from "@stomp/stompjs";
 import { url } from "../utils/axios";
 import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
+import { useTranslation } from "react-i18next";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 const MODAL_HEIGHT = SCREEN_HEIGHT * 0.78;
@@ -35,6 +36,7 @@ const MODAL_HEIGHT = SCREEN_HEIGHT * 0.78;
  *  pendingMessage      string | null  (message auto à envoyer)
  *  onPendingMessageSent () => void
  *  onNewMessage        () => void     ← appelé à chaque message du CLIENT reçu
+ *  readOnly            bool   (mission terminée : on lit l'historique sans écrire)
  */
 export default function ChatPrestataireSide({
   visible,
@@ -47,8 +49,13 @@ export default function ChatPrestataireSide({
   pendingMessage = null,
   onPendingMessageSent,
   onNewMessage, // ← nouveau
+  readOnly = false,
 }) {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState([]);
+  // Passe à true si la mission se termine pendant que le chat est ouvert
+  const [closed, setClosed] = useState(readOnly);
+  useEffect(() => setClosed(readOnly), [readOnly, conversationId]);
   const [text, setText] = useState("");
   const [connected, setConnected] = useState(false);
 
@@ -123,6 +130,11 @@ export default function ChatPrestataireSide({
             }
           },
         );
+        // Fin de mission : le backend ferme la conversation
+        clientWS.current.subscribe(
+          `/topic/messages/${conversationId}/closed`,
+          () => setClosed(true),
+        );
       },
       onDisconnect: () => setConnected(false),
     });
@@ -147,17 +159,21 @@ export default function ChatPrestataireSide({
   };
 
   // ── Formatage heure ───────────────────────────────────────────────────────
+  // Heure seule pour aujourd'hui, date + heure pour l'historique plus ancien
   const formatTime = (timestamp) => {
     if (!timestamp) return "";
     const date = new Date(timestamp);
-    return date.toLocaleTimeString("fr-FR", {
+    const time = date.toLocaleTimeString("fr-FR", {
       hour: "2-digit",
       minute: "2-digit",
     });
+    if (date.toDateString() === new Date().toDateString()) return time;
+    return `${date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} ${time}`;
   };
 
   // ── Envoi ─────────────────────────────────────────────────────────────────
   const publishMessage = (content) => {
+    if (closed) return;
     if (!clientWS.current?.connected) return;
     if (!conversationId || !senderId) return;
     clientWS.current.publish({
@@ -218,7 +234,7 @@ export default function ChatPrestataireSide({
           <View
             style={[styles.timeRow, isMe && { justifyContent: "flex-end" }]}
           >
-            <Text style={styles.bubbleTime}>{formatTime(item.timestamp)}</Text>
+            <Text style={styles.bubbleTime}>{formatTime(item.createdAt || item.timestamp)}</Text>
             {isMe && (
               <Ionicons
                 name="checkmark-done"
@@ -270,11 +286,15 @@ export default function ChatPrestataireSide({
                 <View
                   style={[
                     styles.statusDot,
-                    { backgroundColor: connected ? "#22C55E" : "#C4C4D4" },
+                    { backgroundColor: connected && !closed ? "#22C55E" : "#C4C4D4" },
                   ]}
                 />
                 <Text style={styles.headerStatusText}>
-                  {connected ? "En ligne" : "Connexion…"}
+                  {closed
+                    ? t("messages.finished")
+                    : connected
+                      ? "En ligne"
+                      : "Connexion…"}
                 </Text>
               </View>
             </View>
@@ -306,6 +326,12 @@ export default function ChatPrestataireSide({
           onContentSizeChange={scrollToBottom}
         />
 
+        {closed ? (
+          <View style={styles.closedBanner}>
+            <Ionicons name="lock-closed" size={14} color="#6C47FF" />
+            <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
+          </View>
+        ) : (
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
@@ -333,12 +359,25 @@ export default function ChatPrestataireSide({
             </TouchableOpacity>
           </View>
         </KeyboardAvoidingView>
+        )}
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  closedBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    backgroundColor: "#F0EEFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E4DEFF",
+  },
+  closedText: { fontSize: 13, fontWeight: "600", color: "#6C47FF" },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(10,8,20,0.55)",
