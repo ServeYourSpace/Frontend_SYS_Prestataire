@@ -25,15 +25,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Verify JDK + Android SDK (pre-installed on runner)
+      - name: Verify toolchain (pre-installed on runner)
         run: |
+          node --version
+          npm --version
           java -version
+          gradle --version | head -3
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
 
