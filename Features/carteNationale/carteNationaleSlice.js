@@ -1,8 +1,6 @@
 // Features/carteNationale/carteNationaleSlice.js
-// Vérification de la CIN par IA : appelle POST /api/ai/cin/scan (ai-service
-// via le gateway) et renvoie un objet "carte" au format qu'attend
-// CarteNationaleUploadScreen : { valide, statut, message, nom, prenom,
-// dateNaissance (jj-mm-aaaa), sexe (M/F), numeroCin, cinSessionToken }.
+// Vérification de la CIN par IA via user-service (POST /api/utilisateur/verify-cin),
+// qui garde les photos pour les enregistrer à l'inscription.
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import customFetch from "../../utils/axios";
 
@@ -17,50 +15,11 @@ const filePart = (uri, name) => {
   };
 };
 
-// "2002-03-14" -> "14-03-2002" (l'écran le remet ensuite en ISO)
-const isoToCinDate = (iso) => {
-  if (!iso) return "";
-  const [aaaa, mm, jj] = iso.split("-");
-  return `${jj}-${mm}-${aaaa}`;
-};
-
-const toCarte = (data) => {
-  const base = {
-    nom: data.nom || "",
-    prenom: data.prenom || "",
-    dateNaissance: isoToCinDate(data.dateNaissance),
-    sexe: data.genre === "HOMME" ? "M" : data.genre === "FEMME" ? "F" : "",
-    numeroCin: data.numeroCin || "",
-    lieuNaissance: data.lieuNaissance || "",
-    dateExpiration: data.dateExpiration || "",
-    confiance: data.confiance,
-    // Pas de jeton côté serveur pour l'instant : la CIN n'est pas encore
-    // enregistrée par user-service.
-    cinSessionToken: null,
-  };
-
-  let message = null;
-  if (!data.estUneCin) {
-    message = "Ce n'est pas une CIN marocaine lisible. Reprends les photos.";
-  } else if (data.expiree) {
-    message = "Cette CIN est expirée. Utilise une carte en cours de validité.";
-  } else if (!data.numeroCin || !data.nom || !data.prenom) {
-    message =
-      "Certaines informations sont illisibles" +
-      (data.problemes?.length ? ` (${data.problemes.join(", ")})` : "") +
-      ". Reprends les photos, bien à plat et sans reflet.";
-  }
-
-  return message
-    ? { ...base, valide: false, statut: "REJECTED", message }
-    : {
-        ...base,
-        valide: true,
-        statut: "ACCEPTED",
-        message: "Identité vérifiée.",
-      };
-};
-
+// Même contrat que le monolithe : POST /api/utilisateur/verify-cin renvoie
+// { valide, statut (ACCEPTED | RETAKE_PHOTO | REJECTED), message, nom, prenom,
+//   dateNaissance (jj-mm-aaaa), sexe (M/F), numeroCin, cinSessionToken }.
+// Le cinSessionToken est ensuite envoyé à l'inscription (addUtilisateur) :
+// user-service enregistre alors le recto et le verso pour ce compte.
 export const verifierCarteNationale = createAsyncThunk(
   "carteNationale/verifier",
   async ({ rectoUri, versoUri }, thunkAPI) => {
@@ -69,14 +28,18 @@ export const verifierCarteNationale = createAsyncThunk(
       body.append("recto", filePart(rectoUri, "recto"));
       if (versoUri) body.append("verso", filePart(versoUri, "verso"));
 
-      const { data } = await customFetch.post("/api/ai/cin/scan", body, {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 60000,
-      });
-      return toCarte(data);
+      const { data } = await customFetch.post(
+        "/api/utilisateur/verify-cin",
+        body,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+          timeout: 60000,
+        },
+      );
+      return data;
     } catch (error) {
       console.log(
-        "💥 Erreur verify_cin:",
+        "💥 Erreur verify-cin:",
         error?.response?.status,
         error?.response?.data || error.message,
       );
