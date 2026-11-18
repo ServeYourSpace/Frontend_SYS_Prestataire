@@ -440,7 +440,14 @@ export default function NegotiationPage({ route, navigation }) {
                       color={colors.purple}
                     />
                   </View>
-                  <Text style={styles.ssName}>{ss.nom}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.ssName}>{ss.nom}</Text>
+                    {ss.optionsChoisies?.length > 0 && (
+                      <Text style={styles.ssOptions}>
+                        {ss.optionsChoisies.join(" · ")}
+                      </Text>
+                    )}
+                  </View>
                   <Text style={styles.ssPrice}>{ss.montant} MAD</Text>
                 </View>
               ))}
@@ -919,6 +926,7 @@ const getStyles = (colors) =>
       color: colors.textSecondary,
       fontWeight: "500",
     },
+    ssOptions: { fontSize: 12, color: colors.purple, marginTop: 2 },
     ssPrice: { fontSize: 13, color: colors.purple, fontWeight: "700" },
 
     // ── Negotiation card ──
