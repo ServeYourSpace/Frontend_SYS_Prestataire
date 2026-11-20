@@ -31,6 +31,10 @@ import SockJS from "sockjs-client";
 import { url } from "../utils/axios";
 import { LoadingScreen } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
+import {
+  setFocusedProposition,
+  clearFocusedProposition,
+} from "../utils/focusedProposition";
 
 const STEP = 5;
 const MARGIN_PERCENT = 0.15;
@@ -120,6 +124,14 @@ export default function NegotiationPage({ route, navigation }) {
     if (notifId) dispatch(markAsRead(notifId));
     return () => dispatch(resetNegotiateStatus());
   }, [propositionId]);
+
+  // Les notifications de cette proposition ne font pas de popup ici
+  useFocusEffect(
+    useCallback(() => {
+      setFocusedProposition(propositionId);
+      return () => clearFocusedProposition(propositionId);
+    }, [propositionId]),
+  );
 
   useFocusEffect(
     useCallback(() => {
