@@ -128,7 +128,7 @@ export default function NotificationScreen({ navigation }) {
       >
         {isUnread && (
           <View
-            style={[styles.unreadAccent, { backgroundColor: colors.purple }]}
+            style={[styles.unreadAccent, { backgroundColor: colors.notifBg }]}
           />
         )}
 
@@ -137,7 +137,7 @@ export default function NotificationScreen({ navigation }) {
             style={[
               styles.iconBox,
               isUnread
-                ? { backgroundColor: colors.purple, shadowColor: colors.purple }
+                ? { backgroundColor: colors.notifBg, shadowColor: colors.purple }
                 : {
                     backgroundColor: colors.surfaceAlt,
                     borderWidth: 1,
@@ -203,7 +203,7 @@ export default function NotificationScreen({ navigation }) {
 
           {isUnread && (
             <View
-              style={[styles.unreadDot, { backgroundColor: colors.purple }]}
+              style={[styles.unreadDot, { backgroundColor: colors.notifBg }]}
             />
           )}
         </View>
@@ -255,7 +255,7 @@ export default function NotificationScreen({ navigation }) {
           <View
             style={[
               styles.unreadBadge,
-              { backgroundColor: colors.purple, shadowColor: colors.purple },
+              { backgroundColor: colors.notifBg, shadowColor: colors.purple },
             ]}
           >
             <Text style={styles.unreadBadgeText}>{unreadCount}</Text>
@@ -280,7 +280,7 @@ export default function NotificationScreen({ navigation }) {
                 borderColor: colors.border,
               },
               filter === f.key && {
-                backgroundColor: colors.purple,
+                backgroundColor: colors.notifBg,
                 borderColor: colors.purple,
               },
             ]}

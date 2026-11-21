@@ -74,7 +74,7 @@ const NotificationToast = ({ notification, onHide }) => {
       ]}
     >
       <View style={styles.content}>
-        <View style={[styles.iconBox, { backgroundColor: colors.purple }]}>
+        <View style={[styles.iconBox, { backgroundColor: colors.notifBg }]}>
           <Ionicons name="notifications" size={20} color="#fff" />
         </View>
         <View style={styles.textBox}>
@@ -99,7 +99,7 @@ const NotificationToast = ({ notification, onHide }) => {
         <Animated.View
           style={[
             styles.progressBar,
-            { backgroundColor: colors.purple },
+            { backgroundColor: colors.notifBg },
             {
               width: progressWidth.interpolate({
                 inputRange: [0, 1],
