@@ -4,12 +4,12 @@ import servicesSlice from "./Features/services/servicesSlice";
 import locationSlice from "./Features/location/locationSlice";
 import serviBotSlice from "./Features/serviBot/serviBotSlice";
 import notificationReducer from "./Features/notifications/notificationSlice";
-import propositionReducer from "./Features/propositionsOfServices/propositionSlice";
+import propositionReducer from "./Features/propositionsOfServices/propositionSlice";// check with this 
 import messagerieReducer from "./Features/messagerie/messagerieSlice";
 import statisticReducer from "./Features/statistique/statistiqueSlice";
 import carteNationaleReducer from "./Features/carteNationale/carteNationaleSlice";
 import emailOtpReducer from "./Features/emailOtp/emailOtpSlice";
-import themeReducer from "./Features/theme/Themeslice"; // adapte le chemin
+import themeReducer from "./Features/theme/Themeslice"; 
 
 export const store = configureStore({
   reducer: {

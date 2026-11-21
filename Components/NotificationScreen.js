@@ -62,11 +62,17 @@ export default function NotificationScreen({ navigation }) {
       dispatch(markAsRead(item.id));
     }
 
+    const prix = item.proposition?.prixPropose;
+    if (!item.proposition?.id || prix == null) {
+      setAlertMessage(
+        "Cette notification est ancienne : le prix de la proposition est introuvable.",
+      );
+      setAlertVisible(true);
+      return;
+    }
+
     const result = await dispatch(
-      checkSolde({
-        idPrestateur: userInfos.idUtilisateur,
-        prixMission: item.proposition.prixPropose,
-      }),
+      checkSolde({ idPrestateur: userInfos.idUtilisateur, prixMission: prix }),
     );
 
     if (checkSolde.fulfilled.match(result)) {
@@ -75,9 +81,10 @@ export default function NotificationScreen({ navigation }) {
         notifId: item.id,
       });
     } else {
-      // ✅ remplace l'ancien alert(result.payload)
+      const p = result.payload;
       setAlertMessage(
-        result.payload || t("notifications.insufficientBalanceFallback"),
+        (typeof p === "string" ? p : p?.message) ||
+          t("notifications.insufficientBalanceFallback"),
       );
       setAlertVisible(true);
     }
