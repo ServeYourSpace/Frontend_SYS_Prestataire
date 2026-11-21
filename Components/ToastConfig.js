@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 export const ToastConfig = {
   success: ({ text1, text2 }) => (
@@ -21,6 +22,8 @@ const bandColors = {
 };
 
 const ServiGoToast = ({ type, text1, text2 }) => {
+  const { colors, isDark } = useAppTheme();
+  const bg = colors.notifBg;
   const slideAnim = useRef(new Animated.Value(-300)).current;
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -49,13 +52,17 @@ const ServiGoToast = ({ type, text1, text2 }) => {
 
   return (
     <Animated.View
-      style={[styles.container, { transform: [{ translateX: slideAnim }] }]}
+      style={[
+        styles.container,
+        isDark && { borderWidth: 1, borderColor: "rgba(167,139,250,0.35)" },
+        { transform: [{ translateX: slideAnim }] },
+      ]}
     >
       {/* Bande gauche qui change selon type */}
-      <View style={[styles.leftBand, { backgroundColor: bandColors[type] }]} />
+      <View style={[styles.leftBand, { backgroundColor: type === "violet" ? bg : bandColors[type] }]} />
 
       {/* Rectangle violet ServiGo */}
-      <View style={styles.toastBody}>
+      <View style={[styles.toastBody, { backgroundColor: bg }]}>
         <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
           <Ionicons
             name={type === "error" ? "alert-circle" : "checkmark-circle"}
@@ -72,7 +79,7 @@ const ServiGoToast = ({ type, text1, text2 }) => {
       </View>
 
       {/* Bande droite fixe violette ServiGo */}
-      <View style={styles.rightBand} />
+      <View style={[styles.rightBand, { backgroundColor: bg }]} />
     </Animated.View>
   );
 };

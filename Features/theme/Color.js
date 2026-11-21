@@ -18,6 +18,8 @@ export const lightColors = {
   textSecondary: "#8B8B9E",
   textMuted: "#C4C4D4",
   statusBar: "dark-content",
+  // Fond des notifications (bandeau du haut, pastilles…)
+  notifBg: "#5E17EB",
 
   // Dégradés des StatusCards (vert = terminé, bleu = en cours)
   greenGradientStart: "#2ecc71",
@@ -36,6 +38,8 @@ export const darkColors = {
   textSecondary: "#A7A2C0",
   textMuted: "#6E668C",
   statusBar: "light-content",
+  // Mauve tirant vers le noir en mode sombre
+  notifBg: "#2E1665",
 
   // Mêmes teintes, tirées vers le noir pour le dark mode
   greenGradientStart: "#1E5A3B",
