@@ -68,6 +68,7 @@ import { refreshPropositionDetails } from "../Features/notifications/notificatio
 
 import React, { useEffect, useRef } from "react";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import SockJS from "sockjs-client";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -102,10 +103,10 @@ export default function GlobalSocketProvider({ children }) {
   useEffect(() => {
     if (!userId) return;
 
-    const socket = new SockJS(`${url}/ws-notifications`);
 
-    const client = new Client({
-      webSocketFactory: () => socket,
+    const client = new Client(withWsAuth({
+      // Nouvelle socket à chaque (re)connexion : une SockJS fermée ne se rouvre pas.
+      webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
       reconnectDelay: 5000,
 
       onConnect: () => {
@@ -206,7 +207,7 @@ export default function GlobalSocketProvider({ children }) {
       onStompError: (frame) => {
         //console.log("❌ STOMP error:", frame);
       },
-    });
+    }));
 
     client.activate();
     stompClient.current = client;

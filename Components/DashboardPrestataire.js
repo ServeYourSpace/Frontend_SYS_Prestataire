@@ -21,6 +21,7 @@ import { fetchSolde } from "../Features/user/userSlice"; // 👈 nouveau
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { addOneNotification } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import "text-encoding";
 import NotificationToast from "./NotificationToast";
 import { url } from "../utils/axios";
@@ -72,7 +73,7 @@ const DashboardPrestataire = () => {
   useEffect(() => {
     if (!userInfos?.idUtilisateur || !token) return;
 
-    const client = new Client({
+    const client = new Client(withWsAuth({
       brokerURL: `ws://${url}/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
@@ -88,7 +89,7 @@ const DashboardPrestataire = () => {
         );
       },
       // onWebSocketClose: () => console.log("Socket fermé"),
-    });
+    }));
 
     client.activate();
     stompClient.current = client;
