@@ -690,7 +690,9 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
       return;
     }
 
-    if (status?.chatMessage) {
+    // Fin de mission : le backend ferme la conversation et envoie lui-même le
+    // message de fin, on n'ouvre donc pas le chat (il serait en lecture seule).
+    if (status?.chatMessage && statusKey !== "end_of_mission") {
       setPendingMessage(status.chatMessage);
       setChatVisible(true);
     }
@@ -940,7 +942,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
                       <Text
                         style={[styles.activeChipText, { color: status.color }]}
                       >
-                        {t("missionTracking.inProgress")}
+                        {isMissionDone ? t("missionTracking.stepDone") : t("missionTracking.inProgress")}
                       </Text>
                     </View>
                   )}
@@ -1095,7 +1097,11 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
             color="#fff"
             style={{ marginRight: 8 }}
           />
-          <Text style={styles.chatBtnText}>{t("missionTracking.contactClient")}</Text>
+          <Text style={styles.chatBtnText}>
+            {isMissionDone
+              ? t("missionTracking.viewConversation")
+              : t("missionTracking.contactClient")}
+          </Text>
           {unreadCount > 0 && (
             <View style={styles.unreadBadgeOnBtn}>
               <Text style={styles.unreadBadgeText}>
@@ -1116,6 +1122,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
         otherUserAvatar={clientAvatar}
         otherUserInitial={clientInitial}
         pendingMessage={pendingMessage}
+        readOnly={isMissionDone}
         onPendingMessageSent={() => {
           setPendingMessage(null);
           setChatVisible(false);

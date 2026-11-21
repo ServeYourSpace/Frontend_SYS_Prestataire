@@ -628,6 +628,7 @@
     "doneText": "Vous avez terminé votre travail. On y va pour le suivant ?",
     "backToDashboard": "Retour au tableau de bord",
     "contactClient": "Contacter le client",
+    "viewConversation": "Voir la conversation",
     "quitBanner": "Quitter annulera la mission en cours",
     "confirmTitle": "Confirmer l'action",
     "confirmSubtitle": "Passer le statut à",
