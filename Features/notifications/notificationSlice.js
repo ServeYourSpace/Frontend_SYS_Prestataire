@@ -45,6 +45,21 @@ export const fetchPropositionDetails = createAsyncThunk(
   },
 );
 
+// ── Rafraîchir les détails sans écran de chargement (prix relevé par le client) ──
+export const refreshPropositionDetails = createAsyncThunk(
+  "notifications/refreshPropositionDetails",
+  async (propositionId, { rejectWithValue }) => {
+    try {
+      const { data } = await customFetch.get(
+        `/api/v1/propositions/${propositionId}/details`,
+      );
+      return data;
+    } catch (e) {
+      return rejectWithValue(e.response?.data || "Erreur");
+    }
+  },
+);
+
 // ── Négocier un prix ──────────────────────────────────────────────────────────
 export const negotiatePrice = createAsyncThunk(
   "notifications/negotiatePrice",
@@ -256,6 +271,9 @@ const notificationSlice = createSlice({
       .addCase(fetchPropositionDetails.rejected, (s, { payload }) => {
         s.detailLoading = false;
         s.detailError = payload;
+      })
+      .addCase(refreshPropositionDetails.fulfilled, (s, { payload }) => {
+        s.propositionDetail = payload;
       });
 
     // negotiatePrice

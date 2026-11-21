@@ -75,6 +75,12 @@ export default function NotificationPopup({ onSavoirPlus }) {
     });
   };
 
+  // Seule une nouvelle demande de client garde le bouton "Voir" (c'est le
+  // seul moyen de l'ouvrir). Pendant une négociation (message, offre,
+  // acceptation…), la popup informe seulement : aucun bouton ne redirige,
+  // pour ne pas sortir le prestataire de l'écran où il est.
+  const peutOuvrir = popup?.notif?.code === "PROPOSITION_NEW" && !!popup?.propositionId;
+
   const handleSavoir = async () => {
     if (!popup || checking) return;
 
@@ -158,6 +164,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
 
               {/* Actions */}
               <View style={styles.actions}>
+                {peutOuvrir && (
                 <TouchableOpacity
                   style={[
                     styles.savoirBtn,
@@ -179,6 +186,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
                     />
                   )}
                 </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   onPress={() => dismiss()}
                   hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}

@@ -31,6 +31,10 @@ import SockJS from "sockjs-client";
 import { url } from "../utils/axios";
 import { LoadingScreen } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
+import {
+  setFocusedProposition,
+  clearFocusedProposition,
+} from "../utils/focusedProposition";
 
 const STEP = 5;
 const MARGIN_PERCENT = 0.15;
@@ -120,6 +124,14 @@ export default function NegotiationPage({ route, navigation }) {
     if (notifId) dispatch(markAsRead(notifId));
     return () => dispatch(resetNegotiateStatus());
   }, [propositionId]);
+
+  // Les notifications de cette proposition ne font pas de popup ici
+  useFocusEffect(
+    useCallback(() => {
+      setFocusedProposition(propositionId);
+      return () => clearFocusedProposition(propositionId);
+    }, [propositionId]),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -440,7 +452,14 @@ export default function NegotiationPage({ route, navigation }) {
                       color={colors.purple}
                     />
                   </View>
-                  <Text style={styles.ssName}>{ss.nom}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.ssName}>{ss.nom}</Text>
+                    {ss.optionsChoisies?.length > 0 && (
+                      <Text style={styles.ssOptions}>
+                        {ss.optionsChoisies.join(" · ")}
+                      </Text>
+                    )}
+                  </View>
                   <Text style={styles.ssPrice}>{ss.montant} MAD</Text>
                 </View>
               ))}
@@ -919,6 +938,7 @@ const getStyles = (colors) =>
       color: colors.textSecondary,
       fontWeight: "500",
     },
+    ssOptions: { fontSize: 12, color: colors.purple, marginTop: 2 },
     ssPrice: { fontSize: 13, color: colors.purple, fontWeight: "700" },
 
     // ── Negotiation card ──
