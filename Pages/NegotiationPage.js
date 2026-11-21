@@ -126,14 +126,26 @@ export default function NegotiationPage({ route, navigation }) {
     setSentOffer(null);
     if (propositionId) {
       dispatch(fetchPropositionDetails(propositionId));
-      // Le client voit en temps réel les prestataires qui ont ouvert sa demande
-      customFetch
-        .post(`/api/v1/propositions/${propositionId}/vue`)
-        .catch(() => {});
     }
     if (notifId) dispatch(markAsRead(notifId));
     return () => dispatch(resetNegotiateStatus());
   }, [propositionId]);
+
+  // Le client voit en temps réel les prestataires qui regardent sa demande :
+  // signe de vie toutes les 30 s tant que l'écran est affiché, retrait en sortant.
+  useFocusEffect(
+    useCallback(() => {
+      if (!propositionId) return undefined;
+      const ping = () =>
+        customFetch.post(`/api/v1/propositions/${propositionId}/vue`).catch(() => {});
+      ping();
+      const id = setInterval(ping, 30000);
+      return () => {
+        clearInterval(id);
+        customFetch.delete(`/api/v1/propositions/${propositionId}/vue`).catch(() => {});
+      };
+    }, [propositionId]),
+  );
 
   // Les notifications de cette proposition ne font pas de popup ici
   useFocusEffect(
