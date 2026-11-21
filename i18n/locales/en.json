@@ -628,6 +628,7 @@
     "doneText": "You've finished your work. Ready for the next one?",
     "backToDashboard": "Back to dashboard",
     "contactClient": "Contact the client",
+    "viewConversation": "View conversation",
     "quitBanner": "Leaving will cancel the current mission",
     "confirmTitle": "Confirm action",
     "confirmSubtitle": "Change status to",
