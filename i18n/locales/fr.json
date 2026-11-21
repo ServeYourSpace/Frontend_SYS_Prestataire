@@ -669,6 +669,36 @@
       }
     }
   },
+  "mission": {
+    "bannerTitle": "Mission en cours",
+    "bannerAction": "Reprendre",
+    "cancelBtn": "Annuler la mission",
+    "cancelTitle": "Annuler la mission ?",
+    "cancelTextClient": "Le prestataire sera prévenu immédiatement.",
+    "cancelTextProvider": "Le client sera prévenu immédiatement.",
+    "lateWarningClient": "Le prestataire est déjà en route : une annulation maintenant est signalée.",
+    "lateWarningProvider": "Vous êtes déjà en route : une annulation maintenant est signalée sur votre profil.",
+    "reasonLabel": "Pourquoi annulez-vous ?",
+    "otherPlaceholder": "Expliquez en quelques mots…",
+    "keep": "Garder la mission",
+    "confirmCancel": "Oui, annuler",
+    "cancelledTitle": "Mission annulée",
+    "cancelledByProvider": "Le prestataire a annulé la mission.",
+    "cancelledByClient": "Le client a annulé la mission.",
+    "reasonPrefix": "Motif : {{motif}}",
+    "backHome": "Retour à l'accueil",
+    "cancelError": "Impossible d'annuler la mission. Réessayez.",
+    "reasons": {
+      "changedMind": "J'ai changé d'avis",
+      "tooLong": "Le prestataire met trop de temps",
+      "foundOther": "J'ai trouvé une autre solution",
+      "mistake": "Demande faite par erreur",
+      "other": "Autre",
+      "unavailable": "Je ne suis plus disponible",
+      "tooFar": "C'est trop loin",
+      "clientUnreachable": "Le client ne répond pas"
+    }
+  },
   "backend": {
     "notif": {
       "WELCOME": {

@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import Toast from "react-native-toast-message";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { chatText } from "../utils/backendText";
+import CancelMissionModal from "../Components/CancelMissionModal";
 
 const PURPLE = "#7C3AED";
 const PURPLE_LIGHT = "#EDE9FE";
@@ -237,7 +238,7 @@ function ConfirmModal({ visible, onClose, onConfirm, status, loading }) {
 // =============================================================================
 // MODAL ANNULATION MISSION (client a annulé)
 // =============================================================================
-function CancelModal({ visible, onClose, onConfirm }) {
+function CancelModal({ visible, onClose, onConfirm, motif }) {
   const { t } = useTranslation();
   const { colors: c, isDark } = useAppTheme();
   const modalStyles = useMemo(() => makeModalStyles(c, isDark), [c, isDark]);
@@ -300,6 +301,7 @@ function CancelModal({ visible, onClose, onConfirm }) {
           <Text style={modalStyles.title}>{t("missionTracking.cancelledTitle")}</Text>
           <Text style={modalStyles.subtitle}>
             {t("missionTracking.cancelledText")}
+            {motif ? `\n\n${t("mission.reasonPrefix", { motif })}` : ""}
           </Text>
           <TouchableOpacity
             style={[
@@ -462,7 +464,9 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
     statusKey: null,
   });
   const [cancelModal, setCancelModal] = useState(false);
-  const [quitModal, setQuitModal] = useState(false);
+  const [cancelMotif, setCancelMotif] = useState(null);
+  const [cancelVisible, setCancelVisible] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const cardSlide = useRef(new Animated.Value(24)).current;
@@ -479,47 +483,48 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
   const pendingStatus = statuses.find((s) => s.key === confirmModal.statusKey);
   const isMissionDone = currentStatus === "end_of_mission";
 
-  // ── Gestion du bouton retour ───────────────────────────────────────────────
-  const handleBack = () => {
-    if (isMissionDone) {
-      // Mission terminée → retour direct vers Dashboard
-      navigation.reset({
-        index: 0,
-        routes: [{ name: "Dashboard" }],
-      });
-    } else {
-      // Mission en cours → demande confirmation + annulation
-      setQuitModal(true);
-    }
-  };
-
-  // ── Abandonner la mission ──────────────────────────────────────────────────
-  const handleAbandon = async () => {
-    setQuitModal(false);
-    // ✅ On annule la PROPOSITION (pas le tracking) → PropositionController
-    // possède déjà l'endpoint dédié pour ça :
-    // POST /api/v1/propositions/{propositionId}/annuler
-    // Ce endpoint fait repasser la Proposition en PropositionStatus.EN_ATTENTE
-    try {
-      const storedUser = await getUserFromStorage();
-      const accessToken = storedUser?.accessToken;
-
-      await customFetch.post(
-        `/api/v1/propositions/${propositionId}/annuler`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } },
-      );
-    } catch (e) {
-      console.log(
-        "Erreur annulation proposition:",
-        e.response?.data || e.message,
-      );
-    }
+  const goDashboard = () =>
     navigation.reset({
       index: 0,
       routes: [{ name: "Dashboard" }],
     });
+
+  // ── Bouton retour : on quitte l'écran, la mission continue ──────────────────
+  // (bannière « Mission en cours » sur le tableau de bord pour revenir)
+  const handleBack = goDashboard;
+
+  // ── Annulation explicite, avec confirmation et motif ───────────────────────
+  const confirmCancel = async (motif) => {
+    setCancelLoading(true);
+    try {
+      await customFetch.post(
+        `/api/v1/propositions/${propositionId}/annuler-mission`,
+        { motif },
+      );
+      setCancelVisible(false);
+      goDashboard();
+    } catch (e) {
+      console.log("Erreur annulation mission:", e.response?.data || e.message);
+      Alert.alert(t("missionTracking.errorTitle"), t("mission.cancelError"));
+    } finally {
+      setCancelLoading(false);
+    }
   };
+
+  // ── Retour depuis le tableau de bord : on reprend à la bonne étape ─────────
+  useEffect(() => {
+    if (!propositionId) return;
+    customFetch
+      .get("/api/v1/propositions/mission-en-cours")
+      .then(({ status, data }) => {
+        if (status !== 200 || String(data?.propositionId) !== String(propositionId)) return;
+        const etape = Object.keys(STATUS_BACKEND_MAP).find(
+          (k) => STATUS_BACKEND_MAP[k] === data.etape,
+        );
+        if (etape) setCurrentStatus(etape);
+      })
+      .catch(() => {});
+  }, [propositionId]);
 
   // ── Entrée animée ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -587,8 +592,12 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
       onConnect: () => {
         wsClient.subscribe(`/topic/proposition/${propositionId}`, (message) => {
           const data = JSON.parse(message.body);
-          // ✅ Le client a annulé → la proposition repasse en EN_ATTENTE
-          if (data.statut === STATUS_CANCELLED_BACKEND) {
+          // Le client a annulé la mission (ANNULEE), ou ancienne annulation (EN_ATTENTE)
+          if (data.statut === "ANNULEE" && data.annulePar === "CLIENT") {
+            setChatVisible(false);
+            setCancelMotif(data.motif || null);
+            setCancelModal(true);
+          } else if (data.statut === STATUS_CANCELLED_BACKEND) {
             setCancelModal(true);
           }
         });
@@ -713,6 +722,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
       />
       <CancelModal
         visible={cancelModal}
+        motif={cancelMotif}
         onClose={() => setCancelModal(false)}
         onConfirm={() => {
           setCancelModal(false);
@@ -722,10 +732,13 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
           });
         }}
       />
-      <QuitModal
-        visible={quitModal}
-        onClose={() => setQuitModal(false)}
-        onAbandon={handleAbandon}
+      <CancelMissionModal
+        visible={cancelVisible}
+        role="PRESTATAIRE"
+        late={currentStatus === "on_the_way" || currentStatus === "arrived"}
+        loading={cancelLoading}
+        onClose={() => setCancelVisible(false)}
+        onConfirm={confirmCancel}
       />
 
       {/* ── Header ── */}
@@ -767,26 +780,6 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
           </Text>
         </View>
       </View>
-
-      {/* ── Bandeau d'avertissement si mission en cours ── */}
-      {!isMissionDone && (
-        <View style={styles.warningBanner}>
-          <Ionicons
-            name="information-circle-outline"
-            size={15}
-            color="#F97316"
-          />
-          <Text style={styles.warningBannerText}>
-            {t("missionTracking.quitBanner")}
-          </Text>
-          <TouchableOpacity
-            onPress={() => setQuitModal(true)}
-            activeOpacity={0.7}
-          >
-            {/* <Text style={styles.warningBannerLink}>Quitter</Text> */}
-          </TouchableOpacity>
-        </View>
-      )}
 
       <ScrollView
         style={styles.scroll}
@@ -1110,6 +1103,18 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
             </View>
           )}
         </TouchableOpacity>
+
+        {/* ── Annuler la mission ── */}
+        {!isMissionDone && (
+          <TouchableOpacity
+            style={styles.cancelMissionBtn}
+            onPress={() => setCancelVisible(true)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="close-circle-outline" size={18} color="#EF4444" />
+            <Text style={styles.cancelMissionText}>{t("mission.cancelBtn")}</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       {/* ── Chat modal ── */}
@@ -1286,6 +1291,19 @@ const makeStyles = (c, isDark) =>
   },
   liveDot: { width: 7, height: 7, borderRadius: 4 },
   liveText: { fontSize: 10, fontWeight: "700" },
+
+  cancelMissionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: "rgba(239,68,68,0.35)",
+    backgroundColor: "rgba(239,68,68,0.06)",
+  },
+  cancelMissionText: { color: "#EF4444", fontWeight: "700", fontSize: 14 },
 
   // ── Bandeau avertissement ──
   warningBanner: {

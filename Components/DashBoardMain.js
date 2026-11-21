@@ -38,6 +38,7 @@ import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { getUserImageUri } from "../utils/userImage";
+import MissionEnCoursBanner from "./MissionEnCoursBanner";
 
 const MIN_LOADING_DELAY = 1800;
 
@@ -270,6 +271,9 @@ const DashBoardMain = ({ onSeeMore }) => {
           )}
         </View>
       </View>
+
+      {/* Mission acceptée en cours : on y revient d'ici */}
+      <MissionEnCoursBanner trackingRoute="OrderTrackingPrestataire" />
 
       <View style={styles.body}>
         <View style={styles.greeting}>
