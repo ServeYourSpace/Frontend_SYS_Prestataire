@@ -615,6 +615,7 @@
     "currentStatus": "Current status",
     "progress": "Progress",
     "inProgress": "In progress",
+    "stepDone": "Done",
     "updateStatus": "Update status",
     "realtimeInfo": "The client is notified in real time",
     "btnOnTheWay": "I'm on my way",
