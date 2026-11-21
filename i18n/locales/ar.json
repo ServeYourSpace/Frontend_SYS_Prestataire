@@ -606,6 +606,67 @@
     "continueWithCountdown": "متابعة ({{countdown}} ثانية)",
     "continue": "متابعة"
   },
+  "missionTracking": {
+    "headerTitle": "مهمتي",
+    "serviceLabel": "الخدمة",
+    "service": "خدمة",
+    "clientLabel": "الزبون",
+    "client": "الزبون",
+    "currentStatus": "الحالة الحالية",
+    "progress": "التقدم",
+    "inProgress": "جارٍ",
+    "updateStatus": "تحديث الحالة",
+    "realtimeInfo": "سيتم إشعار الزبون في الوقت الفعلي",
+    "btnOnTheWay": "أنا في الطريق",
+    "btnArrived": "لقد وصلت",
+    "btnEnd": "إنهاء المهمة",
+    "autoMessage": "رسالة تلقائية:",
+    "autoMessageInfo": "سيتم إرسال رسالة تلقائية إلى الزبون:",
+    "arrivedTitle": "لقد وصلت!",
+    "arrivedText": "يمكنك بدء الخدمة.",
+    "doneTitle": "تمت المهمة!",
+    "doneText": "لقد أنهيت عملك. هل ننتقل إلى التالية؟",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "contactClient": "تواصل مع الزبون",
+    "quitBanner": "المغادرة ستلغي المهمة الجارية",
+    "confirmTitle": "تأكيد الإجراء",
+    "confirmSubtitle": "تغيير الحالة إلى",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "cancelledTitle": "تم إلغاء المهمة",
+    "cancelledText": "ألغى الزبون الطلب. سيتم توجيهك إلى لوحة التحكم.",
+    "quitTitle": "مغادرة المهمة؟",
+    "quitText1": "إذا غادرت الآن، سيتم",
+    "quitCancelled": "إلغاء العرض",
+    "quitText2": "وسيتم إشعار الزبون.",
+    "irreversible": "لا يمكن التراجع عن هذا الإجراء.",
+    "quitWarning": "سيتلقى الزبون رسالة إلغاء تلقائية.",
+    "stay": "البقاء",
+    "quit": "مغادرة",
+    "errorTitle": "خطأ",
+    "updateError": "تعذر تحديث الحالة",
+    "status": {
+      "received": {
+        "label": "تم استلام الطلب",
+        "sub": "لقد قبلت المهمة"
+      },
+      "on_the_way": {
+        "label": "في الطريق",
+        "sub": "أنت في طريقك إلى الزبون",
+        "auto": "أنا في الطريق، سأصل قريباً!"
+      },
+      "arrived": {
+        "label": "وصلت",
+        "sub": "لقد وصلت عند الزبون",
+        "auto": "لقد وصلت!"
+      },
+      "end_of_mission": {
+        "label": "انتهت المهمة",
+        "sub": "تمت الخدمة بنجاح",
+        "auto": "انتهت الخدمة. شكراً لثقتكم!"
+      }
+    }
+  },
   "backend": {
     "notif": {
       "WELCOME": {
