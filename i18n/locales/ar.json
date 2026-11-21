@@ -572,6 +572,10 @@
     "seeMore": "عرض المزيد ←"
   },
   "negotiationPage": {
+    "waitingTitle": "تم إرسال العرض، في انتظار رد العميل",
+    "waitingClientPrice": "اقترح العميل {{price}} درهم",
+    "waitingText": "يتلقى العميل عرضك الآن. إذا قبله، سيُفتح تتبع المهمة تلقائياً.",
+    "backToRequests": "العودة إلى الطلبات",
     "headerTitle": "تفاصيل العرض",
     "active": "نشط",
     "serviceLabel": "الخدمة",
