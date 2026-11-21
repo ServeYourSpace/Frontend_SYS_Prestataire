@@ -572,6 +572,10 @@
     "seeMore": "see more →"
   },
   "negotiationPage": {
+    "waitingTitle": "Offer sent, waiting for the client",
+    "waitingClientPrice": "The client offered {{price}} MAD",
+    "waitingText": "The client is receiving your offer now. If they accept, mission tracking will open automatically.",
+    "backToRequests": "Back to requests",
     "headerTitle": "Offer details",
     "active": "Active",
     "serviceLabel": "SERVICE",
@@ -601,6 +605,69 @@
     "addAnother": "Add another service",
     "continueWithCountdown": "Continue ({{countdown}}s)",
     "continue": "Continue"
+  },
+  "missionTracking": {
+    "headerTitle": "My mission",
+    "serviceLabel": "SERVICE",
+    "service": "Service",
+    "clientLabel": "CLIENT",
+    "client": "Client",
+    "currentStatus": "Current status",
+    "progress": "Progress",
+    "inProgress": "In progress",
+    "stepDone": "Done",
+    "updateStatus": "Update status",
+    "realtimeInfo": "The client is notified in real time",
+    "btnOnTheWay": "I'm on my way",
+    "btnArrived": "I've arrived",
+    "btnEnd": "Finish the mission",
+    "autoMessage": "Auto message:",
+    "autoMessageInfo": "A message will be sent to the client automatically:",
+    "arrivedTitle": "You've arrived!",
+    "arrivedText": "You can start the service.",
+    "doneTitle": "Mission accomplished!",
+    "doneText": "You've finished your work. Ready for the next one?",
+    "backToDashboard": "Back to dashboard",
+    "contactClient": "Contact the client",
+    "viewConversation": "View conversation",
+    "quitBanner": "Leaving will cancel the current mission",
+    "confirmTitle": "Confirm action",
+    "confirmSubtitle": "Change status to",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "cancelledTitle": "Mission cancelled",
+    "cancelledText": "The client cancelled the request. You will be redirected to your dashboard.",
+    "quitTitle": "Leave the mission?",
+    "quitText1": "If you leave now, the offer will be",
+    "quitCancelled": "cancelled",
+    "quitText2": "and the client will be notified.",
+    "irreversible": "This action cannot be undone.",
+    "quitWarning": "The client will receive an automatic cancellation message.",
+    "stay": "Stay",
+    "quit": "Leave",
+    "errorTitle": "Error",
+    "updateError": "Unable to update the status",
+    "status": {
+      "received": {
+        "label": "Request received",
+        "sub": "You accepted the mission"
+      },
+      "on_the_way": {
+        "label": "On the way",
+        "sub": "You're on your way to the client",
+        "auto": "I'm on my way, arriving soon!"
+      },
+      "arrived": {
+        "label": "Arrived",
+        "sub": "You've arrived at the client's place",
+        "auto": "I've arrived!"
+      },
+      "end_of_mission": {
+        "label": "Mission completed",
+        "sub": "The service was completed successfully",
+        "auto": "The service is complete. Thank you for your trust!"
+      }
+    }
   },
   "backend": {
     "notif": {

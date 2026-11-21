@@ -28,7 +28,7 @@ import {
 } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import { url } from "../utils/axios";
+import customFetch, { url } from "../utils/axios";
 import { LoadingScreen } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
 import {
@@ -68,6 +68,9 @@ export default function NegotiationPage({ route, navigation }) {
   const [isEditingText, setIsEditingText] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [toast, setToast] = useState(null);
+  // Offre envoyée : on reste sur la page en attente de la réponse du client
+  // (s'il accepte, GlobalSocketProvider ouvre le suivi de mission).
+  const [sentOffer, setSentOffer] = useState(null);
 
   const [minDelayDone, setMinDelayDone] = useState(false);
 
@@ -120,7 +123,14 @@ export default function NegotiationPage({ route, navigation }) {
   }, [propositionId]);
 
   useEffect(() => {
-    if (propositionId) dispatch(fetchPropositionDetails(propositionId));
+    setSentOffer(null);
+    if (propositionId) {
+      dispatch(fetchPropositionDetails(propositionId));
+      // Le client voit en temps réel les prestataires qui ont ouvert sa demande
+      customFetch
+        .post(`/api/v1/propositions/${propositionId}/vue`)
+        .catch(() => {});
+    }
     if (notifId) dispatch(markAsRead(notifId));
     return () => dispatch(resetNegotiateStatus());
   }, [propositionId]);
@@ -241,10 +251,9 @@ export default function NegotiationPage({ route, navigation }) {
   useEffect(() => {
     if (negotiateSuccess) {
       showToast(t("negotiationPage.toastSent"));
+      setSentOffer(offerPriceRef.current);
+      exitNegotiating();
       dispatch(resetNegotiateStatus());
-      setTimeout(() => {
-        navigation.navigate("NotificationScreen");
-      }, 1800);
     }
     if (negotiateError) showToast(negotiateError, "error");
   }, [negotiateSuccess, negotiateError]);
@@ -467,6 +476,33 @@ export default function NegotiationPage({ route, navigation }) {
           )}
 
           {/* ── Carte principale ── */}
+          {sentOffer != null ? (
+            <View style={[styles.negotiationCard, styles.waitingCard]}>
+              <View style={styles.waitingIcon}>
+                <Ionicons name="hourglass-outline" size={28} color={colors.purple} />
+              </View>
+              <Text style={styles.waitingTitle}>
+                {t("negotiationPage.waitingTitle")}
+              </Text>
+              <Text style={styles.waitingPrice}>{sentOffer} MAD</Text>
+              <Text style={styles.waitingSub}>
+                {t("negotiationPage.waitingClientPrice", { price: originalPrice })}
+              </Text>
+              <Text style={styles.waitingText}>
+                {t("negotiationPage.waitingText")}
+              </Text>
+              <TouchableOpacity
+                style={[styles.mainBtn, { backgroundColor: colors.purple, marginTop: 18 }]}
+                onPress={() => navigation.navigate("Notifications")}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="list-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+                <Text style={styles.mainBtnText}>
+                  {t("negotiationPage.backToRequests")}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
           <View style={styles.negotiationCard}>
             {/* Prix client */}
             <View style={styles.clientPriceRow}>
@@ -745,6 +781,7 @@ export default function NegotiationPage({ route, navigation }) {
               </TouchableOpacity>
             )}
           </View>
+          )}
 
           <TouchableOpacity
             style={styles.cancelBtn}
@@ -783,6 +820,27 @@ export default function NegotiationPage({ route, navigation }) {
 const getStyles = (colors) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.background },
+
+    waitingCard: { alignItems: "center", paddingVertical: 24 },
+    waitingIcon: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.purple + "1A",
+      marginBottom: 12,
+    },
+    waitingTitle: { fontSize: 16, fontWeight: "700", color: colors.text, textAlign: "center" },
+    waitingPrice: { fontSize: 34, fontWeight: "800", color: colors.purple, marginTop: 6 },
+    waitingSub: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    waitingText: {
+      fontSize: 13,
+      color: colors.textSecondary,
+      textAlign: "center",
+      marginTop: 12,
+      lineHeight: 19,
+    },
 
     loadWrap: {
       flex: 1,

@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   FlatList,
   StyleSheet,
-  KeyboardAvoidingView,
   Platform,
   Image,
   Animated,
@@ -14,6 +13,7 @@ import {
   PanResponder,
   Dimensions,
 } from "react-native";
+import useKeyboardOverlap from "../utils/useKeyboardOverlap";
 import { Ionicons } from "@expo/vector-icons";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
@@ -76,6 +76,11 @@ export default function ChatPrestataireSide({
   const dispatch = useDispatch();
 
   const slideAnim = useRef(new Animated.Value(MODAL_HEIGHT)).current;
+  // Le clavier ne doit pas cacher la zone de saisie : la feuille remonte
+  // au-dessus du clavier et rétrécit si besoin pour garder l'en-tête visible.
+  const sheetRef = useRef(null);
+  const kbOverlap = useKeyboardOverlap(sheetRef);
+  const sheetHeight = Math.min(MODAL_HEIGHT, SCREEN_HEIGHT - kbOverlap - 40);
   const overlayAnim = useRef(new Animated.Value(0)).current;
 
   // ── Ouvrir / fermer ───────────────────────────────────────────────────────
@@ -339,7 +344,12 @@ export default function ChatPrestataireSide({
       </TouchableWithoutFeedback>
 
       <Animated.View
-        style={[styles.modal, { transform: [{ translateY: slideAnim }] }]}
+        ref={sheetRef}
+        style={[
+          styles.modal,
+          { bottom: kbOverlap, height: sheetHeight },
+          { transform: [{ translateY: slideAnim }] },
+        ]}
       >
         {/* Poignée + en-tête : glisser vers le bas pour fermer */}
         <View {...panResponder.panHandlers}>
@@ -416,9 +426,7 @@ export default function ChatPrestataireSide({
             <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
           </View>
         ) : (
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
+        <View>
           <View style={styles.inputRow}>
             <TouchableOpacity style={styles.attachBtn}>
               <Ionicons name="attach" size={22} color={colors.purpleLight} />
@@ -442,7 +450,7 @@ export default function ChatPrestataireSide({
               <Ionicons name="send" size={17} color="#fff" />
             </TouchableOpacity>
           </View>
-        </KeyboardAvoidingView>
+        </View>
         )}
       </Animated.View>
     </View>

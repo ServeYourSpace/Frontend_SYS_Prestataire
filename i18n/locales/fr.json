@@ -572,6 +572,10 @@
     "seeMore": "voir plus →"
   },
   "negotiationPage": {
+    "waitingTitle": "Offre envoyée, en attente du client",
+    "waitingClientPrice": "Le client proposait {{price}} MAD",
+    "waitingText": "Le client reçoit votre offre maintenant. S'il l'accepte, le suivi de la mission s'ouvrira automatiquement.",
+    "backToRequests": "Retour aux demandes",
     "headerTitle": "Détail de l'offre",
     "active": "Active",
     "serviceLabel": "SERVICE",
@@ -601,6 +605,69 @@
     "addAnother": "Ajouter un autre service",
     "continueWithCountdown": "Continuer ({{countdown}}s)",
     "continue": "Continuer"
+  },
+  "missionTracking": {
+    "headerTitle": "Ma mission",
+    "serviceLabel": "SERVICE",
+    "service": "Service",
+    "clientLabel": "CLIENT",
+    "client": "Client",
+    "currentStatus": "Statut actuel",
+    "progress": "Progression",
+    "inProgress": "En cours",
+    "stepDone": "Terminé",
+    "updateStatus": "Mettre à jour le statut",
+    "realtimeInfo": "Le client sera notifié en temps réel",
+    "btnOnTheWay": "Je suis en route",
+    "btnArrived": "Je suis arrivé",
+    "btnEnd": "Terminer la mission",
+    "autoMessage": "Message auto :",
+    "autoMessageInfo": "Un message sera envoyé automatiquement au client :",
+    "arrivedTitle": "Vous êtes arrivé !",
+    "arrivedText": "Vous pouvez commencer la prestation.",
+    "doneTitle": "Mission accomplie !",
+    "doneText": "Vous avez terminé votre travail. On y va pour le suivant ?",
+    "backToDashboard": "Retour au tableau de bord",
+    "contactClient": "Contacter le client",
+    "viewConversation": "Voir la conversation",
+    "quitBanner": "Quitter annulera la mission en cours",
+    "confirmTitle": "Confirmer l'action",
+    "confirmSubtitle": "Passer le statut à",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "cancelledTitle": "Mission annulée",
+    "cancelledText": "Le client a annulé la demande. Vous allez être redirigé vers votre tableau de bord.",
+    "quitTitle": "Quitter la mission ?",
+    "quitText1": "Si vous quittez maintenant, la proposition sera",
+    "quitCancelled": "annulée",
+    "quitText2": "et le client sera notifié.",
+    "irreversible": "Cette action est irréversible.",
+    "quitWarning": "Le client recevra un message d'annulation automatique.",
+    "stay": "Rester",
+    "quit": "Quitter",
+    "errorTitle": "Erreur",
+    "updateError": "Impossible de mettre à jour le statut",
+    "status": {
+      "received": {
+        "label": "Demande reçue",
+        "sub": "Vous avez accepté la mission"
+      },
+      "on_the_way": {
+        "label": "En route",
+        "sub": "Vous êtes en chemin vers le client",
+        "auto": "Je suis en route, j'arrive bientôt !"
+      },
+      "arrived": {
+        "label": "Arrivé sur place",
+        "sub": "Vous êtes arrivé chez le client",
+        "auto": "Je suis arrivé sur place !"
+      },
+      "end_of_mission": {
+        "label": "Mission terminée",
+        "sub": "La prestation est terminée avec succès",
+        "auto": "La prestation est terminée. Merci pour votre confiance !"
+      }
+    }
   },
   "backend": {
     "notif": {
