@@ -28,7 +28,7 @@ import {
 } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import { url } from "../utils/axios";
+import customFetch, { url } from "../utils/axios";
 import { LoadingScreen } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
 import {
@@ -124,7 +124,13 @@ export default function NegotiationPage({ route, navigation }) {
 
   useEffect(() => {
     setSentOffer(null);
-    if (propositionId) dispatch(fetchPropositionDetails(propositionId));
+    if (propositionId) {
+      dispatch(fetchPropositionDetails(propositionId));
+      // Le client voit en temps réel les prestataires qui ont ouvert sa demande
+      customFetch
+        .post(`/api/v1/propositions/${propositionId}/vue`)
+        .catch(() => {});
+    }
     if (notifId) dispatch(markAsRead(notifId));
     return () => dispatch(resetNegotiateStatus());
   }, [propositionId]);
