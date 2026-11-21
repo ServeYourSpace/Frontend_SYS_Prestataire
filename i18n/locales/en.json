@@ -572,6 +572,10 @@
     "seeMore": "see more →"
   },
   "negotiationPage": {
+    "waitingTitle": "Offer sent, waiting for the client",
+    "waitingClientPrice": "The client offered {{price}} MAD",
+    "waitingText": "The client is receiving your offer now. If they accept, mission tracking will open automatically.",
+    "backToRequests": "Back to requests",
     "headerTitle": "Offer details",
     "active": "Active",
     "serviceLabel": "SERVICE",
