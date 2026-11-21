@@ -16,6 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import customFetch, { url } from "../utils/axios";
 import ChatPrestataireSide from "./ChatPrestateurSide";
 import { updateConversationTracking } from "../Features/messagerie/messagerieSlice";
@@ -581,7 +582,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
   useEffect(() => {
     if (!propositionId) return;
     const prestataireId = userInfos?.idUtilisateur;
-    const wsClient = new Client({
+    const wsClient = new Client(withWsAuth({
       webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
       reconnectDelay: 5000,
       onConnect: () => {
@@ -603,7 +604,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
         }
       },
       onDisconnect: () => console.log("🔌 [Prestataire] WS déconnecté"),
-    });
+    }));
     wsClient.activate();
     return () => wsClient.deactivate();
   }, [propositionId, userInfos?.idUtilisateur]);
@@ -614,7 +615,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
   useEffect(() => {
     if (chatVisible || !conversationId) return;
     const myId = userInfos?.idUtilisateur;
-    const ws = new Client({
+    const ws = new Client(withWsAuth({
       webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
       reconnectDelay: 5000,
       onConnect: () => {
@@ -636,7 +637,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
           });
         });
       },
-    });
+    }));
     ws.activate();
     return () => ws.deactivate();
   }, [chatVisible, conversationId, userInfos?.idUtilisateur]);

@@ -17,6 +17,7 @@ import useKeyboardOverlap from "../utils/useKeyboardOverlap";
 import { Ionicons } from "@expo/vector-icons";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import { url } from "../utils/axios";
 import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
@@ -195,10 +196,10 @@ export default function ChatPrestataireSide({
   useEffect(() => {
     if (!visible || !conversationId) return;
 
-    const socket = new SockJS(`${url}/ws-notifications`);
 
-    clientWS.current = new Client({
-      webSocketFactory: () => socket,
+    clientWS.current = new Client(withWsAuth({
+      // Nouvelle socket à chaque (re)connexion : une SockJS fermée ne se rouvre pas.
+      webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
       reconnectDelay: 5000,
       onConnect: () => {
         setConnected(true);
@@ -221,7 +222,7 @@ export default function ChatPrestataireSide({
         );
       },
       onDisconnect: () => setConnected(false),
-    });
+    }));
 
     clientWS.current.activate();
     return () => clientWS.current?.deactivate();

@@ -14,6 +14,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { addOneNotification } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import "text-encoding";
 import NotificationToast from "./NotificationToast";
 import { NavDirection } from "./navDirection";
@@ -197,7 +198,7 @@ const FooterNav = ({ currentRouteName }) => {
   useEffect(() => {
     if (!userInfos?.idUtilisateur || !token) return;
 
-    const client = new Client({
+    const client = new Client(withWsAuth({
       brokerURL: `ws://192.168.1.106:8087/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
@@ -212,7 +213,7 @@ const FooterNav = ({ currentRouteName }) => {
           },
         );
       },
-    });
+    }));
 
     client.activate();
     stompClient.current = client;

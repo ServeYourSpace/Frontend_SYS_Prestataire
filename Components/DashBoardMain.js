@@ -14,6 +14,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import { useTranslation } from "react-i18next";
 import "text-encoding";
 
@@ -91,7 +92,7 @@ const DashBoardMain = ({ onSeeMore }) => {
   useEffect(() => {
     if (!userInfos?.idUtilisateur || !token) return;
 
-    const client = new Client({
+    const client = new Client(withWsAuth({
       brokerURL: `ws://${url}/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
@@ -115,7 +116,7 @@ const DashBoardMain = ({ onSeeMore }) => {
       onStompError: (frame) => {
         console.error("Erreur STOMP (solde):", frame);
       },
-    });
+    }));
 
     client.activate();
     stompClient.current = client;
