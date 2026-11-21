@@ -669,6 +669,36 @@
       }
     }
   },
+  "mission": {
+    "bannerTitle": "مهمة جارية",
+    "bannerAction": "متابعة",
+    "cancelBtn": "إلغاء المهمة",
+    "cancelTitle": "إلغاء المهمة؟",
+    "cancelTextClient": "سيتم إشعار مقدم الخدمة فوراً.",
+    "cancelTextProvider": "سيتم إشعار الزبون فوراً.",
+    "lateWarningClient": "مقدم الخدمة في الطريق بالفعل: الإلغاء الآن سيتم تسجيله.",
+    "lateWarningProvider": "أنت في الطريق بالفعل: الإلغاء الآن سيُسجَّل في ملفك.",
+    "reasonLabel": "لماذا تلغي؟",
+    "otherPlaceholder": "اشرح في بضع كلمات…",
+    "keep": "الإبقاء على المهمة",
+    "confirmCancel": "نعم، إلغاء",
+    "cancelledTitle": "تم إلغاء المهمة",
+    "cancelledByProvider": "ألغى مقدم الخدمة المهمة.",
+    "cancelledByClient": "ألغى الزبون المهمة.",
+    "reasonPrefix": "السبب: {{motif}}",
+    "backHome": "العودة إلى الرئيسية",
+    "cancelError": "تعذر إلغاء المهمة. حاول مرة أخرى.",
+    "reasons": {
+      "changedMind": "غيرت رأيي",
+      "tooLong": "مقدم الخدمة يتأخر كثيراً",
+      "foundOther": "وجدت حلاً آخر",
+      "mistake": "طلب بالخطأ",
+      "other": "أخرى",
+      "unavailable": "لم أعد متاحاً",
+      "tooFar": "المسافة بعيدة جداً",
+      "clientUnreachable": "الزبون لا يرد"
+    }
+  },
   "backend": {
     "notif": {
       "WELCOME": {

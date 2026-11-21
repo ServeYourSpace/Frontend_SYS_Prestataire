@@ -669,6 +669,36 @@
       }
     }
   },
+  "mission": {
+    "bannerTitle": "Mission in progress",
+    "bannerAction": "Resume",
+    "cancelBtn": "Cancel the mission",
+    "cancelTitle": "Cancel the mission?",
+    "cancelTextClient": "The provider will be notified right away.",
+    "cancelTextProvider": "The client will be notified right away.",
+    "lateWarningClient": "The provider is already on the way: cancelling now is reported.",
+    "lateWarningProvider": "You're already on the way: cancelling now is reported on your profile.",
+    "reasonLabel": "Why are you cancelling?",
+    "otherPlaceholder": "Explain in a few words…",
+    "keep": "Keep the mission",
+    "confirmCancel": "Yes, cancel",
+    "cancelledTitle": "Mission cancelled",
+    "cancelledByProvider": "The provider cancelled the mission.",
+    "cancelledByClient": "The client cancelled the mission.",
+    "reasonPrefix": "Reason: {{motif}}",
+    "backHome": "Back to home",
+    "cancelError": "Unable to cancel the mission. Please try again.",
+    "reasons": {
+      "changedMind": "I changed my mind",
+      "tooLong": "The provider is taking too long",
+      "foundOther": "I found another solution",
+      "mistake": "Request made by mistake",
+      "other": "Other",
+      "unavailable": "I'm no longer available",
+      "tooFar": "It's too far",
+      "clientUnreachable": "The client isn't answering"
+    }
+  },
   "backend": {
     "notif": {
       "WELCOME": {
