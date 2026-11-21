@@ -128,7 +128,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
           >
             {/* Accent bar */}
             <View
-              style={[styles.accentBar, { backgroundColor: colors.purple }]}
+              style={[styles.accentBar, { backgroundColor: colors.notifBg }]}
             />
 
             <View style={styles.inner}>
@@ -137,7 +137,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
                 style={[
                   styles.iconWrap,
                   {
-                    backgroundColor: colors.purple,
+                    backgroundColor: colors.notifBg,
                     shadowColor: colors.purple,
                   },
                 ]}
