@@ -22,6 +22,7 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { addOneNotification } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
 import { withWsAuth } from "../utils/wsAuth";
+import { WS_URL } from "../utils/config";
 import "text-encoding";
 import NotificationToast from "./NotificationToast";
 import { url } from "../utils/axios";
@@ -74,7 +75,7 @@ const DashboardPrestataire = () => {
     if (!userInfos?.idUtilisateur || !token) return;
 
     const client = new Client(withWsAuth({
-      brokerURL: `ws://${url}/ws-notifications/websocket`,
+      brokerURL: `${WS_URL}/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
       connectHeaders: { Authorization: `Bearer ${token}` },
