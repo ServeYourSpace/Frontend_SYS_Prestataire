@@ -1,10 +1,13 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 
 const WelcomeText = () => {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.welcomeText}>Bienvenue dans</Text>
+      <Text style={styles.welcomeText}>{t("welcome.greeting")}</Text>
       <Text style={styles.appName}>
         <Text style={styles.underline}>S</Text>ervi
         <Text style={styles.appName}>
@@ -12,20 +15,14 @@ const WelcomeText = () => {
         </Text>
       </Text>
 
-      <Text style={styles.description}>
-        Rejoignez ServiGo en tant que prestataire et développez votre activité !
-        {"\n"}
-        Recevez des demandes de clients près de chez vous, gérez vos services
-        {"\n"}
-        facilement et augmentez vos revenus en quelques clics.
-      </Text>
+      <Text style={styles.description}>{t("welcome.description")}</Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: "flex-start", // "left" n'est pas une valeur valide, donc utilisez "flex-start"
+    alignItems: "flex-start",
     paddingHorizontal: 30,
     marginBottom: 40,
   },

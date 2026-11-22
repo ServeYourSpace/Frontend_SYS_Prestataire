@@ -1,7 +1,10 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Image } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useTranslation } from "react-i18next";
+
 const LoginButtons = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   return (
     <View style={styles.container}>
@@ -9,12 +12,16 @@ const LoginButtons = () => {
         style={styles.createAccountButton}
         onPress={() => navigation.navigate("Register")}
       >
-        <Text style={styles.createAccountText}>Crée un compte</Text>
+        <Text style={styles.createAccountText}>
+          {t("welcome.createAccount")}
+        </Text>
       </TouchableOpacity>
       <View style={styles.signInContainer}>
-        <Text style={styles.alreadyAccountText}>vous avez un compte ? </Text>
+        <Text style={styles.alreadyAccountText}>
+          {t("welcome.haveAccount")}{" "}
+        </Text>
         <TouchableOpacity onPress={() => navigation.navigate("Login")}>
-          <Text style={styles.signInText}>log in</Text>
+          <Text style={styles.signInText}>{t("welcome.logIn")}</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -2,15 +2,24 @@ import React from "react";
 import { View, StyleSheet, StatusBar, SafeAreaView, Image } from "react-native";
 import { LoginButtons, Logo, WelcomeText } from "../Components";
 // import Animated from "react-native-reanimated";
-import ServiGologo from "../assets/images/ServiGologoBgNone.png";
+import ServiGologo from "../assets/images/ServeyourSpacelogoWhiteBgNone.png";
+import useAppTheme from "../Features/theme/Useapptheme";
+
 const AccueillePage = () => {
+  const { colors, isDark } = useAppTheme();
+
+  // "#5E17EB" était fixe : identique en light/dark, donc invisible au toggle.
+  // On fait varier le fond entre le purpleDark de marque (light, cohérent
+  // avec LoginPage) et le fond sombre du thème (dark).
+  const backgroundColor = isDark ? colors.purpleDark : colors.purple;
+
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <StatusBar barStyle="light-content" backgroundColor={backgroundColor} />
       <View style={styles.content}>
         <Image source={ServiGologo} style={styles.logo} />
-        <WelcomeText />
-        <LoginButtons />
+        <WelcomeText colors={colors} isDark={isDark} />
+        <LoginButtons colors={colors} isDark={isDark} />
       </View>
     </SafeAreaView>
   );
@@ -19,7 +28,6 @@ const AccueillePage = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#5E17EB", // Couleur violette similaire à celle de l'image
   },
   content: {
     flex: 1,

@@ -6,16 +6,22 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
+  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { loginUser, setNormalLogin } from "../Features/user/userSlice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showError, showSuccess } from "../utils/toast";
+import SYS from "../assets/images/SYS.png";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 const LoginPage = ({ navigation }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.user);
+  const { colors, isDark } = useAppTheme();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,13 +30,19 @@ const LoginPage = ({ navigation }) => {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      showError("Champs requis", "Veuillez remplir tous les champs.");
+      showError(
+        t("auth.login.requiredFieldsTitle"),
+        t("auth.login.requiredFieldsMessage"),
+      );
       return;
     }
 
     const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
     if (!emailRegex.test(email)) {
-      showError("Email invalide", "Veuillez entrer une adresse email valide.");
+      showError(
+        t("auth.login.invalidEmailTitle"),
+        t("auth.login.invalidEmailMessage"),
+      );
       return;
     }
 
@@ -41,11 +53,13 @@ const LoginPage = ({ navigation }) => {
         loginUser({ email, motDePasse: password }),
       ).unwrap();
 
-      // 🔹 Backend Spring renvoie seulement accessToken si tout va bien
       const { accessToken } = response;
 
       if (!accessToken) {
-        showError("Erreur serveur", "Aucun token reçu.");
+        showError(
+          t("auth.login.serverErrorTitle"),
+          t("auth.login.serverErrorMessage"),
+        );
         return;
       }
 
@@ -53,46 +67,55 @@ const LoginPage = ({ navigation }) => {
       await AsyncStorage.setItem("token", accessToken);
       await AsyncStorage.setItem("email", email);
 
-      showSuccess("Connexion réussie", "Bienvenue sur ServiGo");
+      showSuccess(t("auth.login.successTitle"), t("auth.login.successMessage"));
 
       setTimeout(() => {
-        // navigation.replace("DashboardMain"); // the main after having services
-        navigation.replace("Dashboard"); // before having services
+        navigation.replace("Dashboard");
       }, 800);
     } catch (err) {
-      // 🔹 Ici err est exactement ce que tu as passé à rejectWithValue
-      const message = err || "Erreur de connexion, veuillez réessayer.";
+      const message = err || t("auth.login.defaultErrorMessage");
 
-      // 🔹 Si tu veux, tu peux parser le message pour 401/402
-      if (message.includes("Compte n'existe pas")) {
-        showError("Compte inexistant", message);
-      } else if (message.includes("Mot de passe incorrect")) {
-        showError("Mot de passe incorrect", message);
+      if (
+        typeof message === "string" &&
+        message.includes("Compte n'existe pas")
+      ) {
+        showError(t("auth.login.accountNotFoundTitle"), message);
+      } else if (
+        typeof message === "string" &&
+        message.includes("Mot de passe incorrect")
+      ) {
+        showError(t("auth.login.wrongPasswordTitle"), message);
       } else {
-        showError("Erreur de connexion", message);
+        showError(t("auth.login.connectionErrorTitle"), message);
       }
     }
   };
+
+  const styles = getStyles(colors, isDark);
+
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle={colors.statusBar} />
 
-      <Text style={styles.title}>Log IN</Text>
+      <Text style={styles.title}>{t("auth.login.pageTitle")}</Text>
 
       <View style={styles.whiteContainer}>
-        <Text style={styles.logo}>
-          <Text style={{ fontWeight: "bold" }}>Servi</Text>
-          <Text style={{ color: "#5E17EB", fontWeight: "bold" }}>Go</Text>
-        </Text>
+        <Image
+          source={
+            isDark
+              ? require("../assets/images/SYS_darkMode.png")
+              : require("../assets/images/SYS.png")
+          }
+          style={styles.logo}
+        />
 
-        <Text style={styles.loginText}>Login</Text>
+        {/* <Text style={styles.loginText}>{t("auth.login.loginText")}</Text> */}
 
-        {/* Email Input */}
         <View style={styles.inputContainer}>
-          <Ionicons name="mail-outline" size={20} color="#5E17EB" />
+          <Ionicons name="mail-outline" size={20} color={colors.purple} />
           <TextInput
-            placeholder="Email"
-            placeholderTextColor="#aaa"
+            placeholder={t("auth.login.emailPlaceholder")}
+            placeholderTextColor={colors.textMuted}
             value={email}
             onChangeText={setEmail}
             style={styles.input}
@@ -101,12 +124,15 @@ const LoginPage = ({ navigation }) => {
           />
         </View>
 
-        {/* Password Input */}
         <View style={styles.inputContainer}>
-          <Ionicons name="lock-closed-outline" size={20} color="#5E17EB" />
+          <Ionicons
+            name="lock-closed-outline"
+            size={20}
+            color={colors.purple}
+          />
           <TextInput
-            placeholder="Mot de passe"
-            placeholderTextColor="#aaa"
+            placeholder={t("auth.login.passwordPlaceholder")}
+            placeholderTextColor={colors.textMuted}
             secureTextEntry={!showPassword}
             value={password}
             onChangeText={setPassword}
@@ -116,133 +142,138 @@ const LoginPage = ({ navigation }) => {
             <Ionicons
               name={showPassword ? "eye-outline" : "eye-off-outline"}
               size={20}
-              color="#5E17EB"
+              color={colors.purple}
             />
           </TouchableOpacity>
         </View>
 
-        {/* Error Message */}
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        {/* Forgot Password */}
-        <TouchableOpacity>
-          <Text style={styles.forgotPassword}>Mot de passe oublié ?</Text>
-        </TouchableOpacity>
-
-        {/* Login Button */}
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginText}>
-            {isLoading ? "Connexion..." : "Se connecter"}
+        <TouchableOpacity onPress={() => navigation.navigate("ForgotPassword")}>
+          <Text style={styles.forgotPassword}>
+            {t("auth.login.forgotPassword")}
           </Text>
         </TouchableOpacity>
 
-        {/* Sign Up Link */}
+        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
+          <Text style={styles.loginButtonText}>
+            {isLoading ? t("auth.login.connecting") : t("auth.login.signIn")}
+          </Text>
+        </TouchableOpacity>
+
         <Text style={styles.signInText}>
-          Vous n'avez pas de compte ?{" "}
+          {t("auth.login.noAccount")}{" "}
           <Text
-            style={{ color: "#5E17EB", fontWeight: "bold" }}
+            style={{ color: colors.purple, fontWeight: "bold" }}
             onPress={() => navigation.navigate("Register")}
           >
-            S'inscrire
+            {t("auth.login.signUp")}
           </Text>
         </Text>
 
-        {/* Footer */}
-        <Text style={styles.footer}>© ServiGo 2025</Text>
+        <Text style={styles.footer}>{t("auth.login.footer")}</Text>
       </View>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#5E17EB",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  whiteContainer: {
-    backgroundColor: "#FFF",
-    width: "100%",
-    height: "80%",
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingHorizontal: 20,
-    paddingTop: 40,
-    alignItems: "center",
-    elevation: 10,
-  },
-  title: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    marginLeft: "8%",
-    marginTop: "25%",
-    color: "#FFF",
-    fontWeight: "bold",
-    fontSize: 28,
-  },
-  logo: {
-    fontSize: 30,
-    textAlign: "center",
-    marginBottom: 50,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#5E17EB",
-    borderRadius: 10,
-    paddingHorizontal: 15,
-    width: "100%",
-    height: 50,
-    marginBottom: 15,
-  },
-  input: {
-    flex: 1,
-    height: "100%",
-    color: "#333",
-    marginLeft: 10,
-  },
-  errorText: {
-    color: "red",
-    marginBottom: 10,
-    fontWeight: "bold",
-  },
-  forgotPassword: {
-    alignSelf: "flex-end",
-    color: "#5E17EB",
-    marginBottom: 20,
-  },
-  loginButton: {
-    backgroundColor: "#5E17EB",
-    paddingVertical: 15,
-    width: "100%",
-    alignItems: "center",
-    borderRadius: 10,
-    marginBottom: 15,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
-    elevation: 5,
-  },
-  loginText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-  signInText: {
-    marginTop: 10,
-    color: "#5E17EB",
-  },
-  footer: {
-    marginTop: "auto",
-    color: "#aaa",
-    fontSize: 13,
-    textAlign: "center",
-    padding: 10,
-  },
-});
+const getStyles = (colors, isDark) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: isDark ? colors.purpleDark : colors.purple,
+      alignItems: "center",
+      justifyContent: "flex-end",
+    },
+    whiteContainer: {
+      backgroundColor: colors.surface,
+      width: "100%",
+      height: "80%",
+      borderTopLeftRadius: 30,
+      borderTopRightRadius: 30,
+      paddingHorizontal: 20,
+      paddingTop: 40,
+      alignItems: "center",
+      elevation: 10,
+    },
+    title: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      marginLeft: "8%",
+      marginTop: "25%",
+      color: "#FFF",
+      fontWeight: "bold",
+      fontSize: 28,
+    },
+    logo: {
+      width: 140,
+      height: 140,
+      marginBottom: 15,
+      transform: [{ scale: 3 }],
+    },
+    inputContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 10,
+      paddingHorizontal: 15,
+      width: "100%",
+      height: 50,
+      marginBottom: 15,
+      backgroundColor: colors.surfaceAlt,
+    },
+    input: {
+      flex: 1,
+      height: "100%",
+      color: colors.text,
+      marginLeft: 10,
+    },
+    errorText: {
+      color: colors.danger,
+      marginBottom: 10,
+      fontWeight: "bold",
+    },
+    forgotPassword: {
+      alignSelf: "flex-end",
+      color: colors.purple,
+      marginBottom: 20,
+    },
+    loginButton: {
+      backgroundColor: isDark ? colors.purpleDark : colors.purple,
+      paddingVertical: 15,
+      width: "100%",
+      alignItems: "center",
+      borderRadius: 10,
+      marginBottom: 15,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.2,
+      shadowRadius: 5,
+      elevation: 5,
+    },
+    loginText: {
+      color: colors.text,
+      fontWeight: "bold",
+      fontSize: 16,
+    },
+    loginButtonText: {
+      color: "#fff",
+      fontWeight: "bold",
+      fontSize: 16,
+    },
+    signInText: {
+      marginTop: 10,
+      color: colors.purple,
+    },
+    footer: {
+      marginTop: "auto",
+      color: colors.textMuted,
+      fontSize: 13,
+      textAlign: "center",
+      padding: 10,
+    },
+  });
 
 export default LoginPage;

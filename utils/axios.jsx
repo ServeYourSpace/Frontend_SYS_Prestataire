@@ -1,7 +1,9 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { API_URL } from "./config";
 
+// URL de la gateway : EXPO_PUBLIC_API_URL (.env pour le build, .env.local sur ton PC)
 export const url = API_URL;
 
 const customFetch = axios.create({

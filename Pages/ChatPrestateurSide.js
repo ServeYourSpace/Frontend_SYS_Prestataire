@@ -1,289 +1,650 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
   TextInput,
-  Image,
   TouchableOpacity,
   FlatList,
   StyleSheet,
-  KeyboardAvoidingView,
   Platform,
+  Image,
+  Animated,
+  TouchableWithoutFeedback,
+  PanResponder,
+  Dimensions,
 } from "react-native";
+import useKeyboardOverlap from "../utils/useKeyboardOverlap";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
 import { url } from "../utils/axios";
+import { useDispatch } from "react-redux";
+import { fetchMessages } from "../Features/messagerie/messagerieSlice";
+import { useTranslation } from "react-i18next";
+import useAppTheme from "../Features/theme/Useapptheme";
+import { chatText } from "../utils/backendText";
 
-export default function ChatPrestateurSide() {
+const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
+
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+const MODAL_HEIGHT = SCREEN_HEIGHT * 0.78;
+
+/**
+ * Props:
+ *  visible             bool
+ *  onClose             () => void
+ *  conversationId      number
+ *  senderId            number   (id du prestataire connecté)
+ *  otherUserName       string   (nom du client)
+ *  otherUserAvatar     string | null
+ *  otherUserInitial    string
+ *  pendingMessage      string | null  (message auto à envoyer)
+ *  onPendingMessageSent () => void
+ *  onNewMessage        () => void     ← appelé à chaque message du CLIENT reçu
+ *  readOnly            bool   (mission terminée : on lit l'historique sans écrire)
+ *  closeOnBackdrop     bool   (toucher le fond ferme le chat ; false = seulement X ou glisser vers le bas)
+ *  closeSignal         number (à incrémenter pour fermer avec l'animation, ex. bouton retour Android)
+ */
+export default function ChatPrestataireSide({
+  visible,
+  onClose,
+  conversationId,
+  senderId,
+  otherUserName = "Client",
+  otherUserAvatar = null,
+  otherUserInitial = "C",
+  pendingMessage = null,
+  onPendingMessageSent,
+  onNewMessage, // ← nouveau
+  readOnly = false,
+  closeOnBackdrop = true,
+  closeSignal = 0,
+}) {
+  const { t, i18n } = useTranslation();
+  const { colors, isDark } = useAppTheme();
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
+  const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
   const [messages, setMessages] = useState([]);
+  // Passe à true si la mission se termine pendant que le chat est ouvert
+  const [closed, setClosed] = useState(readOnly);
+  useEffect(() => setClosed(readOnly), [readOnly, conversationId]);
   const [text, setText] = useState("");
   const [connected, setConnected] = useState(false);
-  const navigation = useNavigation();
 
-  const client = useRef(null);
+  const clientWS = useRef(null);
   const flatListRef = useRef(null);
+  const dispatch = useDispatch();
 
-  // =========================
-  // WS INIT
-  // =========================
+  const slideAnim = useRef(new Animated.Value(MODAL_HEIGHT)).current;
+  // Le clavier ne doit pas cacher la zone de saisie : la feuille remonte
+  // au-dessus du clavier et rétrécit si besoin pour garder l'en-tête visible.
+  const sheetRef = useRef(null);
+  const kbOverlap = useKeyboardOverlap(sheetRef);
+  const sheetHeight = Math.min(MODAL_HEIGHT, SCREEN_HEIGHT - kbOverlap - 40);
+  const overlayAnim = useRef(new Animated.Value(0)).current;
+
+  // ── Ouvrir / fermer ───────────────────────────────────────────────────────
   useEffect(() => {
-    const socket = new SockJS(`${url}/ws`);
+    if (visible) {
+      Animated.parallel([
+        Animated.spring(slideAnim, {
+          toValue: 0,
+          tension: 60,
+          friction: 12,
+          useNativeDriver: true,
+        }),
+        Animated.timing(overlayAnim, {
+          toValue: 1,
+          duration: 280,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    } else {
+      Animated.parallel([
+        Animated.timing(slideAnim, {
+          toValue: MODAL_HEIGHT,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+        Animated.timing(overlayAnim, {
+          toValue: 0,
+          duration: 250,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }, [visible]);
 
-    client.current = new Client({
-      webSocketFactory: () => socket,
+  // ── Fermeture animée : le chat descend, le fond s'efface, puis onClose ────
+  const closing = useRef(false);
+  const animatedClose = () => {
+    if (closing.current) return;
+    closing.current = true;
+    Animated.parallel([
+      Animated.timing(slideAnim, {
+        toValue: MODAL_HEIGHT,
+        duration: 230,
+        useNativeDriver: true,
+      }),
+      Animated.timing(overlayAnim, {
+        toValue: 0,
+        duration: 230,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      closing.current = false;
+      onClose?.();
+    });
+  };
+
+  // Ne réagit qu'à un changement après l'ouverture (pas à la valeur de départ)
+  const lastCloseSignal = useRef(closeSignal);
+  useEffect(() => {
+    if (closeSignal !== lastCloseSignal.current) {
+      lastCloseSignal.current = closeSignal;
+      if (visible) animatedClose();
+    }
+  }, [closeSignal]);
+
+  // ── Glisser vers le bas (poignée + en-tête) pour fermer ──────────────────
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) =>
+        g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => {
+        if (g.dy > 0) {
+          slideAnim.setValue(g.dy);
+          overlayAnim.setValue(Math.max(0, 1 - g.dy / MODAL_HEIGHT));
+        }
+      },
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 120 || g.vy > 0.8) {
+          closeRef.current();
+        } else {
+          Animated.parallel([
+            Animated.spring(slideAnim, {
+              toValue: 0,
+              tension: 80,
+              friction: 12,
+              useNativeDriver: true,
+            }),
+            Animated.timing(overlayAnim, {
+              toValue: 1,
+              duration: 150,
+              useNativeDriver: true,
+            }),
+          ]).start();
+        }
+      },
+    }),
+  ).current;
+  // le PanResponder est créé une fois : il appelle toujours la dernière version
+  const closeRef = useRef(animatedClose);
+  closeRef.current = animatedClose;
+
+  // ── Charger l'historique ──────────────────────────────────────────────────
+  useEffect(() => {
+    if (!visible || !conversationId) return;
+    dispatch(fetchMessages(conversationId))
+      .unwrap()
+      .then((res) => setMessages(res))
+      .catch((err) => console.log("Erreur messages:", err));
+  }, [visible, conversationId]);
+
+  // ── WebSocket ─────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!visible || !conversationId) return;
+
+
+    clientWS.current = new Client(withWsAuth({
+      // Nouvelle socket à chaque (re)connexion : une SockJS fermée ne se rouvre pas.
+      webSocketFactory: () => new SockJS(`${url}/ws-notifications`),
       reconnectDelay: 5000,
-
       onConnect: () => {
         setConnected(true);
+        clientWS.current.subscribe(
+          `/topic/messages/${conversationId}`,
+          (msg) => {
+            const body = JSON.parse(msg.body);
+            setMessages((prev) => [...prev, body]);
 
-        client.current.subscribe("/topic/messages", (msg) => {
-          const body = JSON.parse(msg.body);
-
-          setMessages((prev) => [...prev, body]);
-
-          // 🔥 auto scroll
-          setTimeout(() => {
-            flatListRef.current?.scrollToEnd({ animated: true });
-          }, 100);
-        });
+            // ── Notifier le parent si c'est un message du CLIENT ──────────
+            if (body.senderId !== senderId) {
+              onNewMessage?.();
+            }
+          },
+        );
+        // Fin de mission : le backend ferme la conversation
+        clientWS.current.subscribe(
+          `/topic/messages/${conversationId}/closed`,
+          () => setClosed(true),
+        );
       },
-
       onDisconnect: () => setConnected(false),
+    }));
+
+    clientWS.current.activate();
+    return () => clientWS.current?.deactivate();
+  }, [visible, conversationId]);
+
+  // ── Message auto (changement de statut) ──────────────────────────────────
+  useEffect(() => {
+    if (pendingMessage && clientWS.current?.connected) {
+      publishMessage(pendingMessage);
+      onPendingMessageSent?.();
+    }
+  }, [pendingMessage]);
+
+  // ── Scroll vers le bas ────────────────────────────────────────────────────
+  const scrollToBottom = () => {
+    if (flatListRef.current && messages.length > 0) {
+      flatListRef.current.scrollToEnd({ animated: true });
+    }
+  };
+
+  // ── Formatage heure ───────────────────────────────────────────────────────
+  // Heure seule pour aujourd'hui, date + heure pour l'historique plus ancien
+  const formatTime = (timestamp) => {
+    if (!timestamp) return "";
+    const date = new Date(timestamp);
+    const time = date.toLocaleTimeString(dateLocale, {
+      hour: "2-digit",
+      minute: "2-digit",
     });
+    if (date.toDateString() === new Date().toDateString()) return time;
+    return `${date.toLocaleDateString(dateLocale, { day: "2-digit", month: "2-digit" })} ${time}`;
+  };
 
-    client.current.activate();
+  // ── Envoi ─────────────────────────────────────────────────────────────────
+  const publishMessage = (content) => {
+    if (closed) return;
+    if (!clientWS.current?.connected) return;
+    if (!conversationId || !senderId) return;
+    clientWS.current.publish({
+      destination: "/app/chat.send",
+      body: JSON.stringify({ conversationId, senderId, content }),
+    });
+  };
 
-    return () => client.current.deactivate();
-  }, []);
-
-  // =========================
-  // SEND
-  // =========================
   const sendMessage = () => {
     if (!text.trim()) return;
-
-    const message = {
-      conversationId: 1,
-      senderId: 2,
-      content: text,
-    };
-
-    client.current.publish({
-      destination: "/app/chat.send",
-      body: JSON.stringify(message),
-    });
-
+    publishMessage(text.trim());
     setText("");
   };
 
-  // =========================
-  // RENDER MESSAGE
-  // =========================
-  const renderMessage = ({ item }) => {
-    const isMe = item.senderId === 2; // prestataire id hardcodé pour test, à remplacer par id dynamique du prestataire apres acceptation du service
+  // ── Render bulle ──────────────────────────────────────────────────────────
+  const renderMessage = ({ item, index }) => {
+    const isMe = item.senderId === senderId;
+    const prevItem = messages[index - 1];
+    const showAvatar = !isMe && (!prevItem || prevItem.senderId === senderId);
 
     return (
-      <View
-        style={[
-          styles.messageContainer,
-          isMe ? styles.rightAlign : styles.leftAlign,
-        ]}
-      >
-        <View
-          style={[styles.bubble, isMe ? styles.myBubble : styles.otherBubble]}
-        >
-          <Text style={[styles.text, isMe && { color: "#fff" }]}>
-            {item.content}
-          </Text>
+      <View style={[styles.msgRow, isMe ? styles.msgRight : styles.msgLeft]}>
+        {!isMe && (
+          <View style={styles.avatarSlot}>
+            {showAvatar ? (
+              otherUserAvatar ? (
+                <Image
+                  source={{ uri: otherUserAvatar }}
+                  style={styles.msgAvatar}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.msgAvatarFallback,
+                    { backgroundColor: "#22C55E" },
+                  ]}
+                >
+                  <Text style={styles.msgAvatarText}>{otherUserInitial}</Text>
+                </View>
+              )
+            ) : (
+              <View style={styles.avatarSpacer} />
+            )}
+          </View>
+        )}
+
+        <View style={[styles.bubbleWrap, isMe && { alignItems: "flex-end" }]}>
+          {showAvatar && !isMe && (
+            <Text style={styles.senderName}>{otherUserName}</Text>
+          )}
+          <View
+            style={[styles.bubble, isMe ? styles.myBubble : styles.otherBubble]}
+          >
+            <Text style={[styles.bubbleText, isMe && { color: "#fff" }]}>
+              {chatText(t, item.code, item.content)}
+            </Text>
+          </View>
+          <View
+            style={[styles.timeRow, isMe && { justifyContent: "flex-end" }]}
+          >
+            <Text style={styles.bubbleTime}>{formatTime(item.createdAt || item.timestamp)}</Text>
+            {isMe && (
+              <Ionicons
+                name="checkmark-done"
+                size={13}
+                color={colors.purple}
+                style={{ marginLeft: 3 }}
+              />
+            )}
+          </View>
         </View>
       </View>
     );
   };
 
-  // =========================
-  // UI
-  // =========================
+  if (!visible) return null;
+
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <Image
-        source={require("../assets/images/sg.png")}
-        style={styles.bgLogo}
-        resizeMode="contain"
-      />
-      {/* HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("Dashboard")}
-          style={{ marginRight: 10 }}
-        >
-          <Ionicons name="arrow-back" size={20} color="#fff" />
-        </TouchableOpacity>
-        {/* ici on va ajouter le nom du client et son avatar, on peut aussi ajouter un statut de connexion (en ligne, hors ligne) pour faire plus réaliste */}
-        {/* AVATAR */}
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>SG</Text>
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+      <TouchableWithoutFeedback
+        onPress={closeOnBackdrop ? animatedClose : undefined}
+      >
+        <Animated.View style={[styles.overlay, { opacity: overlayAnim }]} />
+      </TouchableWithoutFeedback>
+
+      <Animated.View
+        ref={sheetRef}
+        style={[
+          styles.modal,
+          { bottom: kbOverlap, height: sheetHeight },
+          { transform: [{ translateY: slideAnim }] },
+        ]}
+      >
+        {/* Poignée + en-tête : glisser vers le bas pour fermer */}
+        <View {...panResponder.panHandlers}>
+        <View style={styles.handle} />
+
+        {/* Header */}
+        <View style={styles.chatHeader}>
+          <View style={styles.chatHeaderLeft}>
+            {otherUserAvatar ? (
+              <Image
+                source={{ uri: otherUserAvatar }}
+                style={styles.headerAvatar}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.headerAvatarFallback,
+                  { backgroundColor: "#22C55E" },
+                ]}
+              >
+                <Text style={styles.headerAvatarText}>{otherUserInitial}</Text>
+              </View>
+            )}
+            <View>
+              <Text style={styles.headerName}>{otherUserName}</Text>
+              <View style={styles.headerStatusRow}>
+                <View
+                  style={[
+                    styles.statusDot,
+                    { backgroundColor: connected && !closed ? "#22C55E" : colors.textMuted },
+                  ]}
+                />
+                <Text style={styles.headerStatusText}>
+                  {closed
+                    ? t("messages.finished")
+                    : connected
+                      ? t("messages.online")
+                      : t("messages.connecting")}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <TouchableOpacity
+            onPress={animatedClose}
+            style={styles.closeBtn}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="close" size={20} color={colors.purple} />
+          </TouchableOpacity>
+        </View>
         </View>
 
-        {/* INFOS */}
-        <View style={styles.headerInfo}>
-          <Text style={styles.name}>ServiGo</Text>
-          <Text style={styles.status}>
-            {connected ? "En ligne" : "Connexion..."}
-          </Text>
-        </View>
-      </View>
+        <View style={styles.divider} />
 
-      {/* CHAT */}
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        keyExtractor={(_, index) => index.toString()}
-        renderItem={renderMessage}
-        contentContainerStyle={styles.chat}
-      />
-
-      {/* INPUT */}
-      <View style={styles.inputContainer}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="Message..."
-          style={styles.input}
+        <Image
+          source={require("../assets/images/sg.png")}
+          style={styles.bgLogo}
+          resizeMode="contain"
         />
 
-        <TouchableOpacity onPress={sendMessage} style={styles.sendBtn}>
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>➤</Text>
-        </TouchableOpacity>
-      </View>
-    </KeyboardAvoidingView>
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          keyExtractor={(_, i) => i.toString()}
+          renderItem={renderMessage}
+          contentContainerStyle={styles.chatList}
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={scrollToBottom}
+        />
+
+        {closed ? (
+          <View style={styles.closedBanner}>
+            <Ionicons name="lock-closed" size={14} color={colors.purple} />
+            <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
+          </View>
+        ) : (
+        <View>
+          <View style={styles.inputRow}>
+            <TouchableOpacity style={styles.attachBtn}>
+              <Ionicons name="attach" size={22} color={colors.purpleLight} />
+            </TouchableOpacity>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              placeholder={t("messages.placeholder")}
+              placeholderTextColor={colors.textMuted}
+              style={styles.input}
+              onSubmitEditing={sendMessage}
+              returnKeyType="send"
+              multiline
+            />
+            <TouchableOpacity
+              onPress={sendMessage}
+              style={[styles.sendBtn, !text.trim() && styles.sendBtnOff]}
+              activeOpacity={0.8}
+              disabled={!text.trim()}
+            >
+              <Ionicons name="send" size={17} color="#fff" />
+            </TouchableOpacity>
+          </View>
+        </View>
+        )}
+      </Animated.View>
+    </View>
   );
 }
 
-// =========================
-// STYLE WHATSAPP LIKE
-// =========================
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#ECE5DD", // WhatsApp bg
-  },
-
-  header: {
-    padding: 12,
-    backgroundColor: "#6A4C9C",
-  },
-
-  headerText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-
-  chat: {
-    padding: 10,
-  },
-
-  messageContainer: {
-    marginVertical: 4,
+const makeStyles = (colors, isDark) =>
+  StyleSheet.create({
+  closedBanner: {
     flexDirection: "row",
-  },
-
-  rightAlign: {
-    justifyContent: "flex-end",
-  },
-
-  leftAlign: {
-    justifyContent: "flex-start",
-  },
-
-  bubble: {
-    maxWidth: "75%",
-    padding: 10,
-    borderRadius: 14,
-  },
-
-  myBubble: {
-    backgroundColor: "#8f48ff",
-    borderBottomRightRadius: 2,
-  },
-
-  otherBubble: {
-    backgroundColor: "#fff",
-    borderBottomLeftRadius: 2,
-  },
-
-  text: {
-    fontSize: 14,
-    color: "#000",
-  },
-
-  inputContainer: {
-    flexDirection: "row",
-    padding: 8,
-    backgroundColor: "#fff",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    backgroundColor: colors.surfaceAlt,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-
-  input: {
-    flex: 1,
-    backgroundColor: "#f1f1f1",
-    borderRadius: 20,
-    paddingHorizontal: 15,
-    paddingVertical: 8,
+  closedText: { fontSize: 13, fontWeight: "600", color: colors.purple },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
-
-  sendBtn: {
-    marginLeft: 8,
-    backgroundColor: "#8f48ff",
-    padding: 10,
-    borderRadius: 20,
+  modal: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: MODAL_HEIGHT,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: -6 },
+    elevation: 24,
   },
+  handle: {
+    width: 44,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+    alignSelf: "center",
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  chatHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: colors.surface,
+  },
+  chatHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 11 },
+  headerAvatar: { width: 44, height: 44, borderRadius: 22 },
+  headerAvatarFallback: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headerAvatarText: { color: "#fff", fontWeight: "800", fontSize: 17 },
+  headerName: { fontSize: 15, fontWeight: "800", color: colors.text },
+  headerStatusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginTop: 2,
+  },
+  statusDot: { width: 7, height: 7, borderRadius: 4 },
+  headerStatusText: { fontSize: 11, color: colors.textSecondary },
+  closeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.surfaceAlt,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  divider: { height: 1, backgroundColor: colors.surfaceAlt },
   bgLogo: {
     position: "absolute",
-    width: "80%",
-    height: "80%",
-    opacity: 0.05, // 🔥 clé pour effet classe
+    width: "70%",
+    height: "60%",
+    opacity: 0.035,
     alignSelf: "center",
-    top: "10%",
+    top: "20%",
+    zIndex: 0,
   },
-  header: {
+  chatList: { padding: 14, paddingBottom: 6, flexGrow: 1 },
+  msgRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    marginVertical: 2,
+    gap: 6,
+  },
+  msgRight: { justifyContent: "flex-end" },
+  msgLeft: { justifyContent: "flex-start" },
+  avatarSlot: { width: 30 },
+  msgAvatar: { width: 30, height: 30, borderRadius: 15 },
+  msgAvatarFallback: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  msgAvatarText: { color: "#fff", fontSize: 11, fontWeight: "800" },
+  avatarSpacer: { width: 30 },
+  bubbleWrap: { maxWidth: "72%" },
+  senderName: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    fontWeight: "600",
+    marginBottom: 3,
+    marginLeft: 4,
+  },
+  bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20 },
+  myBubble: {
+    backgroundColor: colors.purple,
+    borderBottomRightRadius: 5,
+    shadowColor: colors.purple,
+    shadowOpacity: 0.22,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  otherBubble: {
+    backgroundColor: colors.surface,
+    borderBottomLeftRadius: 5,
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  bubbleText: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  timeRow: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 12,
-    backgroundColor: "#6A4C9C",
+    paddingHorizontal: 2,
+    marginTop: 3,
   },
-
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#fff",
+  bubbleTime: { fontSize: 10, color: colors.textMuted },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    padding: 12,
+    paddingBottom: Platform.OS === "ios" ? 28 : 14,
+    backgroundColor: colors.surface,
+    gap: 10,
+    borderTopWidth: 1,
+    borderTopColor: colors.surfaceAlt,
+  },
+  attachBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 10,
   },
-
-  avatarText: {
-    color: "#6A4C9C",
-    fontWeight: "bold",
-  },
-
-  headerInfo: {
+  input: {
     flex: 1,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: colors.text,
+    borderWidth: 1,
+    borderColor: colors.border,
+    maxHeight: 100,
   },
-
-  name: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
+  sendBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.purple,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: colors.purple,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 5,
   },
-
-  status: {
-    color: "#ddd",
-    fontSize: 12,
-  },
+  sendBtnOff: { opacity: 0.45 },
 });

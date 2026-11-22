@@ -7,8 +7,10 @@ import {
   TouchableOpacity,
   Modal,
 } from "react-native";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 const FormAddService = ({ visible, onClose, onSubmit }) => {
+  const { colors, isDark } = useAppTheme();
   const [intitule, setIntitule] = useState("");
   const [detail, setDetail] = useState("");
   const [message, setMessage] = useState("");
@@ -26,9 +28,7 @@ const FormAddService = ({ visible, onClose, onSubmit }) => {
     }
 
     try {
-      // onSubmit sera le dispatch Redux
       await onSubmit({ intitule, detail });
-
       setMessage("✅ Service ajouté avec succès !");
       setTimeout(() => {
         resetForm();
@@ -46,37 +46,72 @@ const FormAddService = ({ visible, onClose, onSubmit }) => {
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
-          <Text style={styles.title}>
+      <View
+        style={[
+          styles.overlay,
+          { backgroundColor: isDark ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0.2)" },
+        ]}
+      >
+        <View style={[styles.modal, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.title, { color: colors.purple }]}>
             Service introuvable ?{"\n"}Ajoute-le.
           </Text>
 
-          <Text style={styles.label}>Intitulé du service</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>
+            Intitulé du service
+          </Text>
           <TextInput
-            style={styles.input}
+            style={[
+              styles.input,
+              {
+                backgroundColor: colors.surfaceAlt,
+                borderColor: colors.border,
+                color: colors.text,
+              },
+            ]}
             placeholder="nom du service"
+            placeholderTextColor={colors.textMuted}
             value={intitule}
             onChangeText={setIntitule}
           />
 
-          <Text style={styles.label}>Détail du service</Text>
+          <Text style={[styles.label, { color: colors.textSecondary }]}>
+            Détail du service
+          </Text>
           <TextInput
-            style={[styles.input, { height: 60 }]}
+            style={[
+              styles.input,
+              {
+                height: 60,
+                backgroundColor: colors.surfaceAlt,
+                borderColor: colors.border,
+                color: colors.text,
+              },
+            ]}
             placeholder="Description du service"
+            placeholderTextColor={colors.textMuted}
             value={detail}
             onChangeText={setDetail}
             multiline
           />
 
-          {message ? <Text style={styles.message}>{message}</Text> : null}
+          {message ? (
+            <Text style={[styles.message, { color: colors.textSecondary }]}>
+              {message}
+            </Text>
+          ) : null}
 
-          <TouchableOpacity style={styles.button} onPress={handleSubmit}>
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: colors.purple }]}
+            onPress={handleSubmit}
+          >
             <Text style={styles.buttonText}>Vérifier</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.closeBtn} onPress={handleClose}>
-            <Text style={styles.closeText}>Fermer</Text>
+            <Text style={[styles.closeText, { color: colors.purple }]}>
+              Fermer
+            </Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -85,15 +120,9 @@ const FormAddService = ({ visible, onClose, onSubmit }) => {
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.2)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  overlay: { flex: 1, justifyContent: "center", alignItems: "center" },
   modal: {
     width: "85%",
-    backgroundColor: "#fff",
     borderRadius: 18,
     padding: 22,
     alignItems: "stretch",
@@ -102,27 +131,18 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: "bold",
-    color: "#6200ee",
     marginBottom: 18,
     textAlign: "center",
   },
-  label: {
-    fontSize: 14,
-    color: "#333",
-    marginTop: 8,
-    marginBottom: 2,
-  },
+  label: { fontSize: 14, marginTop: 8, marginBottom: 2 },
   input: {
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 8,
     padding: 10,
     fontSize: 15,
-    backgroundColor: "#f7f5fa",
     marginBottom: 8,
   },
   button: {
-    backgroundColor: "#6200ee",
     borderRadius: 8,
     paddingVertical: 12,
     marginTop: 12,
@@ -130,7 +150,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
   closeBtn: { alignItems: "center", marginTop: 10 },
-  closeText: { color: "#6200ee", fontSize: 14 },
+  closeText: { fontSize: 14 },
   message: { textAlign: "center", marginVertical: 6 },
 });
 

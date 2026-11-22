@@ -1,18 +1,22 @@
 import React from "react";
 import { Text, StyleSheet, View } from "react-native";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 const GreetingText = () => {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme();
   const { userInfos } = useSelector((state) => state.user);
 
   return (
     <View style={styles.container}>
-      {/* <Text>{userInfos}</Text> */}
-      <Text style={styles.greeting}>Bonjour !{"\n"}chère partenaire</Text>
+      <Text style={[styles.greeting, { color: colors.text }]}>
+        {t("dashboardPrestataire.greeting")}
+      </Text>
       {userInfos?.prenom && (
-        <Text style={styles.subtext}>
-          Dis-nous, {userInfos.prenom}, dans quoi es-tu doué ? {"\n"}
-          Ajoute ici un service que tu maîtrises bien.
+        <Text style={[styles.subtext, { color: colors.textSecondary }]}>
+          {t("dashboardPrestataire.askSkill", { prenom: userInfos.prenom })}
         </Text>
       )}
     </View>
@@ -31,11 +35,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: 18,
     marginBottom: 6,
-    color: "#222",
   },
   subtext: {
     fontSize: 14,
-    color: "#888", // gris clair
     lineHeight: 20,
   },
 });

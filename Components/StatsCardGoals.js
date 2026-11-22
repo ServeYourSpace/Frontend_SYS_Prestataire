@@ -1,64 +1,82 @@
-// here i will add the circular progress bar for the goals of a prestataire in the day and the bars for the goals of the week
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { useTranslation } from "react-i18next";
 import CircularProgressForDayGoals from "./CirculareProgressForDayGoals";
+import useAppTheme from "../Features/theme/Useapptheme";
 
-const StatsCardGoals = ({ current = 200, total = 500, currency = "DH" }) => {
+const StatsCardGoals = ({ current = 0, total = 500, currency }) => {
+  const { t } = useTranslation();
+  const { isDark } = useAppTheme();
+  const displayCurrency =
+    currency ?? t("dashboardPrestataire.weekChart.currency");
+
+  const percent =
+    total > 0 ? Math.min(Math.round((current / total) * 100), 100) : 0;
+
+  const getMotivation = (pct) => {
+    if (pct >= 100)
+      return t("dashboardPrestataire.dailyGoalCard.motivation.completed");
+    if (pct >= 75)
+      return t("dashboardPrestataire.dailyGoalCard.motivation.almost");
+    if (pct >= 50)
+      return t("dashboardPrestataire.dailyGoalCard.motivation.good");
+    if (pct >= 25)
+      return t("dashboardPrestataire.dailyGoalCard.motivation.ongoing");
+    return t("dashboardPrestataire.dailyGoalCard.motivation.beginning");
+  };
+
+  // Sur le dégradé plus sombre et moins saturé du dark mode, on remonte
+  // légèrement l'opacité des textes secondaires pour garder la même lisibilité.
+  const labelColor = isDark
+    ? "rgba(255,255,255,0.92)"
+    : "rgba(255,255,255,0.85)";
+  const totalColor = isDark
+    ? "rgba(255,255,255,0.75)"
+    : "rgba(255,255,255,0.65)";
+  const subLabelColor = isDark
+    ? "rgba(255,255,255,0.75)"
+    : "rgba(255,255,255,0.65)";
+
   return (
-    <LinearGradient
-      colors={["#8B6BBE", "#6A4C9C"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.card}
-    >
+    <View style={styles.row}>
       <CircularProgressForDayGoals current={current} total={total} size={90} />
 
       <View style={styles.info}>
-        <Text style={styles.label}>Objectif du jour</Text>
-        <View style={styles.amountRow}>
+        <Text style={[styles.label, { color: labelColor }]}>
+          {t("dashboardPrestataire.dailyGoalCard.label")}
+        </Text>
+
+        <Text style={styles.ltrText}>
           <Text style={styles.current}>
-            {current}
-            {currency}
+            {current} {displayCurrency}
           </Text>
-          <Text style={styles.total}>
+          <Text style={[styles.total, { color: totalColor }]}>
             {" "}
-            /{total}
-            {currency}
+            / {total} {displayCurrency}
           </Text>
-        </View>
-        <Text style={styles.subLabel}>Continue comme ça...</Text>
+        </Text>
+
+        <Text style={[styles.subLabel, { color: subLabelColor }]}>
+          {getMotivation(percent)}
+        </Text>
       </View>
-    </LinearGradient>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 20,
-    padding: 18,
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 20,
-    shadowColor: "#6A4C9C",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
+    gap: 18,
   },
   info: {
     flex: 1,
   },
   label: {
     fontSize: 13,
-    color: "rgba(255,255,255,0.85)",
     fontWeight: "500",
     marginBottom: 4,
-  },
-  amountRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    marginBottom: 2,
   },
   current: {
     fontSize: 22,
@@ -69,11 +87,14 @@ const styles = StyleSheet.create({
   total: {
     fontSize: 14,
     fontWeight: "500",
-    color: "rgba(255,255,255,0.7)",
+  },
+  ltrText: {
+    writingDirection: "ltr",
+    textAlign: "left",
+    marginBottom: 2,
   },
   subLabel: {
     fontSize: 12,
-    color: "rgba(255,255,255,0.65)",
   },
 });
 

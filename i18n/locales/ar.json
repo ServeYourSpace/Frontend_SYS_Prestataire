@@ -1,0 +1,738 @@
+{
+  "settings": {
+    "title": "الإعدادات",
+    "editProfile": "تعديل الملف الشخصي",
+    "account": "الحساب",
+    "profile": "الملف الشخصي",
+    "profileSub": "الاسم، الصورة، المعلومات",
+    "password": "كلمة المرور",
+    "passwordSub": "تغيير كلمة المرور",
+    "security": "الأمان",
+    "securitySub": "المصادقة الثنائية",
+    "themeSystem": "النظام",
+    "themeLight": "الفاتح",
+    "themeDark": "الداكن",
+    "payments": "المدفوعات والرصيد",
+    "paymentsSub": "البطاقات، السجل، عمليات السحب",
+    "preferences": "التفضيلات",
+    "notifications": "الإشعارات",
+    "notificationsSub": "إشعارات فورية، بريد إلكتروني، رسائل نصية",
+    "darkMode": "الوضع الداكن",
+    "language": "اللغة",
+    "location": "الموقع",
+    "locationSub": "الدار البيضاء، المغرب",
+    "support": "الدعم",
+    "faq": "الأسئلة الشائعة",
+    "feedback": "إرسال ملاحظات",
+    "contactSupport": "التواصل مع الدعم",
+    "contactSupportSub": "الرد خلال 24 ساعة",
+    "rateApp": "تقييم التطبيق",
+    "legal": "الإشعارات القانونية",
+    "terms": "شروط الاستخدام",
+    "privacy": "سياسة الخصوصية",
+    "shareApp": "مشاركة التطبيق",
+    "logout": "تسجيل الخروج",
+    "defaultUser": "المستخدم",
+    "noEmail": "غير محدد"
+  },
+
+  "languageScreen": {
+    "title": "اختر لغة"
+  },
+
+  "common": {
+    "loading": "جارٍ التحميل...",
+    "error": "خطأ",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "retry": "إعادة المحاولة",
+    "understood": "حسناً",
+    "seeAll": "عرض الكل"
+  },
+
+  "profile": {
+    "title": "الملف الشخصي",
+    "loading": "جارٍ تحميل الملف الشخصي…",
+    "unavailableTitle": "الملف الشخصي غير متاح",
+    "unavailableText": "تعذّر استرجاع معلوماتك في الوقت الحالي.",
+    "roleClient": "عميل",
+    "roleProvider": "مقدّم خدمة",
+    "personalInfo": "المعلومات الشخصية",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "address": "العنوان",
+    "birthday": "تاريخ الميلاد",
+    "birthdayShort": "تاريخ الميلاد",
+    "gender": "الجنس",
+    "userId": "معرّف المستخدم",
+    "notProvided": "غير محدد",
+    "female": "أنثى",
+    "male": "ذكر",
+    "editProfile": "تعديل الملف الشخصي",
+    "shareMessage": "اكتشف الملف الشخصي لـ {{prenom}} {{nom}} على ServeYourSpace 🔧",
+    "verified": "موثّق",
+    "skills": "المهارات",
+    "activity": "النشاط",
+    "servicesLabel": "الخدمات",
+    "reviews": "تقييمات",
+    "noReviews": "لا توجد تقييمات",
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "status": "الحالة",
+    "customerReviews": "آراء العملاء",
+    "noReviewsYet": "لا توجد تقييمات بعد",
+    "noReviewsText": "ستظهر هنا تقييمات عملائك بعد كل مهمة.",
+    "defaultReviewer": "عميل",
+    "editTitle": "تعديل الملف الشخصي",
+    "firstName": "الاسم",
+    "lastName": "اللقب",
+    "city": "المدينة",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم تحديث الملف الشخصي",
+    "saveError": "تعذّر الحفظ، حاول مرة أخرى",
+    "requiredName": "الاسم واللقب إلزاميان",
+    "changePhoto": "تغيير الصورة",
+    "photoUpdated": "تم تحديث الصورة",
+    "photoError": "تعذّر تغيير الصورة",
+    "galleryDenied": "اسمح بالوصول إلى المعرض لاختيار صورة",
+    "accountSecurity": "أمان الحساب",
+    "changeEmail": "تغيير البريد الإلكتروني",
+    "changePassword": "تغيير كلمة المرور",
+    "changeEmailHint": "سيتم إرسال رمز تحقق إلى العنوان الجديد. لن يتغير بريدك إلا بعد تأكيد الرمز.",
+    "currentEmail": "البريد الإلكتروني الحالي",
+    "newEmail": "البريد الإلكتروني الجديد",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "sendCode": "إرسال الرمز",
+    "codeResent": "تم إرسال رمز جديد",
+    "emailUpdated": "تم تحديث البريد الإلكتروني",
+    "invalidEmail": "عنوان بريد إلكتروني غير صالح",
+    "currentPasswordRequired": "أدخل كلمة المرور الحالية",
+    "passwordTooShort": "يجب أن تحتوي كلمة المرور على {{count}} أحرف على الأقل",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين",
+    "passwordSame": "يجب أن تختلف كلمة المرور الجديدة عن الحالية",
+    "passwordUpdated": "تم تحديث كلمة المرور",
+    "forgotPassword": "نسيت كلمة المرور؟"
+  },
+
+  "dashboard": {
+    "logoutTitle": "تسجيل الخروج",
+    "logoutMessage": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
+    "logoutConfirm": "تسجيل الخروج",
+    "greeting": "مرحباً {{title}}",
+    "mr": "السيد",
+    "mrs": "السيدة",
+    "defaultClient": "عميل",
+    "subtitle": "بحاجة إلى خدمات في منزلك؟",
+    "finalUser": "المستخدم النهائي",
+    "searchPlaceholder": "ابحث عن خدمة...",
+    "viewMap": "عرض خريطة الخدمات",
+    "ourServices": "خدماتنا",
+    "seeMore": "عرض المزيد",
+    "chooseServices": "اختر خدماتك:",
+    "confirmSelection": "تأكيد الاختيار",
+    "priceProposal": "عرض السعر الخاص بك",
+    "estimatedPrice": "السعر التقديري: {{price}} درهم",
+    "sendProposition": "إرسال العرض",
+    "backToSelection": "العودة إلى الاختيار",
+    "limitReachedTitle": "تم بلوغ الحد",
+    "limitReachedMessage": "الحد الأدنى للسعر المسموح به لهذه الخدمة هو {{min}} درهم.",
+    "propositionError": "تعذّر إرسال العرض. حاول مرة أخرى لاحقاً.",
+    "greetingName": "مرحباً {{nom}}",
+    "greetingSubtitle": "إليك لوحة التحكم الخاصة بك لليوم",
+    "subtitleNoOutside": "بحاجة إلى خدمات في منزلك دون الخروج؟"
+  },
+  "dashboardPrestataire": {
+    "greeting": "مرحباً!\nشريكتنا العزيزة",
+    "askSkill": "أخبرنا يا {{prenom}}، فيمَ تتقن العمل؟\nأضف هنا خدمة تجيدها جيداً.",
+    "dailyGoalCard": {
+      "label": "هدف اليوم",
+      "motivation": {
+        "completed": "تم بلوغ الهدف! 🎉",
+        "almost": "أوشكت على الوصول، واصل!",
+        "good": "تقدّم رائع!",
+        "ongoing": "استمر على هذا النحو...",
+        "beginning": "اليوم بدأ للتو!"
+      }
+    },
+    "weekChart": {
+      "title": "نشاط هذا الأسبوع",
+      "currency": "درهم"
+    }
+  },
+  "services": {
+    "confirmedSubtitle": "أكثر من 100 {{nom}} مؤكدة",
+    "defaultDescription": "خدمة احترافية متاحة",
+    "seeMore": "عرض المزيد",
+    "seeLess": "عرض أقل",
+    "alreadyAdded": "تمت الإضافة مسبقاً",
+    "letsGo": "هل نبدأ؟",
+    "noSubService": "لا توجد خدمة فرعية متاحة لهذه الخدمة"
+  },
+
+  "notifications": {
+    "title": "الإشعارات",
+    "unreadCount": "{{count}} غير مقروء",
+    "unreadCount_other": "{{count}} غير مقروءة",
+    "emptyTitle": "لا جديد",
+    "emptyText": "ستظهر إشعاراتك وعروضك هنا فور وجود أي جديد.",
+    "noNotifTitle": "لا توجد إشعارات",
+    "noNotifText": "سيتم إعلامك هنا بالعروض الجديدة",
+    "seeDetails": "عرض التفاصيل",
+    "filterAll": "الكل",
+    "filterUnread": "غير مقروءة",
+    "filterRead": "مقروءة",
+    "insufficientBalanceTitle": "الرصيد غير كافٍ",
+    "propositionDetails": "تفاصيل العرض",
+    "errorLoadDetails": "تعذّر تحميل التفاصيل.",
+    "adjustmentLimit": "تم بلوغ حد التعديل",
+    "invalidAmount": "يرجى إدخال مبلغ صحيح.",
+    "counterOfferSent": "تم إرسال عرضك!",
+    "sendError": "حدث خطأ أثناء الإرسال.",
+    "offerAccepted": "تم قبول العرض بنجاح!",
+    "acceptError": "حدث خطأ أثناء قبول العرض.",
+    "offerReceived": "عرض مستلم",
+    "requestFrom": "طلب من {{name}}",
+    "requestedServices": "الخدمات المطلوبة",
+    "clientProposes": "يقترح العميل",
+    "maxAdjustment": "الحد الأقصى للتعديل ± 20 درهم",
+    "sendMyProposition": "إرسال عرضي",
+    "priceProposedByProvider": "السعر المقترح من مقدّم الخدمة",
+    "acceptOffer": "قبول العرض",
+    "insufficientBalanceFallback": "الرصيد غير كافٍ للمتابعة.",
+    "popupDefaultTitle": "عرض جديد",
+    "popupDefaultText": "أرسل لك زبون طلباً.",
+    "popupSee": "عرض",
+    "understood": "فهمت"
+  },
+
+  "sidebar": {
+    "home": "الرئيسية",
+    "search": "بحث",
+    "requests": "طلباتي",
+    "messages": "الرسائل",
+    "notifications": "الإشعارات",
+    "myProfile": "ملفي الشخصي",
+    "payments": "المدفوعات والمعاملات",
+    "settings": "الإعدادات",
+    "logout": "تسجيل الخروج",
+    "defaultUser": "المستخدم",
+    "visitor": "زائر"
+  },
+
+  "footer": {
+    "home": "الرئيسية",
+    "messages": "الرسائل",
+    "notifications": "الإشعارات",
+    "profile": "الملف الشخصي"
+  },
+
+  "servibot": {
+    "messages": [
+      "مرحباً! كيف يمكنني مساعدتك؟",
+      "بحاجة إلى مقدّم خدمة؟",
+      "يمكنني إرشادك في لوحة التحكم الخاصة بك!",
+      "لا تتردد في طرح سؤال عليّ!"
+    ]
+  },
+
+  "recherche": {
+    "title": "البحث جارٍ",
+    "offersReceived": "عرض واحد مستلم",
+    "offersReceived_other": "{{count}} عروض مستلمة",
+    "acceptOrRefuse": "اقبل أو ارفض كل مقدّم خدمة",
+    "waitingProviders": "في انتظار مقدّمي الخدمة المتاحين…",
+    "retryBetterOffer": "إعادة المحاولة بعرض أفضل",
+    "cancelRequest": "إلغاء الطلب"
+  },
+
+  "components": {
+    "viewer": {
+      "providerCount": "{{count}} مقدّم خدمة",
+      "providerCount_other": "{{count}} مقدّمي خدمة",
+      "watching": "يطّلع على عرضك",
+      "watching_other": "يطّلعون على عرضك"
+    },
+    "priceToast": {
+      "title": "تم تحديث العرض",
+      "newPrice": "السعر الجديد: {{price}} درهم"
+    },
+    "increasePriceModal": {
+      "title": "قم بزيادة عرضك",
+      "subtitle": "اجذب المزيد من مقدّمي الخدمة بميزانية أكثر جاذبية",
+      "currentOffer": "العرض الحالي",
+      "quickSuggestions": "اقتراحات سريعة",
+      "recommended": "موصى به",
+      "confirmIncrease": "تأكيد الزيادة",
+      "keepCurrentOffer": "الاحتفاظ بالعرض الحالي",
+      "currency": "درهم",
+      "deltaFormat": "+{{amount}} درهم"
+    },
+    "proposalCard": {
+      "requestedService": "الخدمة المطلوبة",
+      "active": "نشط",
+      "subServices": "الخدمات الفرعية",
+      "yourOffer": "عرضك",
+      "increaseHint": "قم بزيادة عرضك لجذب المزيد من مقدّمي الخدمة",
+      "timeAlmostUp": "الوقت أوشك على الانتهاء!",
+      "searchExpiring": "البحث سينتهي قريباً",
+      "currency": "درهم",
+      "infoLabel": "معلومة:",
+      "infoText": "يرى مقدّمو الخدمة عرضك في الوقت الفعلي"
+    }
+  },
+
+  "auth": {
+    "months": [
+      "يناير",
+      "فبراير",
+      "مارس",
+      "أبريل",
+      "ماي",
+      "يونيو",
+      "يوليوز",
+      "غشت",
+      "شتنبر",
+      "أكتوبر",
+      "نونبر",
+      "دجنبر"
+    ],
+    "monthsShort": [
+      "ين",
+      "فب",
+      "مار",
+      "أبر",
+      "ماي",
+      "يون",
+      "يول",
+      "غش",
+      "شت",
+      "أك",
+      "نون",
+      "دج"
+    ],
+
+    "login": {
+      "pageTitle": "تسجيل الدخول",
+      "loginText": "تسجيل الدخول",
+      "connecting": "جارٍ تسجيل الدخول...",
+      "signIn": "تسجيل الدخول",
+      "emailPlaceholder": "البريد الإلكتروني",
+      "passwordPlaceholder": "كلمة المرور",
+      "forgotPassword": "نسيت كلمة المرور؟",
+      "noAccount": "ليس لديك حساب؟",
+      "signUp": "إنشاء حساب",
+      "footer": "© ServeYourSpace 2025",
+      "requiredFieldsTitle": "حقول مطلوبة",
+      "requiredFieldsMessage": "يرجى ملء جميع الحقول.",
+      "invalidEmailTitle": "بريد إلكتروني غير صالح",
+      "invalidEmailMessage": "يرجى إدخال عنوان بريد إلكتروني صالح.",
+      "serverErrorTitle": "خطأ في الخادم",
+      "serverErrorMessage": "لم يتم استلام أي رمز.",
+      "successTitle": "تم تسجيل الدخول بنجاح",
+      "successMessage": "مرحباً بك في ServeYourSpace",
+      "accountNotFoundTitle": "الحساب غير موجود",
+      "wrongPasswordTitle": "كلمة المرور غير صحيحة",
+      "connectionErrorTitle": "خطأ في الاتصال",
+      "defaultErrorMessage": "خطأ في الاتصال، يرجى المحاولة مرة أخرى."
+    },
+
+    "signup": {
+      "stepInfo": "المعلومات",
+      "stepAccount": "الحساب",
+      "stepWelcome": "مرحباً",
+      "tagline": "اعثر على مقدّم الخدمة المثالي، ببساطة",
+      "alreadyHaveAccount": "لديك حساب بالفعل؟",
+      "signIn": "تسجيل الدخول",
+      "formComplete": "تم إكمال النموذج",
+      "successMessage": "تم إنشاء حسابك بنجاح. مرحباً بك!",
+      "genericError": "حدث خطأ أثناء التسجيل.",
+      "subtitleDefault": "أنشئ حسابك في خطوات قليلة",
+      "subtitleAfterCin": "خطوة واحدة فقط لإتمام إنشاء حسابك",
+      "cinVerifiedBanner": "تم التحقق من الهوية ✓ تم ملء بعض الحقول تلقائياً من بطاقتك الوطنية. يمكنك تصحيحها عند الحاجة.",
+      "resultSuccessTitle": "تم إنشاء الحساب بنجاح",
+      "resultErrorTitle": "خطأ أثناء التسجيل",
+      "resultSuccessMessage": "تم إنشاء حسابك بنجاح. يمكنك الآن تسجيل الدخول.",
+      "resultErrorMessage": "حدث خطأ أثناء إنشاء حسابك. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "continueBtn": "متابعة",
+      "closeBtn": "إغلاق"
+    },
+
+    "pageOne": {
+      "title": "لننشئ ملفك الشخصي",
+      "subtitle": "تساعدنا هذه المعلومات على اقتراح أفضل مقدّمي الخدمة لك",
+      "firstNamePlaceholder": "الاسم الشخصي",
+      "lastNamePlaceholder": "الاسم العائلي",
+      "phonePlaceholder": "رقم الهاتف",
+      "invalidPhone": "رقم هاتف غير صالح (10 أرقام).",
+      "selectBirthdate": "اختر تاريخ ميلادك.",
+      "genderLabel": "الجنس",
+      "male": "ذكر",
+      "female": "أنثى",
+      "birthdateLabel": "تاريخ الميلاد",
+      "selectDate": "اختر تاريخاً",
+      "calendarTitle": "تاريخ الميلاد",
+      "calendarSubtitle": "اختر تاريخاً",
+      "cancel": "إلغاء",
+      "confirm": "تأكيد",
+      "next": "التالي"
+    },
+
+    "pageTwo": {
+      "sendOtpError": "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى.",
+      "invalidOtp": "رمز غير صالح. يرجى المحاولة مرة أخرى.",
+      "resendOtpError": "تعذّر إعادة إرسال الرمز.",
+      "genericError": "حدث خطأ. يرجى المحاولة مرة أخرى.",
+      "emailStepTitle": "أنشئ حسابك",
+      "emailStepSubtitle": "سنرسل لك رمزاً للتحقق من عنوان بريدك الإلكتروني.",
+      "emailPlaceholder": "البريد الإلكتروني",
+      "invalidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",
+      "sendingCode": "جارٍ إرسال الرمز…",
+      "receiveCode": "استلام الرمز",
+      "galleryPermissionDenied": "تم رفض الإذن بالوصول إلى معرض الصور.",
+      "imagePickError": "حدث خطأ أثناء اختيار الصورة.",
+      "passwordTooShort": "يجب أن تتكوّن كلمة المرور من 6 أحرف على الأقل.",
+      "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+      "strengthWeak": "ضعيفة",
+      "strengthMedium": "متوسطة",
+      "strengthStrong": "قوية",
+      "emailVerifiedTitle": "تم التحقق من البريد الإلكتروني",
+      "emailVerifiedSubtitle": "اختر الآن كلمة مرور آمنة.",
+      "passwordPlaceholder": "كلمة المرور",
+      "confirmPasswordPlaceholder": "تأكيد كلمة المرور",
+      "creating": "جارٍ الإنشاء…"
+    },
+
+    "pageThree": {
+      "registrationError": "خطأ أثناء التسجيل",
+      "finalizing": "جارٍ الإنهاء...",
+      "letsGo": "هيا بنا",
+      "checklist": {
+        "accountCreated": "تم إنشاء الحساب بنجاح",
+        "identityVerified": "تم التحقق من الهوية",
+        "readyToStart": "جاهز للبدء"
+      },
+      "profiles": {
+        "PRESTATAIRE": {
+          "badge": "فضاء مقدّم الخدمة",
+          "title": "مرحباً، مقدّم الخدمة",
+          "titleNamed": "مرحباً، مقدّم الخدمة {{prenom}}",
+          "subtitle": "يمكنك الآن اقتراح خدماتك وإدارة مهامك."
+        },
+        "CLIENT": {
+          "badge": "فضاء العميل",
+          "title": "مرحباً",
+          "titleNamed": "مرحباً {{prenom}}",
+          "subtitle": "ستتمكن من إيجاد وحجز أفضل مقدّمي الخدمة بالقرب منك."
+        },
+        "PRESTATEUR_CLIENT": {
+          "badge": "فضاء مختلط",
+          "title": "مرحباً",
+          "titleNamed": "مرحباً {{prenom}}",
+          "subtitle": "استفد من خدماتنا كعميل أو اقترح خدماتك كمقدّم خدمة."
+        }
+      }
+    },
+
+    "forgotPassword": {
+      "title": "نسيت كلمة المرور",
+      "subtitle": "أدخل بريدك الإلكتروني. ستتلقى كلمة مرور مؤقتة لإعادة تسجيل الدخول.",
+      "placeholder": "your@email.com",
+      "submitLoading": "جارٍ الإرسال…",
+      "submit": "إرسال كلمة المرور"
+    },
+
+    "verifyTempPassword": {
+      "title": "تحقق من كلمة مرورك",
+      "subtitle": "أدخل كلمة المرور المؤقتة المستلمة عبر البريد الإلكتروني.",
+      "placeholder": "كلمة المرور المؤقتة",
+      "submitLoading": "جارٍ التحقق…",
+      "submit": "تحقق",
+      "resendText": "لم تستلم شيئاً؟ ",
+      "resendLink": "إعادة إرسال كلمة المرور"
+    },
+
+    "newPassword": {
+      "title": "كلمة مرور جديدة",
+      "subtitle": "اختر كلمة مرور جديدة لحسابك.",
+      "placeholderNew": "كلمة المرور الجديدة",
+      "placeholderConfirm": "تأكيد كلمة المرور",
+      "hintMinLength": "يجب أن تتكوّن كلمة المرور من 6 أحرف على الأقل.",
+      "errorMismatch": "كلمتا المرور غير متطابقتين.",
+      "submit": "تأكيد كلمة المرور الجديدة",
+      "submitLoading": "جارٍ التحديث…",
+      "modalTitle": "تم تحديث كلمة المرور",
+      "modalMessage": "يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
+      "modalButton": "تسجيل الدخول"
+    }
+  },
+
+  "otp": {
+    "incompleteTitle": "رمز غير مكتمل",
+    "incompleteMessage": "أدخل الأرقام الـ {{count}} المستلمة عبر البريد الإلكتروني.",
+    "titleReset": "تحقق من هويتك",
+    "titleLogin": "تحقق من بريدك الإلكتروني",
+    "subtitleReset": "أدخل الرمز المُرسل لإعادة تعيين كلمة المرور.",
+    "subtitleLogin": "أدخل الرمز المكوّن من 6 أرقام المرسل لتفعيل حسابك.",
+    "subtitleChangeEmail": "أدخل الرمز المكون من 6 أرقام المرسل إلى عنوانك الجديد لتأكيد التغيير.",
+    "verify": "التحقق من الرمز",
+    "verifying": "جارٍ التحقق…",
+    "resendText": "لم تستلم شيئاً؟ ",
+    "resendCountdown": "إعادة الإرسال خلال {{seconds}} ثانية",
+    "resend": "إعادة إرسال الرمز"
+  },
+
+  "map": {
+    "defaultCategory": "سباك",
+    "chooseLocation": "اختر موقعك",
+    "atHome": "في المنزل",
+    "home": "المنزل",
+    "homeAddress": "زنقة 206 درب حورية",
+    "nearby": "بالقرب منك",
+    "unknownPlace": "مكان غير معروف",
+    "typeLabel": "النوع: {{type}}",
+    "noResult": "لم يتم العثور على أي مكان"
+  },
+
+  "messages": {
+    "title": "الرسائل",
+    "defaultProviderName": "مقدّم الخدمة",
+    "emptyText": "لا توجد محادثة حالياً",
+    "noMessage": "لا توجد رسالة",
+    "finished": "المهمة منتهية",
+    "readOnly": "المهمة منتهية: السجل للقراءة فقط",
+    "defaultClientName": "الزبون",
+    "online": "متصل",
+    "connecting": "جارٍ الاتصال…",
+    "placeholder": "رسالة…"
+  },
+
+  "welcome": {
+    "greeting": "مرحباً بك في",
+    "description": "انضم إلى ServeYourSpace كمقدّم خدمة وطوّر نشاطك! استقبل طلبات العملاء القريبين منك، وأدر خدماتك بسهولة، وزد دخلك ببضع نقرات.",
+    "createAccount": "إنشاء حساب",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "logIn": "تسجيل الدخول"
+  },
+  "carteNationale": {
+    "step": "الخطوة 1 من 2",
+    "title": "التحقق من الهوية",
+    "subtitle": "صوّر الوجه والظهر من بطاقتك الوطنية. تأكد من أنها مضاءة جيداً وواضحة وظاهرة بالكامل. سيتم استخراج معلوماتك تلقائياً لتسريع عملية التسجيل.",
+    "front": "الوجه",
+    "back": "الظهر",
+    "permissionTitle": "الإذن مطلوب",
+    "permissionMessage": "الوصول إلى الكاميرا ضروري لمسح بطاقتك الوطنية.",
+    "missingPhotosTitle": "صور ناقصة",
+    "missingPhotosMessage": "يرجى تصوير وجه وظهر بطاقتك الوطنية معاً.",
+    "verifyButton": "تحقق من بطاقتي الوطنية",
+    "verificationInProgress": "جارٍ التحقق…",
+    "verificationMessage": "نقوم بتحليل بطاقتك الوطنية. لن يستغرق ذلك سوى ثوانٍ قليلة.",
+    "identityConfirmed": "تم تأكيد الهوية لـ {{firstName}} {{lastName}}. جارٍ إعادة التوجيه إلى التسجيل…",
+    "retry": "إعادة التقاط الصور",
+    "disclaimer": "يتم تخزين مستنداتك بشكل آمن وتُستخدم فقط لأغراض التحقق من الهوية."
+  },
+  "serviceSetup": {
+    "subServicesTitle": "أنواع الخدمات المقترحة",
+    "pricingTitle": "نوع التسعير",
+    "hourlyRate": "تسعيرة بالساعة",
+    "packageRate": "تسعيرة إجمالية",
+    "onQuote": "حسب العرض",
+    "confirm": "تأكيد"
+  },
+  "dailyGoal": {
+    "title": "هدف اليوم",
+    "subtitle": "ما المبلغ الذي تريد تحقيقه اليوم؟",
+    "alreadyEarned": "المبلغ المكتسب اليوم بالفعل:",
+    "placeholder": "مثال: 500",
+    "tooLowError": "يجب أن يكون الهدف أكبر من المبلغ المكتسب بالفعل اليوم ({{amount}} {{currency}}).",
+    "confirmBtn": "تأكيد هدفي",
+    "later": "لاحقاً"
+  },
+  "congratulations": {
+    "title": "تم بلوغ الهدف!",
+    "reachedGoal": "لقد حققت هدفك البالغ",
+    "today": "اليوم!",
+    "keepGoing": "تهانينا، واصل على هذا المنوال!",
+    "newGoalBtn": "تحديد هدف جديد"
+  },
+  "wallet": { "balance": "الرصيد" },
+  "statusCards": {
+    "completed": "منتهية",
+    "inProgress": "قيد الإنجاز"
+  },
+  "serviceHistorique": {
+    "title": "السجل",
+    "empty": "لا يوجد أي عرض حتى الآن",
+    "defaultServiceName": "خدمة",
+    "seeMore": "عرض المزيد ←"
+  },
+  "negotiationPage": {
+    "waitingTitle": "تم إرسال العرض، في انتظار رد العميل",
+    "waitingClientPrice": "اقترح العميل {{price}} درهم",
+    "waitingText": "يتلقى العميل عرضك الآن. إذا قبله، سيُفتح تتبع المهمة تلقائياً.",
+    "backToRequests": "العودة إلى الطلبات",
+    "headerTitle": "تفاصيل العرض",
+    "active": "نشط",
+    "serviceLabel": "الخدمة",
+    "clientLabel": "العميل: {{name}}",
+    "includedServices": "الخدمات المشمولة",
+    "clientProposedPrice": "السعر المقترح من العميل",
+    "doubleTapHint": "اضغط مرتين على السعر",
+    "doubleTapToPropose": "اضغط مرتين لاقتراح سعر آخر",
+    "tapToType": "اضغط للكتابة يدويًا",
+    "stepAmount": "بفواصل {{step}} درهم",
+    "minPercent": "الحد الأدنى −{{percent}}%",
+    "maxPercent": "الحد الأقصى +{{percent}}%",
+    "negotiationRange": "نطاق التفاوض",
+    "diffVsClient": "{{sign}}{{amount}} درهم مقارنة بالعميل",
+    "sendShort": "إرسال {{price}} درهم",
+    "sendFull": "إرسال عرضي · {{price}} درهم",
+    "cancelCounterOffer": "إلغاء العرض المضاد",
+    "acceptOfferBtn": "قبول العرض · {{price}} درهم",
+    "back": "رجوع",
+    "loadErrorText": "تعذّر تحميل العرض.",
+    "toastSent": "تم إرسال العرض بنجاح!",
+    "toastAccepted": "تم قبول العرض! بدء التتبع…",
+    "toastAcceptError": "حدث خطأ أثناء قبول العرض"
+  },
+  "addServicePopup": {
+    "title": "تمت إضافة الخدمة بنجاح",
+    "addAnother": "إضافة خدمة أخرى",
+    "continueWithCountdown": "متابعة ({{countdown}} ثانية)",
+    "continue": "متابعة"
+  },
+  "missionTracking": {
+    "headerTitle": "مهمتي",
+    "serviceLabel": "الخدمة",
+    "service": "خدمة",
+    "clientLabel": "الزبون",
+    "client": "الزبون",
+    "currentStatus": "الحالة الحالية",
+    "progress": "التقدم",
+    "inProgress": "جارٍ",
+    "stepDone": "منتهية",
+    "updateStatus": "تحديث الحالة",
+    "realtimeInfo": "سيتم إشعار الزبون في الوقت الفعلي",
+    "btnOnTheWay": "أنا في الطريق",
+    "btnArrived": "لقد وصلت",
+    "btnEnd": "إنهاء المهمة",
+    "autoMessage": "رسالة تلقائية:",
+    "autoMessageInfo": "سيتم إرسال رسالة تلقائية إلى الزبون:",
+    "arrivedTitle": "لقد وصلت!",
+    "arrivedText": "يمكنك بدء الخدمة.",
+    "doneTitle": "تمت المهمة!",
+    "doneText": "لقد أنهيت عملك. هل ننتقل إلى التالية؟",
+    "backToDashboard": "العودة إلى لوحة التحكم",
+    "contactClient": "تواصل مع الزبون",
+    "viewConversation": "عرض المحادثة",
+    "quitBanner": "المغادرة ستلغي المهمة الجارية",
+    "confirmTitle": "تأكيد الإجراء",
+    "confirmSubtitle": "تغيير الحالة إلى",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "cancelledTitle": "تم إلغاء المهمة",
+    "cancelledText": "ألغى الزبون الطلب. سيتم توجيهك إلى لوحة التحكم.",
+    "quitTitle": "مغادرة المهمة؟",
+    "quitText1": "إذا غادرت الآن، سيتم",
+    "quitCancelled": "إلغاء العرض",
+    "quitText2": "وسيتم إشعار الزبون.",
+    "irreversible": "لا يمكن التراجع عن هذا الإجراء.",
+    "quitWarning": "سيتلقى الزبون رسالة إلغاء تلقائية.",
+    "stay": "البقاء",
+    "quit": "مغادرة",
+    "errorTitle": "خطأ",
+    "updateError": "تعذر تحديث الحالة",
+    "status": {
+      "received": {
+        "label": "تم استلام الطلب",
+        "sub": "لقد قبلت المهمة"
+      },
+      "on_the_way": {
+        "label": "في الطريق",
+        "sub": "أنت في طريقك إلى الزبون",
+        "auto": "أنا في الطريق، سأصل قريباً!"
+      },
+      "arrived": {
+        "label": "وصلت",
+        "sub": "لقد وصلت عند الزبون",
+        "auto": "لقد وصلت!"
+      },
+      "end_of_mission": {
+        "label": "انتهت المهمة",
+        "sub": "تمت الخدمة بنجاح",
+        "auto": "انتهت الخدمة. شكراً لثقتكم!"
+      }
+    }
+  },
+  "mission": {
+    "bannerTitle": "مهمة جارية",
+    "bannerAction": "متابعة",
+    "cancelBtn": "إلغاء المهمة",
+    "cancelTitle": "إلغاء المهمة؟",
+    "cancelTextClient": "سيتم إشعار مقدم الخدمة فوراً.",
+    "cancelTextProvider": "سيتم إشعار الزبون فوراً.",
+    "lateWarningClient": "مقدم الخدمة في الطريق بالفعل: الإلغاء الآن سيتم تسجيله.",
+    "lateWarningProvider": "أنت في الطريق بالفعل: الإلغاء الآن سيُسجَّل في ملفك.",
+    "reasonLabel": "لماذا تلغي؟",
+    "otherPlaceholder": "اشرح في بضع كلمات…",
+    "keep": "الإبقاء على المهمة",
+    "confirmCancel": "نعم، إلغاء",
+    "cancelledTitle": "تم إلغاء المهمة",
+    "cancelledByProvider": "ألغى مقدم الخدمة المهمة.",
+    "cancelledByClient": "ألغى الزبون المهمة.",
+    "reasonPrefix": "السبب: {{motif}}",
+    "backHome": "العودة إلى الرئيسية",
+    "cancelError": "تعذر إلغاء المهمة. حاول مرة أخرى.",
+    "reasons": {
+      "changedMind": "غيرت رأيي",
+      "tooLong": "مقدم الخدمة يتأخر كثيراً",
+      "foundOther": "وجدت حلاً آخر",
+      "mistake": "طلب بالخطأ",
+      "other": "أخرى",
+      "unavailable": "لم أعد متاحاً",
+      "tooFar": "المسافة بعيدة جداً",
+      "clientUnreachable": "الزبون لا يرد"
+    }
+  },
+  "backend": {
+    "notif": {
+      "WELCOME": {
+        "title": "مرحباً بك في SYS!",
+        "text": "مرحباً {{prenom}}، تم إنشاء حسابك بنجاح."
+      },
+      "PROPOSITION_NEW": {
+        "title": "طلب جديد: {{service}}",
+        "text": "{{client}} يقترح {{prix}} درهم مقابل {{service}}"
+      },
+      "OFFER_RECEIVED": {
+        "title": "عرض مضاد جديد",
+        "text": "{{prestataire}} يقترح {{prix}} درهم"
+      },
+      "PROPOSITION_ACCEPTED": {
+        "title": "تم قبول طلبك!",
+        "text": "تم قبول طلبك لخدمة {{service}}"
+      },
+      "OFFER_ACCEPTED": {
+        "title": "تم قبول عرضك!",
+        "text": "تم قبول عرضك بقيمة {{prix}} درهم"
+      },
+      "PAYMENT_DEBITED": {
+        "title": "تم الخصم",
+        "text": "عمولة المنصة: تم خصم {{montant}} درهم. الرصيد الجديد: {{solde}} درهم"
+      },
+      "MESSAGE_NEW": {
+        "title": "رسالة جديدة"
+      }
+    },
+    "chat": {
+      "MISSION_EN_ROUTE": "أنا في الطريق، سأصل قريباً!",
+      "MISSION_ARRIVE": "لقد وصلت!",
+      "MISSION_TERMINE": "انتهت الخدمة. شكراً على ثقتكم!"
+    }
+  }
+}

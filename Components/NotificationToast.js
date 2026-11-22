@@ -1,10 +1,22 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Text, View, TouchableOpacity, StyleSheet, Dimensions } from "react-native";
+import {
+  Animated,
+  Text,
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  Dimensions,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import useAppTheme from "../Features/theme/Useapptheme";
+import { useTranslation } from "react-i18next";
+import { notifTitle, notifText } from "../utils/backendText";
 
 const { height } = Dimensions.get("window");
 
 const NotificationToast = ({ notification, onHide }) => {
+  const { colors } = useAppTheme();
+  const { t } = useTranslation();
   const translateY = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const progressWidth = useRef(new Animated.Value(1)).current;
@@ -50,27 +62,52 @@ const NotificationToast = ({ notification, onHide }) => {
   };
 
   return (
-    <Animated.View style={[styles.container, { transform: [{ translateY }], opacity }]}>
+    <Animated.View
+      style={[
+        styles.container,
+        {
+          transform: [{ translateY }],
+          opacity,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+        },
+      ]}
+    >
       <View style={styles.content}>
-        <View style={styles.iconBox}>
+        <View style={[styles.iconBox, { backgroundColor: colors.notifBg }]}>
           <Ionicons name="notifications" size={20} color="#fff" />
         </View>
         <View style={styles.textBox}>
-          <Text style={styles.title} numberOfLines={1}>{notification.titre}</Text>
-          <Text style={styles.message} numberOfLines={1}>{notification.contenu}</Text>
+          <Text
+            style={[styles.title, { color: colors.text }]}
+            numberOfLines={1}
+          >
+            {notifTitle(t, notification)}
+          </Text>
+          <Text
+            style={[styles.message, { color: colors.textSecondary }]}
+            numberOfLines={1}
+          >
+            {notifText(t, notification)}
+          </Text>
         </View>
         <TouchableOpacity onPress={dismiss} style={styles.closeBtn}>
-          <Ionicons name="close" size={18} color="#aaa" />
+          <Ionicons name="close" size={18} color={colors.textMuted} />
         </TouchableOpacity>
       </View>
-      {/* CORRECTION ICI : Remplacement de div par View */}
-      <View style={styles.progressBg}>
-        <Animated.View style={[styles.progressBar, {
-          width: progressWidth.interpolate({
-            inputRange: [0, 1],
-            outputRange: ["0%", "100%"],
-          }),
-        }]} />
+      <View style={[styles.progressBg, { backgroundColor: colors.surfaceAlt }]}>
+        <Animated.View
+          style={[
+            styles.progressBar,
+            { backgroundColor: colors.notifBg },
+            {
+              width: progressWidth.interpolate({
+                inputRange: [0, 1],
+                outputRange: ["0%", "100%"],
+              }),
+            },
+          ]}
+        />
       </View>
     </Animated.View>
   );
@@ -83,7 +120,6 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     zIndex: 9999,
-    backgroundColor: "#fff",
     borderRadius: 16,
     shadowColor: "#000",
     shadowOpacity: 0.15,
@@ -91,16 +127,21 @@ const styles = StyleSheet.create({
     elevation: 10,
     overflow: "hidden",
     borderWidth: 0.5,
-    borderColor: "#e5e5e5",
   },
   content: { flexDirection: "row", alignItems: "center", padding: 14, gap: 12 },
-  iconBox: { width: 40, height: 40, borderRadius: 12, backgroundColor: "#8a47fa", justifyContent: "center", alignItems: "center" },
+  iconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   textBox: { flex: 1 },
-  title: { fontSize: 14, fontWeight: "600", color: "#1A1A1A", marginBottom: 2 },
-  message: { fontSize: 12, color: "#888" },
+  title: { fontSize: 14, fontWeight: "600", marginBottom: 2 },
+  message: { fontSize: 12 },
   closeBtn: { padding: 4 },
-  progressBg: { height: 3, backgroundColor: "#f0f0f0" },
-  progressBar: { height: 3, backgroundColor: "#8a47fa", borderRadius: 2 },
+  progressBg: { height: 3 },
+  progressBar: { height: 3, borderRadius: 2 },
 });
 
 export default NotificationToast;

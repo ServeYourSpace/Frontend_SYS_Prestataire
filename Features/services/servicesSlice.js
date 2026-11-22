@@ -110,13 +110,13 @@ export const getAllServices = createAsyncThunk(
 
 export const getSousServices = createAsyncThunk(
   "services/getSousServices",
-  async (service, thunkAPI) => {
+  async (serviceId, thunkAPI) => {
     try {
       const storedUser = await getUserFromStorage();
       const accessToken = storedUser?.accessToken;
 
-      const response = await customFetch.post(
-        `/api/v1/services/sousService?service=${service}`,
+      const response = await customFetch.get(
+        `/api/v1/services/${serviceId}/sousservices`,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -125,8 +125,14 @@ export const getSousServices = createAsyncThunk(
         },
       );
 
+      console.log("🚀 getSousServices response:", response.data);
+
       return response.data;
     } catch (error) {
+      console.log(
+        "❌ Erreur getSousServices:",
+        error.response?.data || error.message,
+      );
       return thunkAPI.rejectWithValue(
         error.response?.data ||
           "Erreur lors de la récupération des sous-services",
@@ -191,10 +197,10 @@ export const addServiceToPrestataire = createAsyncThunk(
 
       const response = await customFetch.post(
         `/api/utilisateur/${userId}/add-service`,
-        null, // 👈 pas de body
+        null,
         {
           params: {
-            nomService: nomService.trim(), // 👈 IMPORTANT
+            nomService: nomService.trim(),
           },
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -204,9 +210,15 @@ export const addServiceToPrestataire = createAsyncThunk(
 
       return response.data;
     } catch (error) {
-      return rejectWithValue(
-        error.response?.data || "Erreur lors de l'ajout du service",
-      );
+      console.log("Erreur complète :", error);
+
+      if (error.response) {
+        console.log("Status :", error.response.status);
+        console.log("Data :", error.response.data);
+        return rejectWithValue(error.response.data);
+      }
+
+      return rejectWithValue(error.message);
     }
   },
 );
