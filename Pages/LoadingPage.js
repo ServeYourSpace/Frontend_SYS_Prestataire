@@ -2,10 +2,12 @@ import React, { useEffect, useRef } from "react";
 import { View, Animated, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
+import useAppTheme from "../Features/theme/Useapptheme";
 
 export default function LoadingPage() {
   const rotation = useRef(new Animated.Value(0)).current;
   const navigation = useNavigation();
+  const { isDark } = useAppTheme();
 
   useEffect(() => {
     Animated.loop(
@@ -19,9 +21,7 @@ export default function LoadingPage() {
     const checkUser = async () => {
       try {
         const token = await AsyncStorage.getItem("token");
-        // console.log("Token existant :", token);
 
-        // Redirection selon token
         if (token) {
           navigation.replace("Dashboard");
         } else {
@@ -42,7 +42,12 @@ export default function LoadingPage() {
   });
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: isDark ? "#2E1F45" : "#5E17EB" },
+      ]}
+    >
       <Animated.Image
         source={require("../assets/images/ServiGOlogo.png")}
         style={[styles.image, { transform: [{ rotate: rotateInterpolate }] }]}
@@ -56,7 +61,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#5E17EB",
   },
   image: { width: 300, height: 300 },
 });

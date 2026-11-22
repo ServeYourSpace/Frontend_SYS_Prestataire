@@ -1,56 +1,114 @@
+// Components/ServiceHistorique.js
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
+import useAppTheme from "../Features/theme/Useapptheme";
 
-const DEFAULT_SERVICES = [
-  { icon: "🔧", label: "fuite robinet", date: "11/04 22:12" },
-  { icon: "🚽", label: "montage WC", date: "11/04 22:12" },
-];
+const getIcon = (serviceNom = "") => {
+  const nom = serviceNom.toLowerCase();
+  if (nom.includes("plomb") || nom.includes("robinet") || nom.includes("wc"))
+    return "🔧";
+  if (nom.includes("electr")) return "⚡";
+  if (nom.includes("peinture")) return "🎨";
+  if (nom.includes("menuis") || nom.includes("bois")) return "🪚";
+  if (nom.includes("nettoy")) return "🧹";
+  if (nom.includes("jardinage")) return "🌿";
+  return "🛠️";
+};
 
-const ServiceHistorique = ({ services = DEFAULT_SERVICES, onSeeMore }) => {
+const formatDate = (dateCreation) => {
+  if (!dateCreation) return "";
+  const d = new Date(dateCreation);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const hours = String(d.getHours()).padStart(2, "0");
+  const mins = String(d.getMinutes()).padStart(2, "0");
+  return `${day}/${month} ${hours}:${mins}`;
+};
+
+const ServiceHistorique = ({ services = [], onSeeMore }) => {
+  const { t } = useTranslation();
+  const { colors } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
+  const displayed = services.slice(0, 3);
+
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>Historique de service</Text>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      <Text style={[styles.title, { color: colors.text }]}>
+        {t("serviceHistorique.title")}
+      </Text>
 
-      {services.map((service, index) => (
-        <View key={index} style={styles.row}>
-          <View style={styles.iconBox}>
-            <Text style={styles.iconText}>{service.icon}</Text>
+      {displayed.length === 0 ? (
+        <Text style={[styles.empty, { color: colors.textMuted }]}>
+          {t("serviceHistorique.empty")}
+        </Text>
+      ) : (
+        displayed.map((item, index) => (
+          <View key={item.id ?? index} style={styles.row}>
+            <View
+              style={[styles.iconBox, { backgroundColor: colors.surfaceAlt }]}
+            >
+              <Text style={styles.iconText}>{getIcon(item.serviceNom)}</Text>
+            </View>
+
+            <View style={styles.info}>
+              <Text
+                style={[styles.label, { color: colors.text }]}
+                numberOfLines={1}
+              >
+                {item.serviceNom || t("serviceHistorique.defaultServiceName")}
+              </Text>
+              <Text
+                style={[styles.client, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {item.clientPrenom} {item.clientNom}
+              </Text>
+            </View>
+
+            <View style={styles.right}>
+              <Text style={[styles.date, { color: colors.textMuted }]}>
+                {formatDate(item.dateCreation)}
+              </Text>
+              <Text style={[styles.prix, { color: colors.purple }]}>
+                {item.prixPropose} DH
+              </Text>
+            </View>
           </View>
-          <Text style={styles.label} numberOfLines={1}>
-            {service.label}
-          </Text>
-          <Text style={styles.date}>{service.date}</Text>
-        </View>
-      ))}
+        ))
+      )}
 
-      <TouchableOpacity onPress={onSeeMore} activeOpacity={0.7}>
-        <Text style={styles.seeMore}>savoir plus →</Text>
-      </TouchableOpacity>
+      {onSeeMore && (
+        <TouchableOpacity onPress={onSeeMore} activeOpacity={0.7}>
+          <Text style={[styles.seeMore, { color: colors.purple }]}>
+            {t("serviceHistorique.seeMore")}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#fff",
     borderRadius: 16,
-    padding: 7,
-    paddingLeft: 12,
-    paddingRight: 14,
+    padding: 10,
+    paddingHorizontal: 12,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
     elevation: 3,
     gap: 8,
-
-    maxHeight: 150,
+    minHeight: 170,
   },
   title: {
     fontSize: 13,
     fontWeight: "700",
-    color: "#1a1a2e",
-    marginBottom: 2,
+  },
+  empty: {
+    fontSize: 11,
+    textAlign: "center",
+    paddingVertical: 8,
   },
   row: {
     flexDirection: "row",
@@ -61,26 +119,36 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 8,
-    backgroundColor: "#f0ebfa",
     alignItems: "center",
     justifyContent: "center",
   },
   iconText: {
     fontSize: 13,
   },
-  label: {
+  info: {
     flex: 1,
+    gap: 1,
+  },
+  label: {
     fontSize: 11,
-    color: "#333",
-    fontWeight: "500",
+    fontWeight: "600",
+  },
+  client: {
+    fontSize: 10,
+  },
+  right: {
+    alignItems: "flex-end",
+    gap: 2,
   },
   date: {
-    fontSize: 10,
-    color: "#aaa",
+    fontSize: 9,
+  },
+  prix: {
+    fontSize: 11,
+    fontWeight: "700",
   },
   seeMore: {
     fontSize: 11,
-    color: "#7B5EA7",
     fontWeight: "700",
     marginTop: 2,
   },

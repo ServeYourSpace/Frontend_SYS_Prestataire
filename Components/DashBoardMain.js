@@ -1,61 +1,169 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
   SafeAreaView,
   Image,
   TouchableOpacity,
-  Modal,
   Text,
-  Pressable,
   StyleSheet,
   BackHandler,
+  Modal,
+  StatusBar,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { Client } from "@stomp/stompjs";
+import { withWsAuth } from "../utils/wsAuth";
+import { useTranslation } from "react-i18next";
+import "text-encoding";
 
-import { fetchUser, logoutUser } from "../Features/user/userSlice";
+import {
+  fetchUser,
+  logoutUser,
+  saveObjectifJour,
+  fetchSolde,
+  setSolde,
+} from "../Features/user/userSlice";
+import { fetchDashboardStats } from "../Features/statistique/statistiqueSlice";
+import { url } from "../utils/axios";
 
 import {
   DashboardBodyPrestataireMain,
-  FooterNav,
   LogoutModal,
   SideBar,
+  LoadingScreen,
 } from "../Components";
-import { LoadingPage } from "../Pages";
+import DailyGoalModal from "../Components/DailyGoalModal";
+import CongratulationsModal from "../Components/CongratulationsModal";
+import SoldeBadge from "../Components/SoldeBadge";
+import useAppTheme from "../Features/theme/Useapptheme";
+import { getUserImageUri } from "../utils/userImage";
+import MissionEnCoursBanner from "./MissionEnCoursBanner";
 
-const DashBoardMain = ({
-  dailyCurrent = 200,
-  dailyTotal = 500,
-  completedCount = 18,
-  inProgressCount = 8,
-  weekData,
-  services,
-  onSeeMore,
-}) => {
+const MIN_LOADING_DELAY = 1800;
+
+const DashBoardMain = ({ onSeeMore }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigation = useNavigation();
+  const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
 
-  const { userInfos } = useSelector((state) => state.user);
+  const {
+    userInfos,
+    solde,
+    loading: soldeLoading,
+  } = useSelector((state) => state.user);
+  const token = useSelector((state) => state.user.user?.accessToken);
+  const { stats, loading } = useSelector((state) => state.statistique);
+
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [showGoalModal, setShowGoalModal] = useState(false);
+  const [showCongrats, setShowCongrats] = useState(false);
+  const [congratsShown, setCongratsShown] = useState(false);
+
+  const stompClient = useRef(null);
+
+  const [minDelayDone, setMinDelayDone] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setMinDelayDone(true), MIN_LOADING_DELAY);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    dispatch(fetchUser());
+    dispatch(fetchDashboardStats());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (userInfos?.idUtilisateur) {
+      dispatch(fetchSolde(userInfos.idUtilisateur));
+    }
+  }, [userInfos?.idUtilisateur, dispatch]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (userInfos?.idUtilisateur) {
+        dispatch(fetchSolde(userInfos.idUtilisateur));
+      }
+    }, [userInfos?.idUtilisateur, dispatch]),
+  );
+
+  useEffect(() => {
+    if (!userInfos?.idUtilisateur || !token) return;
+
+    const client = new Client(withWsAuth({
+      brokerURL: `ws://${url}/ws-notifications/websocket`,
+      forceBinaryWSFrames: true,
+      appendMissingNULLonIncoming: true,
+      connectHeaders: { Authorization: `Bearer ${token}` },
+      onConnect: () => {
+        client.subscribe(
+          `/topic/solde/${userInfos.idUtilisateur}`,
+          (message) => {
+            const nouveauSolde = JSON.parse(message.body);
+            dispatch(setSolde(nouveauSolde));
+          },
+        );
+
+        client.subscribe(
+          `/topic/objectifJour/${userInfos.idUtilisateur}`,
+          () => {
+            dispatch(fetchDashboardStats());
+          },
+        );
+      },
+      onStompError: (frame) => {
+        console.error("Erreur STOMP (solde):", frame);
+      },
+    }));
+
+    client.activate();
+    stompClient.current = client;
+
+    return () => {
+      stompClient.current?.deactivate();
+    };
+  }, [userInfos?.idUtilisateur, token, dispatch]);
+
+  useEffect(() => {
+    if (!stats) return;
+
+    const objectif = userInfos?.objectifJour ?? 0;
+    const current = stats.dailyCurrent ?? 0;
+    const objectifAtteint = objectif > 0 && current >= objectif;
+
+    if (objectifAtteint && !congratsShown) {
+      setShowCongrats(true);
+      setCongratsShown(true);
+    }
+  }, [stats, userInfos?.objectifJour]);
+
+  const handleGoalConfirm = async (montant) => {
+    setShowGoalModal(false);
+    const result = await dispatch(saveObjectifJour(montant));
+    if (result.meta.requestStatus === "fulfilled") {
+      await Promise.all([
+        dispatch(fetchUser()),
+        dispatch(fetchDashboardStats()),
+      ]);
+    } else {
+      console.error("Erreur sauvegarde objectif:", result.payload);
+    }
+  };
 
   const handleLogout = () => {
     setShowLogoutModal(false);
     dispatch(logoutUser());
     navigation.replace("Login");
   };
-  useEffect(() => {
-    dispatch(fetchUser());
-  }, [dispatch]);
-  const toggleSidebar = () => {
-    setSidebarVisible(!sidebarVisible);
-  };
+
+  const toggleSidebar = () => setSidebarVisible(!sidebarVisible);
 
   const getInitials = () => {
-    if (userInfos?.nom && userInfos?.prenom) {
+    if (userInfos?.nom && userInfos?.prenom)
       return userInfos.nom[0] + userInfos.prenom[0];
-    }
     return "U";
   };
 
@@ -65,211 +173,179 @@ const DashBoardMain = ({
         setShowLogoutModal(true);
         return true;
       };
-      BackHandler.addEventListener("hardwareBackPress", onBackPress);
-      return () =>
-        BackHandler.removeEventListener("hardwareBackPress", onBackPress);
+      const subscription = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress,
+      );
+      return () => subscription.remove();
     }, []),
   );
 
+  // stats.weekData ne fournit qu'un label déjà en dur (ex. "Lun") et un
+  // flag `today` par jour — pas de vraie date. On la reconstruit ici :
+  // en supposant que les jours sont consécutifs et qu'un seul est "today",
+  // on peut retrouver la date de chaque jour par décalage depuis aujourd'hui.
+  // BarDiagramForWeekGoalsHistorique s'en sert (via item.date) pour afficher
+  // le nom du jour dans la langue active au lieu du label figé du backend.
+  const rawWeekData = stats?.weekData ?? [];
+  const todayIndex = rawWeekData.findIndex((d) => d.today);
+  const weekData = rawWeekData.map((d, index) => {
+    const date = new Date();
+    if (todayIndex !== -1) {
+      date.setDate(date.getDate() - (todayIndex - index));
+    }
+    return {
+      label: d.label, // fallback si jamais todayIndex === -1
+      date: todayIndex !== -1 ? date : undefined,
+      value: d.value,
+      isToday: d.today,
+    };
+  });
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      {/* MODAL LOGOUT */}
+    <SafeAreaView
+      style={[styles.safeArea, { backgroundColor: colors.background }]}
+    >
+      <StatusBar
+        barStyle={colors.statusBar}
+        backgroundColor={colors.background}
+      />
+
       <LogoutModal
         visible={showLogoutModal}
         onConfirm={handleLogout}
         onCancel={() => setShowLogoutModal(false)}
       />
 
-      <View style={styles.container}>
-        {/* HEADER */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={toggleSidebar}>
-            <Ionicons name="menu" size={30} color="#6200ea" />
-          </TouchableOpacity>
+      <DailyGoalModal
+        visible={showGoalModal}
+        onConfirm={handleGoalConfirm}
+        onClose={() => setShowGoalModal(false)}
+        currentAchieved={stats?.dailyCurrent ?? 0}
+      />
 
-          <Image
-            source={require("../assets/images/sg.png")}
-            style={styles.logo}
-          />
+      <CongratulationsModal
+        visible={showCongrats}
+        amount={userInfos?.objectifJour}
+        onNewGoal={() => {
+          setShowCongrats(false);
+          setCongratsShown(false);
+          setShowGoalModal(true);
+        }}
+        onClose={() => setShowCongrats(false)}
+      />
 
-          <View style={styles.avatar}>
-            {userInfos?.userImage ? (
-              <Image
-                source={{ uri: userInfos.userImage }}
-                style={styles.avatarImg}
-              />
-            ) : (
-              <Text style={styles.avatarText}>{getInitials()}</Text>
-            )}
-          </View>
-        </View>
-        {/* Sidebar */}
-        {sidebarVisible && (
-          <View style={styles.sidebarWrapper}>
-            {/* OVERLAY (fond sombre cliquable) */}
-            <TouchableOpacity
-              style={styles.sidebarOverlay}
-              onPress={() => setSidebarVisible(false)}
+      {/* Sidebar en Modal natif : rendu dans une couche séparée,
+          donc toujours au-dessus du footer global, sans jonglage de zIndex */}
+      <Modal
+        visible={sidebarVisible}
+        transparent
+        animationType="none"
+        onRequestClose={() => setSidebarVisible(false)}
+        statusBarTranslucent
+      >
+        <TouchableOpacity
+          style={styles.sidebarOverlay}
+          activeOpacity={1}
+          onPress={() => setSidebarVisible(false)}
+        >
+          <SideBar onClose={() => setSidebarVisible(false)} />
+        </TouchableOpacity>
+      </Modal>
+
+      <View style={styles.header}>
+        <TouchableOpacity onPress={toggleSidebar}>
+          <Ionicons name="menu" size={30} color={colors.purple} />
+        </TouchableOpacity>
+        <Image
+          source={require("../assets/images/SyS_Logo.png")}
+          style={[styles.logo, isDark && { tintColor: "#fff" }]}
+        />
+        <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
+          {userInfos?.userImage ? (
+            <Image
+              source={{ uri: getUserImageUri(userInfos.userImage) }}
+              style={styles.avatarImg}
             />
-
-            {/* SIDEBAR (NON cliquable pour fermer) */}
-            <View style={styles.sidebarContainer}>
-              <SideBar onClose={() => setSidebarVisible(false)} />
-            </View>
-          </View>
-        )}
-        {/* GREETING */}
-        <View style={styles.greeting}>
-          <Text style={styles.greetingTitle}>Bonjour {userInfos?.nom}</Text>
-
-          <Text style={styles.greetingSub}>Voici ton dashboard du jour</Text>
+          ) : (
+            <Text style={styles.avatarText}>{getInitials()}</Text>
+          )}
         </View>
+      </View>
 
-        {/* BODY */}
-        <View style={{ flex: 1 }}>
-          <DashboardBodyPrestataireMain
-            userInfos={userInfos}
-            dailyCurrent={dailyCurrent}
-            dailyTotal={dailyTotal}
-            weekData={weekData}
-            completedCount={completedCount}
-            inProgressCount={inProgressCount}
-            services={services}
-            onSeeMore={onSeeMore}
-            getInitials={getInitials}
+      {/* Mission acceptée en cours : on y revient d'ici */}
+      <MissionEnCoursBanner trackingRoute="OrderTrackingPrestataire" />
+
+      <View style={styles.body}>
+        <View style={styles.greeting}>
+          <View style={styles.greetingTextWrap}>
+            <Text style={[styles.greetingTitle, { color: colors.text }]}>
+              {t("dashboard.greetingName", { nom: userInfos?.nom })}
+            </Text>
+            <Text style={[styles.greetingSub, { color: colors.textSecondary }]}>
+              {t("dashboard.greetingSubtitle")}
+            </Text>
+          </View>
+
+          <SoldeBadge
+            montant={solde}
+            loading={soldeLoading}
+            onPress={() => navigation.navigate("Profile")}
           />
         </View>
-        <FooterNav />
+
+        <DashboardBodyPrestataireMain
+          userInfos={userInfos}
+          dailyCurrent={stats?.dailyCurrent ?? 0}
+          dailyTotal={userInfos?.objectifJour ?? 500}
+          weekData={weekData}
+          completedCount={stats?.completedCount ?? 0}
+          inProgressCount={stats?.inProgressCount ?? 0}
+          services={stats?.recentServices ?? []}
+          onSeeMore={onSeeMore}
+          getInitials={getInitials}
+          loading={loading}
+        />
       </View>
     </SafeAreaView>
   );
 };
 
-/* ───────── STYLES ───────── */
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#f5f5f5",
-  },
-  container: { flex: 1 },
-
+  safeArea: { flex: 1 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    padding: 15,
     alignItems: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 6,
   },
-
-  logo: {
-    width: 40,
-    height: 40,
-    resizeMode: "contain",
-  },
-
+  logo: { width: 60, height: 60, resizeMode: "contain" },
+  body: { flex: 1 },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#8B6BBE",
     justifyContent: "center",
     alignItems: "center",
   },
-  sidebarWrapper: {
-    position: "absolute",
-    width: "100%",
-    height: "100%",
-    zIndex: 100,
-  },
-  avatarImg: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 20,
-  },
-  avatarText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
+  avatarImg: { width: "100%", height: "100%", borderRadius: 20 },
+  avatarText: { color: "#fff", fontWeight: "bold" },
   greeting: {
-    paddingHorizontal: 16,
-    marginBottom: 10,
-  },
-  greetingTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-  greetingSub: {
-    fontSize: 12,
-    color: "#888",
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.3)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalContent: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 24,
-    width: "80%",
-    alignItems: "center",
-  },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 10,
-  },
-  modalMessage: {
-    fontSize: 16,
-    marginBottom: 20,
-    textAlign: "center",
-  },
-  modalButtonsRow: {
     flexDirection: "row",
-    width: "100%",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    marginBottom: 8,
   },
-  sidebarContainer: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    bottom: 0,
-    width: "75%",
-    backgroundColor: "#fff",
-    zIndex: 101,
-    elevation: 10, // Android
-  },
+  greetingTextWrap: { flexShrink: 1 },
+  greetingTitle: { fontSize: 20, fontWeight: "bold" },
+  greetingSub: { fontSize: 12 },
   sidebarOverlay: {
-    position: "absolute",
+    flexDirection: "row",
     width: "100%",
     height: "100%",
     backgroundColor: "rgba(0,0,0,0.4)",
-  },
-  logoutButton: {
-    flex: 1,
-    backgroundColor: "#5E17EB",
-    padding: 12,
-    borderRadius: 8,
-    marginRight: 5,
-    alignItems: "center",
-  },
-  cancelButton: {
-    flex: 1,
-    borderWidth: 2,
-    borderColor: "#5E17EB",
-    padding: 12,
-    borderRadius: 8,
-    marginLeft: 5,
-    alignItems: "center",
-  },
-
-  logoutButtonText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-
-  cancelButtonText: {
-    color: "#5E17EB",
-    fontWeight: "bold",
   },
 });
 
