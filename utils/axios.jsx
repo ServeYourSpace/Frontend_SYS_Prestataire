@@ -1,7 +1,8 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export const url = "http://192.168.100.215:8085"; // URL de l'API backend
+// URL de la gateway : mettre EXPO_PUBLIC_API_URL=http://<IP du PC>:8080 dans .env.local (non commité)
+export const url = process.env.EXPO_PUBLIC_API_URL || "http://192.168.100.215:8085";
 
 const customFetch = axios.create({
   baseURL: url,
