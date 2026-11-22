@@ -1,4 +1,17 @@
 {
+  "network": {
+    "timeout": "The server is taking too long to respond. Check your connection and try again.",
+    "unreachable": "Cannot reach the server. Check your internet connection."
+  },
+  "deleteAccount": {
+    "title": "Delete my account",
+    "keyword": "DELETE",
+    "typeKeyword": "Type {{word}} to confirm",
+    "warningTitle": "This cannot be undone",
+    "warningText": "Your name, email, phone, photo and ID card will be erased and you will no longer be able to sign in. Mission history stays anonymous. Any remaining balance cannot be recovered.",
+    "button": "Delete permanently",
+    "done": "Your account has been deleted"
+  },
   "settings": {
     "title": "Settings",
     "editProfile": "Edit profile",

@@ -9,6 +9,7 @@ import {
   Image,
   Switch,
   Platform,
+  Linking,
   ActivityIndicator,
   StatusBar,
 } from "react-native";
@@ -22,6 +23,9 @@ import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import ThemeSettingRow from "../Components/Themesettingrow";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { getUserImageUri } from "../utils/userImage";
+
+// Pages légales publiques (site vitrine) : exigées par les stores.
+const LEGAL_URL = "https://serve-your-space.vercel.app";
 
 // ─── Ligne de réglage réutilisable ──────────────────────────────────────
 const SettingRow = ({
@@ -339,13 +343,13 @@ const SettingsScreen = () => {
               <Feather name="file-text" size={18} color={colors.purpleDark} />
             }
             label={t("settings.terms")}
-            onPress={() => navigation.navigate("Terms")}
+            onPress={() => Linking.openURL(LEGAL_URL + "/cgu")}
           />
           <SettingRow
             colors={colors}
             icon={<Feather name="shield" size={18} color={colors.purpleDark} />}
             label={t("settings.privacy")}
-            onPress={() => navigation.navigate("Privacy")}
+            onPress={() => Linking.openURL(LEGAL_URL + "/confidentialite")}
           />
           <SettingRow
             colors={colors}
@@ -366,6 +370,13 @@ const SettingsScreen = () => {
             label={t("settings.logout")}
             danger
             onPress={handleLogout}
+          />
+          <SettingRow
+            colors={colors}
+            icon={<Feather name="trash-2" size={18} color="#E53935" />}
+            label={t("deleteAccount.title")}
+            danger
+            onPress={() => navigation.navigate("DeleteAccount")}
             isLast
           />
         </View>

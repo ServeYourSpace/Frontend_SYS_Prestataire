@@ -321,6 +321,7 @@ import {
   EditProfileScreen,
   ChangeEmailScreen,
   ChangePasswordScreen,
+  DeleteAccountScreen,
 } from "./Pages";
 import { Notifications } from "./utils/Notifications";
 import { updateUserLocation } from "./Features/location/locationSlice";
@@ -554,6 +555,10 @@ const MainApp = () => {
                 <Stack.Screen
                   name="ChangePassword"
                   component={ChangePasswordScreen}
+                />
+                <Stack.Screen
+                  name="DeleteAccount"
+                  component={DeleteAccountScreen}
                 />
               </Stack.Navigator>
             </View>

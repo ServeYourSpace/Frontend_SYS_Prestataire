@@ -1,4 +1,17 @@
 {
+  "network": {
+    "timeout": "Le serveur met trop de temps à répondre. Vérifiez votre connexion et réessayez.",
+    "unreachable": "Impossible de joindre le serveur. Vérifiez votre connexion internet."
+  },
+  "deleteAccount": {
+    "title": "Supprimer mon compte",
+    "keyword": "SUPPRIMER",
+    "typeKeyword": "Tapez {{word}} pour confirmer",
+    "warningTitle": "Action définitive",
+    "warningText": "Votre nom, e-mail, téléphone, photo et carte nationale seront effacés et vous ne pourrez plus vous connecter. L'historique des missions reste anonyme. Le solde restant ne peut pas être récupéré.",
+    "button": "Supprimer définitivement",
+    "done": "Votre compte a été supprimé"
+  },
   "settings": {
     "title": "Paramètres",
     "editProfile": "Modifier le profil",
