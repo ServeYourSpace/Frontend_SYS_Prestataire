@@ -48,11 +48,9 @@
     "defaultUser": "Utilisateur",
     "noEmail": "Non renseigné"
   },
-
   "languageScreen": {
     "title": "Choisir une langue"
   },
-
   "common": {
     "loading": "Chargement...",
     "error": "Erreur",
@@ -64,7 +62,6 @@
     "understood": "Compris",
     "seeAll": "Tout voir"
   },
-
   "profile": {
     "title": "Profil",
     "loading": "Chargement du profil…",
@@ -131,7 +128,6 @@
     "passwordUpdated": "Mot de passe mis à jour",
     "forgotPassword": "Mot de passe oublié ?"
   },
-
   "dashboard": {
     "logoutTitle": "Déconnexion",
     "logoutMessage": "Êtes-vous sûr de vouloir vous déconnecter ?",
@@ -186,7 +182,6 @@
     "letsGo": "On y va ?",
     "noSubService": "Aucun service secondaire disponible pour ce service"
   },
-
   "notifications": {
     "title": "Notifications",
     "unreadCount": "{{count}} non lue",
@@ -199,7 +194,7 @@
     "filterAll": "Toutes",
     "filterUnread": "Non lues",
     "filterRead": "Lues",
-    "insufficientBalanceTitle": "Solde insuffisant",
+    "insufficientBalanceTitle": "Crédit commission épuisé",
     "propositionDetails": "Détails de la proposition",
     "errorLoadDetails": "Impossible de charger les détails.",
     "adjustmentLimit": "Limite d'ajustement atteinte",
@@ -216,13 +211,12 @@
     "sendMyProposition": "Envoyer ma proposition",
     "priceProposedByProvider": "Prix proposé par le prestataire",
     "acceptOffer": "Accepter l'offre",
-    "insufficientBalanceFallback": "Solde insuffisant pour continuer.",
+    "insufficientBalanceFallback": "Rechargez votre crédit commission pour recevoir et accepter des missions.",
     "popupDefaultTitle": "Nouvelle proposition",
     "popupDefaultText": "Un client vous a envoyé une demande.",
     "popupSee": "Voir",
     "understood": "Compris"
   },
-
   "sidebar": {
     "home": "Accueil",
     "search": "Recherche",
@@ -236,14 +230,12 @@
     "defaultUser": "Utilisateur",
     "visitor": "Visiteur"
   },
-
   "footer": {
     "home": "Accueil",
     "messages": "Messages",
     "notifications": "Notifications",
     "profile": "Profil"
   },
-
   "servibot": {
     "messages": [
       "Bonjour ! Comment puis-je vous aider ?",
@@ -252,7 +244,6 @@
       "N'hésitez pas à me poser une question !"
     ]
   },
-
   "recherche": {
     "title": "Recherche en cours",
     "offersReceived": "Une offre reçue",
@@ -262,7 +253,6 @@
     "retryBetterOffer": "Relancer avec une meilleure offre",
     "cancelRequest": "Annuler la demande"
   },
-
   "components": {
     "viewer": {
       "providerCount": "{{count}} prestataire",
@@ -298,7 +288,6 @@
       "infoText": "Les prestataires voient votre offre en temps réel"
     }
   },
-
   "auth": {
     "months": [
       "Janvier",
@@ -328,7 +317,6 @@
       "Nov",
       "Déc"
     ],
-
     "login": {
       "pageTitle": "Connexion",
       "loginText": "Connexion",
@@ -353,7 +341,6 @@
       "connectionErrorTitle": "Erreur de connexion",
       "defaultErrorMessage": "Erreur de connexion, veuillez réessayer."
     },
-
     "signup": {
       "stepInfo": "Informations",
       "stepAccount": "Compte",
@@ -375,7 +362,6 @@
       "continueBtn": "Continuer",
       "closeBtn": "Fermer"
     },
-
     "pageOne": {
       "title": "Créons votre profil",
       "subtitle": "Ces informations nous aident à vous proposer les meilleurs prestataires",
@@ -395,7 +381,6 @@
       "confirm": "Confirmer",
       "next": "Suivant"
     },
-
     "pageTwo": {
       "sendOtpError": "Impossible d'envoyer le code. Veuillez réessayer.",
       "invalidOtp": "Code invalide. Veuillez réessayer.",
@@ -420,7 +405,6 @@
       "confirmPasswordPlaceholder": "Confirmer le mot de passe",
       "creating": "Création en cours…"
     },
-
     "pageThree": {
       "registrationError": "Erreur lors de l'inscription",
       "finalizing": "Finalisation...",
@@ -451,7 +435,6 @@
         }
       }
     },
-
     "forgotPassword": {
       "title": "Mot de passe oublié",
       "subtitle": "Entrez votre e-mail. Vous recevrez un mot de passe provisoire pour vous reconnecter.",
@@ -459,7 +442,6 @@
       "submitLoading": "Envoi en cours…",
       "submit": "Envoyer le mot de passe"
     },
-
     "verifyTempPassword": {
       "title": "Vérifiez votre mot de passe",
       "subtitle": "Entrez le mot de passe provisoire reçu par e-mail.",
@@ -469,7 +451,6 @@
       "resendText": "Rien reçu ? ",
       "resendLink": "Renvoyer le mot de passe"
     },
-
     "newPassword": {
       "title": "Nouveau mot de passe",
       "subtitle": "Choisissez un nouveau mot de passe pour votre compte.",
@@ -484,7 +465,6 @@
       "modalButton": "Se connecter"
     }
   },
-
   "otp": {
     "incompleteTitle": "Code incomplet",
     "incompleteMessage": "Entrez les {{count}} chiffres reçus par e-mail.",
@@ -499,7 +479,6 @@
     "resendCountdown": "Renvoyer dans {{seconds}}s",
     "resend": "Renvoyer le code"
   },
-
   "map": {
     "defaultCategory": "Plombier",
     "chooseLocation": "Choisissez votre position",
@@ -511,7 +490,6 @@
     "typeLabel": "Type : {{type}}",
     "noResult": "Aucun lieu trouvé"
   },
-
   "messages": {
     "title": "Messages",
     "defaultProviderName": "Prestataire",
@@ -524,7 +502,6 @@
     "connecting": "Connexion…",
     "placeholder": "Message…"
   },
-
   "welcome": {
     "greeting": "Bienvenue sur",
     "description": "Rejoignez ServeYourSpace en tant que prestataire et développez votre activité ! Recevez les demandes des clients à proximité, gérez facilement vos services et augmentez vos revenus en quelques clics.",
@@ -573,7 +550,11 @@
     "keepGoing": "Félicitations, continue sur ta lancée !",
     "newGoalBtn": "Fixer un nouvel objectif"
   },
-  "wallet": { "balance": "Solde" },
+  "wallet": {
+    "balance": "Crédit commission",
+    "coversUpTo": "Missions jusqu'à {{montant}} {{devise}}",
+    "rechargeToReceive": "Rechargez pour recevoir des missions"
+  },
   "statusCards": {
     "completed": "Terminées",
     "inProgress": "En cours"
@@ -611,7 +592,8 @@
     "loadErrorText": "Impossible de charger l'offre.",
     "toastSent": "Proposition envoyée avec succès !",
     "toastAccepted": "Offre acceptée ! Démarrage du suivi…",
-    "toastAcceptError": "Erreur lors de l'acceptation"
+    "toastAcceptError": "Erreur lors de l'acceptation",
+    "commissionLine": "Commission {{pourcent}} % : {{commission}} MAD (fin de mission) · vous gardez {{net}} MAD"
   },
   "addServicePopup": {
     "title": "Service ajouté avec succès",

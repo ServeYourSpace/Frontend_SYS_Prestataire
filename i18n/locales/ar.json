@@ -48,11 +48,9 @@
     "defaultUser": "المستخدم",
     "noEmail": "غير محدد"
   },
-
   "languageScreen": {
     "title": "اختر لغة"
   },
-
   "common": {
     "loading": "جارٍ التحميل...",
     "error": "خطأ",
@@ -64,7 +62,6 @@
     "understood": "حسناً",
     "seeAll": "عرض الكل"
   },
-
   "profile": {
     "title": "الملف الشخصي",
     "loading": "جارٍ تحميل الملف الشخصي…",
@@ -131,7 +128,6 @@
     "passwordUpdated": "تم تحديث كلمة المرور",
     "forgotPassword": "نسيت كلمة المرور؟"
   },
-
   "dashboard": {
     "logoutTitle": "تسجيل الخروج",
     "logoutMessage": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
@@ -186,7 +182,6 @@
     "letsGo": "هل نبدأ؟",
     "noSubService": "لا توجد خدمة فرعية متاحة لهذه الخدمة"
   },
-
   "notifications": {
     "title": "الإشعارات",
     "unreadCount": "{{count}} غير مقروء",
@@ -199,7 +194,7 @@
     "filterAll": "الكل",
     "filterUnread": "غير مقروءة",
     "filterRead": "مقروءة",
-    "insufficientBalanceTitle": "الرصيد غير كافٍ",
+    "insufficientBalanceTitle": "نفد رصيد العمولة",
     "propositionDetails": "تفاصيل العرض",
     "errorLoadDetails": "تعذّر تحميل التفاصيل.",
     "adjustmentLimit": "تم بلوغ حد التعديل",
@@ -216,13 +211,12 @@
     "sendMyProposition": "إرسال عرضي",
     "priceProposedByProvider": "السعر المقترح من مقدّم الخدمة",
     "acceptOffer": "قبول العرض",
-    "insufficientBalanceFallback": "الرصيد غير كافٍ للمتابعة.",
+    "insufficientBalanceFallback": "اشحن رصيد العمولة لتلقي المهام وقبولها.",
     "popupDefaultTitle": "عرض جديد",
     "popupDefaultText": "أرسل لك زبون طلباً.",
     "popupSee": "عرض",
     "understood": "فهمت"
   },
-
   "sidebar": {
     "home": "الرئيسية",
     "search": "بحث",
@@ -236,14 +230,12 @@
     "defaultUser": "المستخدم",
     "visitor": "زائر"
   },
-
   "footer": {
     "home": "الرئيسية",
     "messages": "الرسائل",
     "notifications": "الإشعارات",
     "profile": "الملف الشخصي"
   },
-
   "servibot": {
     "messages": [
       "مرحباً! كيف يمكنني مساعدتك؟",
@@ -252,7 +244,6 @@
       "لا تتردد في طرح سؤال عليّ!"
     ]
   },
-
   "recherche": {
     "title": "البحث جارٍ",
     "offersReceived": "عرض واحد مستلم",
@@ -262,7 +253,6 @@
     "retryBetterOffer": "إعادة المحاولة بعرض أفضل",
     "cancelRequest": "إلغاء الطلب"
   },
-
   "components": {
     "viewer": {
       "providerCount": "{{count}} مقدّم خدمة",
@@ -298,7 +288,6 @@
       "infoText": "يرى مقدّمو الخدمة عرضك في الوقت الفعلي"
     }
   },
-
   "auth": {
     "months": [
       "يناير",
@@ -328,7 +317,6 @@
       "نون",
       "دج"
     ],
-
     "login": {
       "pageTitle": "تسجيل الدخول",
       "loginText": "تسجيل الدخول",
@@ -353,7 +341,6 @@
       "connectionErrorTitle": "خطأ في الاتصال",
       "defaultErrorMessage": "خطأ في الاتصال، يرجى المحاولة مرة أخرى."
     },
-
     "signup": {
       "stepInfo": "المعلومات",
       "stepAccount": "الحساب",
@@ -375,7 +362,6 @@
       "continueBtn": "متابعة",
       "closeBtn": "إغلاق"
     },
-
     "pageOne": {
       "title": "لننشئ ملفك الشخصي",
       "subtitle": "تساعدنا هذه المعلومات على اقتراح أفضل مقدّمي الخدمة لك",
@@ -395,7 +381,6 @@
       "confirm": "تأكيد",
       "next": "التالي"
     },
-
     "pageTwo": {
       "sendOtpError": "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى.",
       "invalidOtp": "رمز غير صالح. يرجى المحاولة مرة أخرى.",
@@ -420,7 +405,6 @@
       "confirmPasswordPlaceholder": "تأكيد كلمة المرور",
       "creating": "جارٍ الإنشاء…"
     },
-
     "pageThree": {
       "registrationError": "خطأ أثناء التسجيل",
       "finalizing": "جارٍ الإنهاء...",
@@ -451,7 +435,6 @@
         }
       }
     },
-
     "forgotPassword": {
       "title": "نسيت كلمة المرور",
       "subtitle": "أدخل بريدك الإلكتروني. ستتلقى كلمة مرور مؤقتة لإعادة تسجيل الدخول.",
@@ -459,7 +442,6 @@
       "submitLoading": "جارٍ الإرسال…",
       "submit": "إرسال كلمة المرور"
     },
-
     "verifyTempPassword": {
       "title": "تحقق من كلمة مرورك",
       "subtitle": "أدخل كلمة المرور المؤقتة المستلمة عبر البريد الإلكتروني.",
@@ -469,7 +451,6 @@
       "resendText": "لم تستلم شيئاً؟ ",
       "resendLink": "إعادة إرسال كلمة المرور"
     },
-
     "newPassword": {
       "title": "كلمة مرور جديدة",
       "subtitle": "اختر كلمة مرور جديدة لحسابك.",
@@ -484,7 +465,6 @@
       "modalButton": "تسجيل الدخول"
     }
   },
-
   "otp": {
     "incompleteTitle": "رمز غير مكتمل",
     "incompleteMessage": "أدخل الأرقام الـ {{count}} المستلمة عبر البريد الإلكتروني.",
@@ -499,7 +479,6 @@
     "resendCountdown": "إعادة الإرسال خلال {{seconds}} ثانية",
     "resend": "إعادة إرسال الرمز"
   },
-
   "map": {
     "defaultCategory": "سباك",
     "chooseLocation": "اختر موقعك",
@@ -511,7 +490,6 @@
     "typeLabel": "النوع: {{type}}",
     "noResult": "لم يتم العثور على أي مكان"
   },
-
   "messages": {
     "title": "الرسائل",
     "defaultProviderName": "مقدّم الخدمة",
@@ -524,7 +502,6 @@
     "connecting": "جارٍ الاتصال…",
     "placeholder": "رسالة…"
   },
-
   "welcome": {
     "greeting": "مرحباً بك في",
     "description": "انضم إلى ServeYourSpace كمقدّم خدمة وطوّر نشاطك! استقبل طلبات العملاء القريبين منك، وأدر خدماتك بسهولة، وزد دخلك ببضع نقرات.",
@@ -573,7 +550,11 @@
     "keepGoing": "تهانينا، واصل على هذا المنوال!",
     "newGoalBtn": "تحديد هدف جديد"
   },
-  "wallet": { "balance": "الرصيد" },
+  "wallet": {
+    "balance": "رصيد العمولة",
+    "coversUpTo": "يغطي مهام حتى {{montant}} {{devise}}",
+    "rechargeToReceive": "اشحن رصيدك لتلقي المهام"
+  },
   "statusCards": {
     "completed": "منتهية",
     "inProgress": "قيد الإنجاز"
@@ -611,7 +592,8 @@
     "loadErrorText": "تعذّر تحميل العرض.",
     "toastSent": "تم إرسال العرض بنجاح!",
     "toastAccepted": "تم قبول العرض! بدء التتبع…",
-    "toastAcceptError": "حدث خطأ أثناء قبول العرض"
+    "toastAcceptError": "حدث خطأ أثناء قبول العرض",
+    "commissionLine": "العمولة {{pourcent}}%: {{commission}} درهم (عند نهاية المهمة) · يبقى لك {{net}} درهم"
   },
   "addServicePopup": {
     "title": "تمت إضافة الخدمة بنجاح",

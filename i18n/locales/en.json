@@ -48,11 +48,9 @@
     "defaultUser": "User",
     "noEmail": "Not provided"
   },
-
   "languageScreen": {
     "title": "Choose a language"
   },
-
   "common": {
     "loading": "Loading...",
     "error": "Error",
@@ -64,7 +62,6 @@
     "understood": "Got it",
     "seeAll": "See all"
   },
-
   "profile": {
     "title": "Profile",
     "loading": "Loading profile…",
@@ -131,7 +128,6 @@
     "passwordUpdated": "Password updated",
     "forgotPassword": "Forgot password?"
   },
-
   "dashboard": {
     "logoutTitle": "Log out",
     "logoutMessage": "Are you sure you want to log out?",
@@ -186,7 +182,6 @@
     "letsGo": "Shall we?",
     "noSubService": "No sub-service available for this service"
   },
-
   "notifications": {
     "title": "Notifications",
     "unreadCount": "{{count}} unread",
@@ -199,7 +194,7 @@
     "filterAll": "All",
     "filterUnread": "Unread",
     "filterRead": "Read",
-    "insufficientBalanceTitle": "Insufficient balance",
+    "insufficientBalanceTitle": "Commission credit used up",
     "propositionDetails": "Offer details",
     "errorLoadDetails": "Unable to load details.",
     "adjustmentLimit": "Adjustment limit reached",
@@ -216,13 +211,12 @@
     "sendMyProposition": "Send my offer",
     "priceProposedByProvider": "Price offered by the provider",
     "acceptOffer": "Accept offer",
-    "insufficientBalanceFallback": "Insufficient balance to continue.",
+    "insufficientBalanceFallback": "Top up your commission credit to receive and accept missions.",
     "popupDefaultTitle": "New proposal",
     "popupDefaultText": "A client sent you a request.",
     "popupSee": "View",
     "understood": "Got it"
   },
-
   "sidebar": {
     "home": "Home",
     "search": "Search",
@@ -236,14 +230,12 @@
     "defaultUser": "User",
     "visitor": "Guest"
   },
-
   "footer": {
     "home": "Home",
     "messages": "Messages",
     "notifications": "Notifications",
     "profile": "Profile"
   },
-
   "servibot": {
     "messages": [
       "Hello! How can I help you?",
@@ -252,7 +244,6 @@
       "Feel free to ask me a question!"
     ]
   },
-
   "recherche": {
     "title": "Search in progress",
     "offersReceived": "One offer received",
@@ -262,7 +253,6 @@
     "retryBetterOffer": "Retry with a better offer",
     "cancelRequest": "Cancel request"
   },
-
   "components": {
     "viewer": {
       "providerCount": "{{count}} provider",
@@ -298,7 +288,6 @@
       "infoText": "Providers see your offer in real time"
     }
   },
-
   "auth": {
     "months": [
       "January",
@@ -328,7 +317,6 @@
       "Nov",
       "Dec"
     ],
-
     "login": {
       "pageTitle": "Log in",
       "loginText": "Log in",
@@ -353,7 +341,6 @@
       "connectionErrorTitle": "Connection error",
       "defaultErrorMessage": "Connection error, please try again."
     },
-
     "signup": {
       "stepInfo": "Information",
       "stepAccount": "Account",
@@ -375,7 +362,6 @@
       "continueBtn": "Continue",
       "closeBtn": "Close"
     },
-
     "pageOne": {
       "title": "Let's create your profile",
       "subtitle": "This information helps us offer you the best providers",
@@ -395,7 +381,6 @@
       "confirm": "Confirm",
       "next": "Next"
     },
-
     "pageTwo": {
       "sendOtpError": "Unable to send the code. Please try again.",
       "invalidOtp": "Invalid code. Please try again.",
@@ -420,7 +405,6 @@
       "confirmPasswordPlaceholder": "Confirm password",
       "creating": "Creating…"
     },
-
     "pageThree": {
       "registrationError": "Sign-up error",
       "finalizing": "Finalizing...",
@@ -451,7 +435,6 @@
         }
       }
     },
-
     "forgotPassword": {
       "title": "Forgot password",
       "subtitle": "Enter your email. You'll receive a temporary password to log back in.",
@@ -459,7 +442,6 @@
       "submitLoading": "Sending…",
       "submit": "Send password"
     },
-
     "verifyTempPassword": {
       "title": "Verify your password",
       "subtitle": "Enter the temporary password received by email.",
@@ -469,7 +451,6 @@
       "resendText": "Didn't receive anything? ",
       "resendLink": "Resend password"
     },
-
     "newPassword": {
       "title": "New password",
       "subtitle": "Choose a new password for your account.",
@@ -484,7 +465,6 @@
       "modalButton": "Log in"
     }
   },
-
   "otp": {
     "incompleteTitle": "Incomplete code",
     "incompleteMessage": "Enter the {{count}} digits received by email.",
@@ -499,7 +479,6 @@
     "resendCountdown": "Resend in {{seconds}}s",
     "resend": "Resend code"
   },
-
   "map": {
     "defaultCategory": "Plumber",
     "chooseLocation": "Choose your location",
@@ -511,7 +490,6 @@
     "typeLabel": "Type: {{type}}",
     "noResult": "No place found"
   },
-
   "messages": {
     "title": "Messages",
     "defaultProviderName": "Provider",
@@ -524,7 +502,6 @@
     "connecting": "Connecting…",
     "placeholder": "Message…"
   },
-
   "welcome": {
     "greeting": "Welcome to",
     "description": "Join ServeYourSpace as a provider and grow your business! Receive requests from nearby clients, easily manage your services and increase your revenue in just a few clicks.",
@@ -573,7 +550,11 @@
     "keepGoing": "Congratulations, keep it up!",
     "newGoalBtn": "Set a new goal"
   },
-  "wallet": { "balance": "Balance" },
+  "wallet": {
+    "balance": "Commission credit",
+    "coversUpTo": "Covers missions up to {{montant}} {{devise}}",
+    "rechargeToReceive": "Top up to receive missions"
+  },
   "statusCards": {
     "completed": "Completed",
     "inProgress": "In progress"
@@ -611,7 +592,8 @@
     "loadErrorText": "Unable to load the offer.",
     "toastSent": "Offer sent successfully!",
     "toastAccepted": "Offer accepted! Starting tracking…",
-    "toastAcceptError": "Error while accepting the offer"
+    "toastAcceptError": "Error while accepting the offer",
+    "commissionLine": "Commission {{pourcent}}%: {{commission}} MAD (at mission end) · you keep {{net}} MAD"
   },
   "addServicePopup": {
     "title": "Service added successfully",
