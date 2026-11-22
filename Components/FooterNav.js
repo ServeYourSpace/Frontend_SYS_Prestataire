@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { addOneNotification } from "../Features/notifications/notificationSlice";
 import { Client } from "@stomp/stompjs";
 import { withWsAuth } from "../utils/wsAuth";
+import { WS_URL } from "../utils/config";
 import "text-encoding";
 import NotificationToast from "./NotificationToast";
 import { NavDirection } from "./navDirection";
@@ -199,7 +200,7 @@ const FooterNav = ({ currentRouteName }) => {
     if (!userInfos?.idUtilisateur || !token) return;
 
     const client = new Client(withWsAuth({
-      brokerURL: `ws://192.168.1.106:8087/ws-notifications/websocket`,
+      brokerURL: `${WS_URL}/ws-notifications/websocket`,
       forceBinaryWSFrames: true,
       appendMissingNULLonIncoming: true,
       connectHeaders: { Authorization: `Bearer ${token}` },
