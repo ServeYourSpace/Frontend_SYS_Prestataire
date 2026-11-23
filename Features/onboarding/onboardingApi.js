@@ -4,22 +4,22 @@ import customFetch, { url as API_BASE_URL } from "../../utils/axios";
 // PUT partiel : chaque champ absent ou null est ignoré, on enregistre étape par étape.
 
 export const getOnboarding = () =>
-  customFetch.get("/api/prestateurs/me/onboarding").then((r) => r.data);
+  customFetch.get("/api/prestateurs/me/onboarding", { timeout: 15000 }).then((r) => r.data);
 
 export const saveOnboarding = (patch) =>
-  customFetch.put("/api/prestateurs/me/onboarding", patch).then((r) => r.data);
+  customFetch.put("/api/prestateurs/me/onboarding", patch, { timeout: 15000 }).then((r) => r.data);
 
 export const getTarifs = (prestateurId) =>
   customFetch.get(`/api/prestateurs/${prestateurId}/tarifs`).then((r) => r.data);
 
 // Catalogue public : services actifs avec image, description et sous-services.
 export const getCatalogue = () =>
-  customFetch.get("/api/v1/services").then((r) => r.data || []);
+  customFetch.get("/api/v1/services", { timeout: 15000 }).then((r) => r.data || []);
 
 // Taux de commission (20 % par défaut si l'endpoint n'est pas encore déployé).
 export const getCommissionTaux = () =>
   customFetch
-    .get("/api/utilisateur/commission")
+    .get("/api/utilisateur/commission", { timeout: 8000 })
     .then((r) => Number(r.data?.taux) || 0.2)
     .catch(() => 0.2);
 
