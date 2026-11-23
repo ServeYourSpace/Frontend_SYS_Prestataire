@@ -39,6 +39,7 @@ import DailyGoalModal from "../Components/DailyGoalModal";
 import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ProfileCompletionCard from "./ProfileCompletionCard";
 import { getUserImageUri } from "../utils/userImage";
 import MissionEnCoursBanner from "./MissionEnCoursBanner";
 
@@ -276,6 +277,9 @@ const DashBoardMain = ({ onSeeMore }) => {
 
       {/* Mission acceptée en cours : on y revient d'ici */}
       <MissionEnCoursBanner trackingRoute="OrderTrackingPrestataire" />
+
+      {/* Profil incomplet : raccourci vers l'onboarding */}
+      <ProfileCompletionCard />
 
       <View style={styles.body}>
         <View style={styles.greeting}>

@@ -26,6 +26,7 @@ import {
   resetNegotiateStatus,
   acceptOfferPrestateur,
 } from "../Features/notifications/notificationSlice";
+import { getTarifs } from "../Features/onboarding/onboardingApi";
 import { Client } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import customFetch, { url } from "../utils/axios";
@@ -64,6 +65,15 @@ export default function NegotiationPage({ route, navigation }) {
   } = useSelector((s) => s.notifications);
 
   const [offerPrice, setOfferPrice] = useState(null);
+  // Mes prix de départ (onboarding) : rappelés à côté de chaque prestation.
+  const [mesTarifs, setMesTarifs] = useState([]);
+  useEffect(() => {
+    if (!userInfos?.idUtilisateur) return;
+    getTarifs(userInfos.idUtilisateur)
+      .then((l) => setMesTarifs(Array.isArray(l) ? l : []))
+      .catch(() => {});
+  }, [userInfos?.idUtilisateur]);
+  const monTarif = (ssId) => mesTarifs.find((tr) => tr.sousServiceId === ssId);
   const [isNegotiating, setIsNegotiating] = useState(false);
   const [isEditingText, setIsEditingText] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -478,6 +488,15 @@ export default function NegotiationPage({ route, navigation }) {
                     {ss.optionsChoisies?.length > 0 && (
                       <Text style={styles.ssOptions}>
                         {ss.optionsChoisies.join(" · ")}
+                      </Text>
+                    )}
+                    {monTarif(ss.id) && (
+                      <Text style={[styles.ssOptions, { color: colors.purple }]}>
+                        {monTarif(ss.id).typeTarif === "DEVIS"
+                          ? t("negotiationPage.tonPrixDevis")
+                          : t("negotiationPage.tonPrix", {
+                              prix: monTarif(ss.id).prix,
+                            })}
                       </Text>
                     )}
                   </View>

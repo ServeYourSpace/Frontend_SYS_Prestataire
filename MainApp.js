@@ -321,6 +321,7 @@ import {
   EditProfileScreen,
   ChangeEmailScreen,
   ChangePasswordScreen,
+  OnboardingPrestataire,
 } from "./Pages";
 import { Notifications } from "./utils/Notifications";
 import { updateUserLocation } from "./Features/location/locationSlice";
@@ -477,6 +478,11 @@ const MainApp = () => {
                 />
 
                 <Stack.Screen name="SignUp" component={QuestionnaireSignUP} />
+                <Stack.Screen
+                  name="OnboardingPrestataire"
+                  component={OnboardingPrestataire}
+                  options={{ gestureEnabled: false }}
+                />
 
                 <Stack.Screen
                   name="Dashboard"

@@ -572,6 +572,8 @@
     "seeMore": "see more →"
   },
   "negotiationPage": {
+    "tonPrix": "Your usual price: {{prix}} MAD",
+    "tonPrixDevis": "You do this service on quote",
     "waitingTitle": "Offer sent, waiting for the client",
     "waitingClientPrice": "The client offered {{price}} MAD",
     "waitingText": "The client is receiving your offer now. If they accept, mission tracking will open automatically.",
@@ -733,6 +735,124 @@
       "MISSION_EN_ROUTE": "I'm on my way, see you soon!",
       "MISSION_ARRIVE": "I've arrived!",
       "MISSION_TERMINE": "The job is done. Thank you for your trust!"
+    }
+  },
+  "onboarding": {
+    "etapeN": "Step {{n}} of {{total}}",
+    "plusTard": "Later",
+    "commencer": "Get started",
+    "continuer": "Continue",
+    "cestParti": "Let's go",
+    "enregistre": "Saved ✓",
+    "erreurChargement": "Couldn't load your profile",
+    "erreurEnregistrement": "Couldn't save",
+    "welcome": {
+      "title": "Hi {{prenom}} 👋",
+      "subtitle": "Welcome to Serve Your Space! Your pro profile will be ready in 3 minutes.",
+      "p1": "Pick your trades",
+      "p2": "Set your starting prices",
+      "p3": "Get your first requests"
+    },
+    "metiers": {
+      "title": "What do you do?",
+      "subtitle": "Pick up to {{max}} trades. You can change them later.",
+      "counter": "{{n}} / {{max}} selected",
+      "prestations": "{{count}} service",
+      "prestations_other": "{{count}} services",
+      "erreur": "Pick at least one trade"
+    },
+    "tarifs": {
+      "title": "Your services and prices",
+      "subtitle": "Tick what you do and set your starting price. We suggest the recommended price.",
+      "conseil": "Recommended: {{prix}} MAD",
+      "toutLeService": "Whole service",
+      "type": {
+        "FIXE": "Fixed price",
+        "HEURE": "Hourly",
+        "DEVIS": "On quote"
+      },
+      "parHeure": "MAD/h",
+      "devisInfo": "You'll give the client your price after seeing the job.",
+      "astuce": "Tip: a price close to the recommended one helps you land your first jobs. Clients can always negotiate.",
+      "erreurPrix": "Enter a price for every ticked service"
+    },
+    "zone": {
+      "title": "Where do you work?",
+      "subtitle": "We send you requests from clients near you.",
+      "ville": "Your city",
+      "villePlaceholder": "e.g. Casablanca",
+      "rayon": "Maximum distance",
+      "rayonTxt": "Up to {{km}} km around {{ville}}",
+      "choisisRayon": "Choose how far you can travel",
+      "erreurVille": "Enter your city"
+    },
+    "dispo": {
+      "title": "When are you available?",
+      "subtitle": "Tap the boxes to show your usual time slots.",
+      "presets": {
+        "semaine": "Weekdays",
+        "tous": "Every day",
+        "weekend": "Weekend",
+        "soirs": "Evenings"
+      },
+      "urgencesLabel": "Emergencies",
+      "urgences": "I take emergencies",
+      "urgencesSub": "Leaks, breakdowns… clients in a hurry will see you first."
+    },
+    "jours": {
+      "lun": "Mon",
+      "mar": "Tue",
+      "mer": "Wed",
+      "jeu": "Thu",
+      "ven": "Fri",
+      "sam": "Sat",
+      "dim": "Sun"
+    },
+    "creneaux": {
+      "matin": "Morning",
+      "apres_midi": "Afternoon",
+      "soir": "Evening"
+    },
+    "profil": {
+      "title": "Make a great first impression",
+      "subtitle": "Clients pick providers with a photo and a short intro more often.",
+      "photoHint": "A smiling photo of you, facing the camera",
+      "bio": "About you",
+      "bioPlaceholder": "e.g. Plumber in Casablanca for 8 years, fast and careful. I also work weekends.",
+      "experience": "Years of experience",
+      "ans": "{{count}} year",
+      "ans_other": "{{count}} years",
+      "debutant": "Just starting"
+    },
+    "gains": {
+      "title": "How you earn money",
+      "subtitle": "Simple and clear: no subscription, you only pay when you work.",
+      "e1": "A client posts a request near you: you get a notification.",
+      "e2": "You accept their price or make a counter-offer.",
+      "e3": "Job done: a {{pct}}% commission is taken from your balance.",
+      "e4": "The client pays you the agreed price directly.",
+      "exemple": "Example: a {{prix}} MAD job",
+      "pourToi": "{{montant}} MAD for you",
+      "commission": "{{montant}} MAD commission ({{pct}}%)",
+      "solde": "To receive requests, your balance must be positive. Top it up from your profile."
+    },
+    "apercu": {
+      "title": "Here's what clients will see",
+      "subtitle": "You can change everything anytime from your profile.",
+      "nouveau": "New",
+      "urgences": "Emergencies"
+    },
+    "completion": {
+      "title": "Profile {{pct}}% complete",
+      "ajoute": "Add: {{items}}",
+      "items": {
+        "services": "your trades",
+        "tarifs": "your prices",
+        "zone": "your area",
+        "disponibilites": "your availability",
+        "photo": "a photo",
+        "bio": "an intro"
+      }
     }
   }
 }
