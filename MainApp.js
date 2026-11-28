@@ -322,6 +322,7 @@ import {
   ChangeEmailScreen,
   ChangePasswordScreen,
   DeleteAccountScreen,
+  OnboardingPrestataire,
 } from "./Pages";
 import { Notifications } from "./utils/Notifications";
 import { updateUserLocation } from "./Features/location/locationSlice";
@@ -346,6 +347,7 @@ import {
   tabTransitionSpec,
 } from "./Components/tabCardStyleInterpolator";
 import SettingsScreen from "./Pages/SettingsScreen";
+import { TourProvider } from "./Components/tour/GuidedTour";
 
 const Stack = createStackNavigator();
 
@@ -445,6 +447,8 @@ const MainApp = () => {
           <StatusBar style="auto" />
           <LocationHandler />
 
+          {/* TourProvider : visite guidée de la 1re connexion, au-dessus de tout (footer compris) */}
+          <TourProvider>
           <View style={styles.rootLayout}>
             <View style={styles.stackArea}>
               <Stack.Navigator
@@ -478,6 +482,11 @@ const MainApp = () => {
                 />
 
                 <Stack.Screen name="SignUp" component={QuestionnaireSignUP} />
+                <Stack.Screen
+                  name="OnboardingPrestataire"
+                  component={OnboardingPrestataire}
+                  options={{ gestureEnabled: false }}
+                />
 
                 <Stack.Screen
                   name="Dashboard"
@@ -565,6 +574,7 @@ const MainApp = () => {
 
             {showFooter && <FooterNav currentRouteName={activeRoute} />}
           </View>
+          </TourProvider>
 
           <NotificationPopup
             onSavoirPlus={(id) =>

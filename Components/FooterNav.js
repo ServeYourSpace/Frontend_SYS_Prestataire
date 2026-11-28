@@ -20,6 +20,7 @@ import "text-encoding";
 import NotificationToast from "./NotificationToast";
 import { NavDirection } from "./navDirection";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { TourTarget } from "./tour/GuidedTour";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -124,6 +125,8 @@ const FooterTabButton = ({ tab, active, unreadCount, onPress, colors }) => {
   });
 
   return (
+    // TourTarget : chaque onglet peut être mis en lumière par la visite guidée.
+    <TourTarget id={`tab_${tab.key}`} style={styles.footerSlot}>
     <TouchableOpacity
       style={styles.footerBtn}
       activeOpacity={1}
@@ -176,6 +179,7 @@ const FooterTabButton = ({ tab, active, unreadCount, onPress, colors }) => {
         {t(tab.labelKey)}
       </Animated.Text>
     </TouchableOpacity>
+    </TourTarget>
   );
 };
 
@@ -330,7 +334,8 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 2,
   },
-  footerBtn: { alignItems: "center", flex: 1 },
+  footerSlot: { flex: 1, alignSelf: "stretch", justifyContent: "center" },
+  footerBtn: { alignItems: "center" },
   iconContainer: {
     position: "relative",
     width: 28,

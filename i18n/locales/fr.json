@@ -360,7 +360,8 @@
       "resultErrorMessage": "Une erreur s'est produite lors de la création de votre compte. Veuillez réessayer.",
       "retry": "Réessayer",
       "continueBtn": "Continuer",
-      "closeBtn": "Fermer"
+      "closeBtn": "Fermer",
+      "successLoginManuel": "Ton compte est créé ! Connecte-toi pour continuer."
     },
     "pageOne": {
       "title": "Créons votre profil",
@@ -593,7 +594,9 @@
     "toastSent": "Proposition envoyée avec succès !",
     "toastAccepted": "Offre acceptée ! Démarrage du suivi…",
     "toastAcceptError": "Erreur lors de l'acceptation",
-    "commissionLine": "Commission {{pourcent}} % : {{commission}} MAD (fin de mission) · vous gardez {{net}} MAD"
+    "commissionLine": "Commission {{pourcent}} % : {{commission}} MAD (fin de mission) · vous gardez {{net}} MAD",
+    "tonPrix": "Ton prix habituel : {{prix}} MAD",
+    "tonPrixDevis": "Tu fais cette prestation sur devis"
   },
   "addServicePopup": {
     "title": "Service ajouté avec succès",
@@ -728,6 +731,153 @@
       "MISSION_EN_ROUTE": "Je suis en route, j'arrive bientôt !",
       "MISSION_ARRIVE": "Je suis arrivé sur place !",
       "MISSION_TERMINE": "La prestation est terminée. Merci pour votre confiance !"
+    }
+  },
+  "tour": {
+    "commencer": "Faire la visite",
+    "plusTard": "Plus tard",
+    "passer": "Passer",
+    "suivant": "Suivant",
+    "cestParti": "C'est parti !",
+    "revoir": "Revoir la visite guidée",
+    "revoirSub": "Redécouvre l'app en 1 minute",
+    "prestataire": {
+      "welcomeTitle": "Bienvenue {{prenom}} !",
+      "welcomeText": "Ton profil est prêt. On te montre en 30 secondes comment recevoir tes premières missions ?",
+      "soldeTitle": "Ton solde",
+      "soldeText": "La commission de la plateforme est prélevée à la fin de chaque mission. Garde un solde positif pour continuer à recevoir des demandes.",
+      "objectifTitle": "Ton objectif du jour",
+      "objectifText": "Suis tes gains du jour par rapport à ton objectif, et ta semaine en un coup d'œil.",
+      "missionsTitle": "Tes missions",
+      "missionsText": "Tes missions terminées et en cours, et l'historique de tes dernières prestations.",
+      "completionTitle": "Complète ton profil",
+      "completionText": "Un profil complet inspire confiance aux clients. Il te reste quelques infos à ajouter.",
+      "messagesTitle": "Tes messages",
+      "messagesText": "Discute ici avec tes clients. Après une mission, la conversation reste dans l'historique en lecture seule.",
+      "notificationsTitle": "Notifications",
+      "notificationsText": "Les nouvelles demandes des clients et les réponses à tes offres arrivent ici.",
+      "profilTitle": "Ton profil",
+      "profilText": "Tes infos, ta photo et tes paramètres : mot de passe, langue, thème clair ou sombre.",
+      "menuTitle": "Le menu",
+      "menuText": "Toutes les rubriques en un geste : paramètres, aide et déconnexion."
+    }
+  },
+  "onboarding": {
+    "etapeN": "Étape {{n}} sur {{total}}",
+    "plusTard": "Plus tard",
+    "commencer": "Commencer",
+    "continuer": "Continuer",
+    "cestParti": "C'est parti",
+    "enregistre": "C'est enregistré ✓",
+    "erreurChargement": "Impossible de charger ton profil",
+    "erreurEnregistrement": "Enregistrement impossible",
+    "welcome": {
+      "title": "Salut {{prenom}} 👋",
+      "subtitle": "Bienvenue sur Serve Your Space ! Ton profil pro sera prêt en 3 minutes.",
+      "p1": "Choisis tes métiers",
+      "p2": "Fixe tes prix de départ",
+      "p3": "Reçois tes premières demandes"
+    },
+    "metiers": {
+      "title": "Quels sont tes métiers ?",
+      "subtitle": "Choisis jusqu'à {{max}} métiers. Tu pourras en changer plus tard.",
+      "counter": "{{n}} / {{max}} sélectionné(s)",
+      "prestations": "{{count}} prestation",
+      "prestations_other": "{{count}} prestations",
+      "erreur": "Choisis au moins un métier"
+    },
+    "tarifs": {
+      "title": "Tes prestations et tes prix",
+      "subtitle": "Coche ce que tu fais et fixe ton prix de départ. On te propose le prix conseillé.",
+      "conseil": "Prix conseillé : {{prix}} MAD",
+      "toutLeService": "Tout le service",
+      "type": {
+        "FIXE": "Prix fixe",
+        "HEURE": "À l'heure",
+        "DEVIS": "Sur devis"
+      },
+      "parHeure": "MAD/h",
+      "devisInfo": "Tu donneras ton prix au client après avoir vu le travail.",
+      "astuce": "Astuce : un prix proche du prix conseillé t'aide à décrocher tes premières missions. Le client peut toujours négocier.",
+      "erreurPrix": "Indique un prix pour chaque prestation cochée"
+    },
+    "zone": {
+      "title": "Où travailles-tu ?",
+      "subtitle": "On t'envoie les demandes des clients autour de toi.",
+      "ville": "Ta ville",
+      "villePlaceholder": "Ex. Casablanca",
+      "rayon": "Distance maximum",
+      "rayonTxt": "Jusqu'à {{km}} km autour de {{ville}}",
+      "choisisRayon": "Choisis jusqu'où tu peux te déplacer",
+      "erreurVille": "Indique ta ville"
+    },
+    "dispo": {
+      "title": "Quand es-tu disponible ?",
+      "subtitle": "Touche les cases pour indiquer tes créneaux habituels.",
+      "presets": {
+        "semaine": "En semaine",
+        "tous": "Tous les jours",
+        "weekend": "Week-end",
+        "soirs": "Les soirs"
+      },
+      "urgencesLabel": "Urgences",
+      "urgences": "J'accepte les urgences",
+      "urgencesSub": "Fuite, panne… les clients pressés te verront en premier."
+    },
+    "jours": {
+      "lun": "Lun",
+      "mar": "Mar",
+      "mer": "Mer",
+      "jeu": "Jeu",
+      "ven": "Ven",
+      "sam": "Sam",
+      "dim": "Dim"
+    },
+    "creneaux": {
+      "matin": "Matin",
+      "apres_midi": "Après-midi",
+      "soir": "Soir"
+    },
+    "profil": {
+      "title": "Fais bonne impression",
+      "subtitle": "Les clients choisissent plus souvent un prestataire avec une photo et une présentation.",
+      "photoHint": "Une photo de toi, souriant, de face",
+      "bio": "Ta présentation",
+      "bioPlaceholder": "Ex. Plombier depuis 8 ans à Casablanca, rapide et soigneux. J'interviens aussi le week-end.",
+      "experience": "Années d'expérience",
+      "ans": "{{count}} an",
+      "ans_other": "{{count}} ans",
+      "debutant": "Je débute"
+    },
+    "gains": {
+      "title": "Comment tu gagnes de l'argent",
+      "subtitle": "Simple et transparent : pas d'abonnement, tu paies seulement quand tu travailles.",
+      "e1": "Un client publie une demande près de chez toi : tu reçois une notification.",
+      "e2": "Tu acceptes son prix ou tu fais une contre-offre.",
+      "e3": "Mission terminée : {{pct}} % de commission sont prélevés sur ton solde.",
+      "e4": "Le client te paie directement le prix convenu.",
+      "exemple": "Exemple : mission à {{prix}} MAD",
+      "pourToi": "{{montant}} MAD pour toi",
+      "commission": "{{montant}} MAD de commission ({{pct}} %)",
+      "solde": "Pour recevoir des demandes, ton solde doit être positif. Recharge-le depuis ton profil."
+    },
+    "apercu": {
+      "title": "Voilà ce que verront les clients",
+      "subtitle": "Tout est modifiable à tout moment depuis ton profil.",
+      "nouveau": "Nouveau",
+      "urgences": "Urgences"
+    },
+    "completion": {
+      "title": "Profil complété à {{pct}} %",
+      "ajoute": "Ajoute : {{items}}",
+      "items": {
+        "services": "tes métiers",
+        "tarifs": "tes prix",
+        "zone": "ta zone",
+        "disponibilites": "tes disponibilités",
+        "photo": "une photo",
+        "bio": "ta présentation"
+      }
     }
   }
 }

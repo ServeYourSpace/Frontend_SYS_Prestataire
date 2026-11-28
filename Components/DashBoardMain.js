@@ -39,8 +39,16 @@ import DailyGoalModal from "../Components/DailyGoalModal";
 import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ProfileCompletionCard from "./ProfileCompletionCard";
 import { getUserImageUri } from "../utils/userImage";
 import MissionEnCoursBanner from "./MissionEnCoursBanner";
+import {
+  TourTarget,
+  useTour,
+  tourDejaVu,
+  marquerTourVu,
+  cleTourPrestataire,
+} from "./tour/GuidedTour";
 
 const MIN_LOADING_DELAY = 1800;
 
@@ -162,6 +170,44 @@ const DashBoardMain = ({ onSeeMore }) => {
 
   const toggleSidebar = () => setSidebarVisible(!sidebarVisible);
 
+  // 🎉 Visite guidée de la 1re arrivée sur le dashboard (après l'onboarding)
+  const { startTour } = useTour();
+  const userId = userInfos?.idUtilisateur;
+  const prenom = userInfos?.prenom || "";
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return;
+      let annule = false;
+      const timer = setTimeout(async () => {
+        const cle = cleTourPrestataire(userId);
+        if (annule || (await tourDejaVu(cle))) return;
+        marquerTourVu(cle);
+        startTour({
+          welcome: {
+            title: t("tour.prestataire.welcomeTitle", { prenom }).replace(/\s{2,}/g, " "),
+            text: t("tour.prestataire.welcomeText"),
+            logo: require("../assets/images/SyS_Logo.png"),
+            logoTint: colors.text,
+          },
+          steps: [
+            { target: "solde", icon: "wallet-outline", title: t("tour.prestataire.soldeTitle"), text: t("tour.prestataire.soldeText") },
+            { target: "objectif", icon: "trending-up-outline", title: t("tour.prestataire.objectifTitle"), text: t("tour.prestataire.objectifText") },
+            { target: "missions", icon: "briefcase-outline", title: t("tour.prestataire.missionsTitle"), text: t("tour.prestataire.missionsText") },
+            { target: "completion", icon: "person-add-outline", title: t("tour.prestataire.completionTitle"), text: t("tour.prestataire.completionText"), optional: true },
+            { target: "tab_messages", icon: "chatbubble-ellipses-outline", title: t("tour.prestataire.messagesTitle"), text: t("tour.prestataire.messagesText") },
+            { target: "tab_notifications", icon: "notifications-outline", title: t("tour.prestataire.notificationsTitle"), text: t("tour.prestataire.notificationsText") },
+            { target: "tab_profile", icon: "person-outline", title: t("tour.prestataire.profilTitle"), text: t("tour.prestataire.profilText") },
+            { target: "menu", icon: "menu", title: t("tour.prestataire.menuTitle"), text: t("tour.prestataire.menuText") },
+          ],
+        });
+      }, 1200);
+      return () => {
+        annule = true;
+        clearTimeout(timer);
+      };
+    }, [userId, prenom, startTour, t, colors.text]),
+  );
+
   const getInitials = () => {
     if (userInfos?.nom && userInfos?.prenom)
       return userInfos.nom[0] + userInfos.prenom[0];
@@ -255,9 +301,11 @@ const DashBoardMain = ({ onSeeMore }) => {
       </Modal>
 
       <View style={styles.header}>
-        <TouchableOpacity onPress={toggleSidebar}>
-          <Ionicons name="menu" size={30} color={colors.purple} />
-        </TouchableOpacity>
+        <TourTarget id="menu">
+          <TouchableOpacity onPress={toggleSidebar}>
+            <Ionicons name="menu" size={30} color={colors.purple} />
+          </TouchableOpacity>
+        </TourTarget>
         <Image
           source={require("../assets/images/SyS_Logo.png")}
           style={[styles.logo, isDark && { tintColor: "#fff" }]}
@@ -277,6 +325,11 @@ const DashBoardMain = ({ onSeeMore }) => {
       {/* Mission acceptée en cours : on y revient d'ici */}
       <MissionEnCoursBanner trackingRoute="OrderTrackingPrestataire" />
 
+      {/* Profil incomplet : raccourci vers l'onboarding */}
+      <TourTarget id="completion">
+        <ProfileCompletionCard />
+      </TourTarget>
+
       <View style={styles.body}>
         <View style={styles.greeting}>
           <View style={styles.greetingTextWrap}>
@@ -288,11 +341,13 @@ const DashBoardMain = ({ onSeeMore }) => {
             </Text>
           </View>
 
+          <TourTarget id="solde">
           <SoldeBadge
             montant={solde}
             loading={soldeLoading}
             onPress={() => navigation.navigate("Profile")}
           />
+          </TourTarget>
         </View>
 
         <DashboardBodyPrestataireMain
