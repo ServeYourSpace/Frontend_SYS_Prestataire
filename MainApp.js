@@ -339,6 +339,7 @@ import Toast from "react-native-toast-message";
 import { ToastConfig } from "./Components/ToastConfig";
 import { SplashVideoScreen } from "./Components";
 import GlobalSocketProvider from "./Components/GlobalSocketProvider";
+import PushNotificationsManager from "./Components/PushNotificationsManager";
 import { navigationRef } from "./Components/RootNavigation";
 import OrderTrackingPrestataire from "./Pages/OrderTrackingPrestataire";
 import CarteNationaleUploadScreen from "./Components/CarteNationaleUploadScreen";
@@ -360,13 +361,28 @@ const getActiveRouteName = (state) => {
   return route.name;
 };
 
+// App ouverte : la popup de l'app affiche déjà la notification (WebSocket),
+// donc pas de bannière système en double. App en fond ou fermée : le
+// téléphone affiche le push normalement.
 Notifications?.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowAlert: false,
+    shouldShowBanner: false,
+    shouldShowList: false,
     shouldPlaySound: false,
     shouldSetBadge: false,
   }),
 });
+
+/* === Push : écran à ouvrir quand on touche une notification === */
+const routePourPush = (data) => {
+  if (data?.code === "PROPOSITION_NEW" && data?.propositionId) {
+    return ["NegotiationPage", { propositionId: data.propositionId }];
+  }
+  if (data?.code === "MESSAGE_NEW") return ["MessagesList"];
+  if (data?.code === "PAYMENT_DEBITED") return ["Dashboard"];
+  return ["Notifications"];
+};
 
 const getUserFromStorage = async () => {
   try {
@@ -444,6 +460,7 @@ const MainApp = () => {
         }}
       >
         <GlobalSocketProvider>
+          <PushNotificationsManager app="PRESTATAIRE" routeFor={routePourPush} />
           <StatusBar style="auto" />
           <LocationHandler />
 
