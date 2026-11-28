@@ -19,6 +19,12 @@ export const confirmEmailChange = (newEmail, otpCode) =>
     .post("/api/users/me/email/confirm", { newEmail, otpCode })
     .then((r) => r.data);
 
+// Suppression définitive du compte (mot de passe redemandé).
+export const deleteAccount = (motDePasse) =>
+  customFetch
+    .post("/api/users/me/suppression", { motDePasse })
+    .then((r) => r.data);
+
 export const changePassword = (currentPassword, newPassword) =>
   customFetch
     .put("/api/users/me/password", { currentPassword, newPassword })

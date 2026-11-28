@@ -768,6 +768,7 @@ export const {
   setNormalLogin,
   resetError,
   clearSolde,
+  setSolde,
   clearAlimenterSolde,
   clearCheckSolde,
   resetPasswordResetStatus,

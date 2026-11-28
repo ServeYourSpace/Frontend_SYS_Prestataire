@@ -23,4 +23,5 @@ export { default as LanguageScreen } from "./LanguageScreen";
 export { default as EditProfileScreen } from "./EditProfileScreen";
 export { default as ChangeEmailScreen } from "./ChangeEmailScreen";
 export { default as ChangePasswordScreen } from "./ChangePasswordScreen";
+export { default as DeleteAccountScreen } from "./DeleteAccountScreen";
 export { default as OnboardingPrestataire } from "./OnboardingPrestataire";

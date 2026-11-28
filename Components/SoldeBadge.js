@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { missionsCouvertes, useTauxCommission } from "../utils/commission";
 
 /**
  * SoldeBadge
@@ -16,7 +17,16 @@ import useAppTheme from "../Features/theme/Useapptheme";
 export default function SoldeBadge({ montant, loading, onPress }) {
   const { t } = useTranslation();
   const { colors } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
-  const displayValue = `${montant} ${t("dashboardPrestataire.weekChart.currency")}`;
+  const devise = t("dashboardPrestataire.weekChart.currency");
+  const displayValue = `${montant} ${devise}`;
+  // Crédit commission (comme inDrive) : à 0 ou en négatif, plus de nouvelles demandes.
+  const taux = useTauxCommission();
+  const epuise = typeof montant === "number" && montant <= 0;
+  const sousTexte = loading || typeof montant !== "number"
+    ? null
+    : epuise
+      ? t("wallet.rechargeToReceive")
+      : t("wallet.coversUpTo", { montant: missionsCouvertes(montant, taux), devise });
 
   return (
     <TouchableOpacity
@@ -39,9 +49,16 @@ export default function SoldeBadge({ montant, loading, onPress }) {
         <Text style={[styles.label, { color: colors.textSecondary }]}>
           {t("wallet.balance")}
         </Text>
-        <Text style={[styles.value, { color: colors.text }]}>
+        <Text style={[styles.value, { color: epuise ? colors.danger : colors.text }]}>
           {displayValue}
         </Text>
+        {sousTexte && (
+          <Text
+            style={[styles.hint, { color: epuise ? colors.danger : colors.textSecondary }]}
+          >
+            {sousTexte}
+          </Text>
+        )}
       </View>
       {onPress && (
         <Ionicons
@@ -85,5 +102,9 @@ const styles = StyleSheet.create({
   value: {
     fontSize: 14,
     fontWeight: "800",
+  },
+  hint: {
+    fontSize: 9,
+    fontWeight: "600",
   },
 });

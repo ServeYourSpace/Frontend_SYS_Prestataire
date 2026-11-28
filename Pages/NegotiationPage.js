@@ -32,6 +32,7 @@ import SockJS from "sockjs-client";
 import customFetch, { url } from "../utils/axios";
 import { LoadingScreen } from "../Components";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { commissionPour, useTauxCommission } from "../utils/commission";
 import {
   setFocusedProposition,
   clearFocusedProposition,
@@ -117,6 +118,7 @@ export default function NegotiationPage({ route, navigation }) {
   const textInputRef = useRef(null);
 
   const originalPrice = detail?.prixPropose ?? 0;
+  const tauxCommission = useTauxCommission();
   const minPrice = Math.max(
     MIN_PRICE,
     Math.round(originalPrice * (1 - NEGOTIATION_PERCENT)),
@@ -617,6 +619,28 @@ export default function NegotiationPage({ route, navigation }) {
                 </Text>
               )}
             </TouchableOpacity>
+
+            {/* Transparence : ce qui sera retiré du crédit à la fin de la mission */}
+            {(() => {
+              const prix = isNegotiating ? offerPrice : originalPrice;
+              const commission = commissionPour(prix, tauxCommission);
+              return (
+                <Text
+                  style={{
+                    textAlign: "center",
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    marginTop: 6,
+                  }}
+                >
+                  {t("negotiationPage.commissionLine", {
+                    pourcent: Math.round(tauxCommission * 100),
+                    commission,
+                    net: Math.round(((Number(prix) || 0) - commission) * 100) / 100,
+                  })}
+                </Text>
+              );
+            })()}
 
             {/* Contrôles mode négociation */}
             {isNegotiating && (
