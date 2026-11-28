@@ -39,13 +39,11 @@ export default function StepWelcome({ prenom, colors, isDark }) {
           },
         ]}
       >
+        {/* Icône « S » seule (comme la maquette Figma) : le nom complet est déjà
+            dans le texte de bienvenue juste en dessous, pas besoin de le répéter. */}
         <Image
-          source={
-            isDark
-              ? require("../../assets/images/SYS_darkMode.png")
-              : require("../../assets/images/SYS.png")
-          }
-          style={styles.logo}
+          source={require("../../assets/images/SyS_Logo.png")}
+          style={[styles.logo, { tintColor: colors.text }]}
           resizeMode="contain"
         />
       </Animated.View>
@@ -91,7 +89,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 22,
   },
-  logo: { width: 84, height: 84 },
+  logo: { width: 72, height: 72 },
   hello: { fontSize: 28, fontWeight: "800", textAlign: "center" },
   sub: { fontSize: 15, textAlign: "center", marginTop: 8, lineHeight: 21, paddingHorizontal: 10 },
   row: {
