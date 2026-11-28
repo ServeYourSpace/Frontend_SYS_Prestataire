@@ -350,6 +350,7 @@
       "signIn": "Sign in",
       "formComplete": "Form completed",
       "successMessage": "Your account has been created successfully. Welcome!",
+      "successLoginManuel": "Your account is ready! Log in to continue.",
       "genericError": "An error occurred during sign-up.",
       "subtitleDefault": "Create your account in a few steps",
       "subtitleAfterCin": "Just one step left to finish creating your account",

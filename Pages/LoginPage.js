@@ -17,13 +17,14 @@ import { showError, showSuccess } from "../utils/toast";
 import SYS from "../assets/images/SYS.png";
 import useAppTheme from "../Features/theme/Useapptheme";
 
-const LoginPage = ({ navigation }) => {
+const LoginPage = ({ navigation, route }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.user);
   const { colors, isDark } = useAppTheme();
 
-  const [email, setEmail] = useState("");
+  // E-mail pré-rempli quand on arrive ici juste après une inscription.
+  const [email, setEmail] = useState(route?.params?.email || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");

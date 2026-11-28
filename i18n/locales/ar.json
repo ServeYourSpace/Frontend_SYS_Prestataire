@@ -350,6 +350,7 @@
       "signIn": "تسجيل الدخول",
       "formComplete": "تم إكمال النموذج",
       "successMessage": "تم إنشاء حسابك بنجاح. مرحباً بك!",
+      "successLoginManuel": "تم إنشاء حسابك! سجّل الدخول للمتابعة.",
       "genericError": "حدث خطأ أثناء التسجيل.",
       "subtitleDefault": "أنشئ حسابك في خطوات قليلة",
       "subtitleAfterCin": "خطوة واحدة فقط لإتمام إنشاء حسابك",

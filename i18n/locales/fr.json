@@ -350,6 +350,7 @@
       "signIn": "Se connecter",
       "formComplete": "Formulaire complété",
       "successMessage": "Votre compte a été créé avec succès. Bienvenue !",
+      "successLoginManuel": "Ton compte est créé ! Connecte-toi pour continuer.",
       "genericError": "Une erreur s'est produite lors de l'inscription.",
       "subtitleDefault": "Créez votre compte en quelques étapes",
       "subtitleAfterCin": "Une seule étape pour terminer la création de votre compte",
