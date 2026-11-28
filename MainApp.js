@@ -346,6 +346,7 @@ import {
   tabTransitionSpec,
 } from "./Components/tabCardStyleInterpolator";
 import SettingsScreen from "./Pages/SettingsScreen";
+import { TourProvider } from "./Components/tour/GuidedTour";
 
 const Stack = createStackNavigator();
 
@@ -445,6 +446,8 @@ const MainApp = () => {
           <StatusBar style="auto" />
           <LocationHandler />
 
+          {/* TourProvider : visite guidée de la 1re connexion, au-dessus de tout (footer compris) */}
+          <TourProvider>
           <View style={styles.rootLayout}>
             <View style={styles.stackArea}>
               <Stack.Navigator
@@ -566,6 +569,7 @@ const MainApp = () => {
 
             {showFooter && <FooterNav currentRouteName={activeRoute} />}
           </View>
+          </TourProvider>
 
           <NotificationPopup
             onSavoirPlus={(id) =>

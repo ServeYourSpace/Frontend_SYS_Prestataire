@@ -1,4 +1,33 @@
 {
+  "tour": {
+    "commencer": "Faire la visite",
+    "plusTard": "Plus tard",
+    "passer": "Passer",
+    "suivant": "Suivant",
+    "cestParti": "C'est parti !",
+    "revoir": "Revoir la visite guidée",
+    "revoirSub": "Redécouvre l'app en 1 minute",
+    "prestataire": {
+      "welcomeTitle": "Bienvenue {{prenom}} !",
+      "welcomeText": "Ton profil est prêt. On te montre en 30 secondes comment recevoir tes premières missions ?",
+      "soldeTitle": "Ton solde",
+      "soldeText": "La commission de la plateforme est prélevée à la fin de chaque mission. Garde un solde positif pour continuer à recevoir des demandes.",
+      "objectifTitle": "Ton objectif du jour",
+      "objectifText": "Suis tes gains du jour par rapport à ton objectif, et ta semaine en un coup d'œil.",
+      "missionsTitle": "Tes missions",
+      "missionsText": "Tes missions terminées et en cours, et l'historique de tes dernières prestations.",
+      "completionTitle": "Complète ton profil",
+      "completionText": "Un profil complet inspire confiance aux clients. Il te reste quelques infos à ajouter.",
+      "messagesTitle": "Tes messages",
+      "messagesText": "Discute ici avec tes clients. Après une mission, la conversation reste dans l'historique en lecture seule.",
+      "notificationsTitle": "Notifications",
+      "notificationsText": "Les nouvelles demandes des clients et les réponses à tes offres arrivent ici.",
+      "profilTitle": "Ton profil",
+      "profilText": "Tes infos, ta photo et tes paramètres : mot de passe, langue, thème clair ou sombre.",
+      "menuTitle": "Le menu",
+      "menuText": "Toutes les rubriques en un geste : paramètres, aide et déconnexion."
+    }
+  },
   "settings": {
     "title": "Paramètres",
     "editProfile": "Modifier le profil",

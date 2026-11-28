@@ -1,4 +1,33 @@
 {
+  "tour": {
+    "commencer": "Take the tour",
+    "plusTard": "Later",
+    "passer": "Skip",
+    "suivant": "Next",
+    "cestParti": "Let's go!",
+    "revoir": "Replay the guided tour",
+    "revoirSub": "Rediscover the app in 1 minute",
+    "prestataire": {
+      "welcomeTitle": "Welcome {{prenom}}!",
+      "welcomeText": "Your profile is ready. Want a 30-second tour of how to get your first missions?",
+      "soldeTitle": "Your balance",
+      "soldeText": "The platform commission is taken at the end of each mission. Keep a positive balance to keep receiving requests.",
+      "objectifTitle": "Your daily goal",
+      "objectifText": "Track today's earnings against your goal, and your week at a glance.",
+      "missionsTitle": "Your missions",
+      "missionsText": "Your completed and ongoing missions, and the history of your latest jobs.",
+      "completionTitle": "Complete your profile",
+      "completionText": "A complete profile builds trust with clients. Just a few details left to add.",
+      "messagesTitle": "Your messages",
+      "messagesText": "Chat with your clients here. After a mission, the conversation stays in your history as read-only.",
+      "notificationsTitle": "Notifications",
+      "notificationsText": "New client requests and answers to your offers show up here.",
+      "profilTitle": "Your profile",
+      "profilText": "Your info, photo and settings: password, language, light or dark theme.",
+      "menuTitle": "The menu",
+      "menuText": "Every section in one tap: settings, help and log out."
+    }
+  },
   "settings": {
     "title": "Settings",
     "editProfile": "Edit profile",
