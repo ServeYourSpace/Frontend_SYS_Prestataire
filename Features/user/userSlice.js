@@ -319,6 +319,7 @@ export const fetchUser = createAsyncThunk(
         {
           headers: { Authorization: `Bearer ${accessToken}` },
           withCredentials: true,
+          timeout: 15000,
         },
       );
       return resp.data;

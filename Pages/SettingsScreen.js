@@ -22,6 +22,7 @@ import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import ThemeSettingRow from "../Components/Themesettingrow";
 import useAppTheme from "../Features/theme/Useapptheme";
 import { getUserImageUri } from "../utils/userImage";
+import { oublierTour, cleTourPrestataire } from "../Components/tour/GuidedTour";
 
 // ─── Ligne de réglage réutilisable ──────────────────────────────────────
 const SettingRow = ({
@@ -300,6 +301,17 @@ const SettingsScreen = () => {
             }
             label={t("settings.faq")}
             onPress={() => navigation.navigate("FAQ")}
+          />
+          <SettingRow
+            colors={colors}
+            icon={<Feather name="compass" size={18} color={colors.purpleDark} />}
+            label={t("tour.revoir")}
+            subLabel={t("tour.revoirSub")}
+            onPress={async () => {
+              const id = userInfos?.idUtilisateur;
+              if (id) await oublierTour(cleTourPrestataire(id));
+              navigation.navigate("Dashboard");
+            }}
           />
           <SettingRow
             colors={colors}

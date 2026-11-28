@@ -4,11 +4,9 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  Image,
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -42,29 +40,6 @@ const EmailStep = ({
   const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
   const isValid = emailRegex.test(formData.email || "");
 
-  const handlePickImage = async () => {
-    try {
-      const { status } =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== "granted") {
-        alert(t("auth.pageTwo.galleryPermissionDenied"));
-        return;
-      }
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 1,
-      });
-      if (!result.canceled && result.assets?.length > 0) {
-        setFormData((prev) => ({ ...prev, photoUri: result.assets[0].uri }));
-      }
-    } catch (error) {
-      console.error("Erreur lors de la sélection d'image:", error);
-      alert(t("auth.pageTwo.imagePickError"));
-    }
-  };
-
   const handleNext = () => {
     setTouched(true);
     if (!isValid || loading) return;
@@ -74,29 +49,14 @@ const EmailStep = ({
   return (
     <View>
       <View style={styles.center}>
+        {/* Plus de photo à l'inscription : elle est demandée à l'étape
+            « Ton profil » de l'onboarding, après la 1re connexion. */}
         <View style={styles.avatarContainer}>
           <View style={[styles.avatarRing, { borderColor: colors.purple }]}>
             <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
-              {formData.photoUri ? (
-                <Image
-                  source={{ uri: formData.photoUri }}
-                  style={{ width: 92, height: 92, borderRadius: 46 }}
-                />
-              ) : (
-                <Ionicons name="person" size={38} color="#fff" />
-              )}
+              <Ionicons name="mail" size={36} color="#fff" />
             </View>
           </View>
-          <TouchableOpacity
-            style={[
-              styles.addButton,
-              { backgroundColor: colors.purple, borderColor: colors.surface },
-            ]}
-            onPress={handlePickImage}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="camera" size={16} color="#fff" />
-          </TouchableOpacity>
         </View>
         <Text style={[styles.title, { color: colors.text }]}>
           {t("auth.pageTwo.emailStepTitle")}

@@ -27,6 +27,7 @@ import { signUpUser, loginUser } from "../Features/user/userSlice";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import SignupResultModal from "../Components/SignupResultModal";
 import useAppTheme from "../Features/theme/Useapptheme";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // ── Barre de progression segmentée animée ────────────────────────────────────
 const ProgressSteps = ({ totalSteps, currentStep }) => {
@@ -175,22 +176,16 @@ const QuestionnaireSignUP = () => {
     });
   };
 
+  // Après l'inscription on connecte directement le prestataire : son e-mail
+  // vient d'être vérifié (OTP) et il vient de choisir son mot de passe.
+  // Il arrive ensuite sur l'onboarding (via Dashboard). Si la connexion auto
+  // échoue, le compte existe quand même : on l'envoie sur Login, e-mail pré-rempli.
+  const [connecte, setConnecte] = useState(false);
+
   const handleSubmit = async () => {
+    const userToSend = { ...formData, confirmPassword: null };
     try {
-      const userToSend = { ...formData, confirmPassword: null };
-      await dispatch(
-        signUpUser({ user: userToSend, imageUri: formData.photoUri }),
-      ).unwrap();
-
-      await dispatch(
-        loginUser({ email: formData.email, motDePasse: formData.motDePasse }),
-      ).unwrap();
-
-      setResultModal({
-        visible: true,
-        type: "success",
-        message: t("auth.signup.successMessage"),
-      });
+      await dispatch(signUpUser({ user: userToSend, imageUri: null })).unwrap();
     } catch (error) {
       console.error("Erreur inscription:", error);
       setResultModal({
@@ -199,14 +194,44 @@ const QuestionnaireSignUP = () => {
         message:
           typeof error === "string" ? error : t("auth.signup.genericError"),
       });
+      return;
     }
+
+    let ok = false;
+    try {
+      const resp = await dispatch(
+        loginUser({ email: formData.email, motDePasse: formData.motDePasse }),
+      ).unwrap();
+      if (resp?.accessToken) {
+        await AsyncStorage.setItem("isLoggedIn", "true");
+        await AsyncStorage.setItem("token", resp.accessToken);
+        await AsyncStorage.setItem("email", formData.email);
+        ok = true;
+      }
+    } catch (error) {
+      console.log("Connexion auto après inscription impossible:", error);
+    }
+    setConnecte(ok);
+    setResultModal({
+      visible: true,
+      type: "success",
+      message: ok
+        ? t("auth.signup.successMessage")
+        : t("auth.signup.successLoginManuel"),
+    });
   };
 
   const closeResultModal = () => {
     const wasSuccess = resultModal.type === "success";
     setResultModal((prev) => ({ ...prev, visible: false }));
-    if (wasSuccess) {
-      navigation.replace("Home");
+    if (!wasSuccess) return;
+    if (connecte) {
+      navigation.reset({ index: 0, routes: [{ name: "Dashboard" }] });
+    } else {
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "Login", params: { email: formData.email } }],
+      });
     }
   };
 

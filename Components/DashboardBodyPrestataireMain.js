@@ -8,6 +8,7 @@ import BarDiagramForWeekGoalsHistorique from "../Components/BarDiagramForWeekGoa
 import StatusCards from "../Components/StatusCard ";
 import ServiceHistorique from "../Components/ServiceHistorique";
 import useAppTheme from "../Features/theme/Useapptheme";
+import { TourTarget } from "./tour/GuidedTour";
 
 const DashboardBodyPrestataireMain = ({
   dailyCurrent,
@@ -31,6 +32,7 @@ const DashboardBodyPrestataireMain = ({
     <View style={[styles.container, { paddingBottom: insets.bottom + 70 }]}>
       {/* 🔥 TOP CARD — hauteur AUTO, basée sur son contenu */}
       <View style={styles.topSection}>
+        <TourTarget id="objectif">
         <LinearGradient
           colors={bigCardGradient}
           start={{ x: 0, y: 0 }}
@@ -40,9 +42,11 @@ const DashboardBodyPrestataireMain = ({
           <StatsCardGoals current={dailyCurrent} total={dailyTotal} />
           <BarDiagramForWeekGoalsHistorique data={weekData} />
         </LinearGradient>
+        </TourTarget>
       </View>
 
       {/* 🔥 BOTTOM SECTION — prend tout l'espace restant */}
+      <TourTarget id="missions" style={{ flex: 1 }}>
       <View style={styles.bottomSection}>
         {/* LEFT */}
         <View style={styles.leftBox}>
@@ -57,6 +61,7 @@ const DashboardBodyPrestataireMain = ({
           <ServiceHistorique services={services} onSeeMore={onSeeMore} />
         </View>
       </View>
+      </TourTarget>
     </View>
   );
 };
