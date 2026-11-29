@@ -43,9 +43,14 @@ export default function SplashVideoScreen({ navigation }) {
       if (status === "error") goNext();
     });
 
+    // Filet de sécurité : la vidéo dure ~4 s ; si "playToEnd" n'arrive pas
+    // (certains appareils / builds), on passe quand même à la suite.
+    const timer = setTimeout(goNext, 6000);
+
     return () => {
       endSub.remove();
       statusSub.remove();
+      clearTimeout(timer);
     };
   }, [player, navigation]);
 

@@ -37,3 +37,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Firebase (notifications push) : fichier local, envoyé à EAS mais pas sur GitHub
+google-services.json
+GoogleService-Info.plist
