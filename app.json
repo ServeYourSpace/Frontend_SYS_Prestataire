@@ -61,6 +61,12 @@
           "defaultChannel": "default"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "308122f0-b456-4b9f-9757-80c742cbdc37"
+      }
+    },
+    "owner": "akraman"
   }
 }
