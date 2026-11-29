@@ -20,6 +20,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import customFetch from "../../utils/axios";
 import useAppTheme from "../../Features/theme/Useapptheme";
 
 /**
@@ -39,18 +40,25 @@ const PAD = 8;
 
 export const useTour = () => useContext(TourContext) || { startTour: () => {}, register: () => {} };
 
-// Une seule visite par compte et par appareil.
-export const tourDejaVu = async (cle) => {
+// Une seule visite par compte : mémorisée sur le téléphone ET sur le serveur
+// (visiteGuideeVue), pour ne pas la revoir après une réinstallation ou sur
+// un autre téléphone. "rejouer" (bouton des Paramètres) l'emporte sur le serveur.
+export const tourDejaVu = async (cle, vueSurServeur = false) => {
   try {
-    return (await AsyncStorage.getItem(cle)) === "1";
+    const local = await AsyncStorage.getItem(cle);
+    if (local === "rejouer") return false;
+    return local === "1" || !!vueSurServeur;
   } catch {
-    return false;
+    return !!vueSurServeur;
   }
 };
-export const marquerTourVu = (cle) => AsyncStorage.setItem(cle, "1").catch(() => {});
+export const marquerTourVu = (cle) => {
+  AsyncStorage.setItem(cle, "1").catch(() => {});
+  customFetch.put("/api/users/me/visite-guidee").catch(() => {});
+};
 // Clé par compte : la visite n'est montrée qu'une fois (rejouable depuis Paramètres).
 export const cleTourPrestataire = (id) => `tour_prestataire_vu_${id}`;
-export const oublierTour = (cle) => AsyncStorage.removeItem(cle).catch(() => {});
+export const oublierTour = (cle) => AsyncStorage.setItem(cle, "rejouer").catch(() => {});
 
 export const TourTarget = ({ id, children, style }) => {
   const { register } = useTour();

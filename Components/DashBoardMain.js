@@ -180,7 +180,7 @@ const DashBoardMain = ({ onSeeMore }) => {
       let annule = false;
       const timer = setTimeout(async () => {
         const cle = cleTourPrestataire(userId);
-        if (annule || (await tourDejaVu(cle))) return;
+        if (annule || (await tourDejaVu(cle, userInfos?.visiteGuideeVue))) return;
         marquerTourVu(cle);
         startTour({
           welcome: {
@@ -205,7 +205,7 @@ const DashBoardMain = ({ onSeeMore }) => {
         annule = true;
         clearTimeout(timer);
       };
-    }, [userId, prenom, startTour, t, colors.text]),
+    }, [userId, prenom, startTour, t, colors.text, userInfos?.visiteGuideeVue]),
   );
 
   const getInitials = () => {
