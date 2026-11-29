@@ -21,16 +21,24 @@ const ENDPOINT = "/api/v1/notifications/push-token";
 const projectId = () =>
   Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 
-/** Canal Android "default" en importance haute : son + bannière. */
+/**
+ * Canal Android "default" en importance haute : bannière + son système.
+ * (Pas de `sound` ici : ce champ attend un fichier son personnalisé, et
+ * "default" fait échouer la création du canal.) Un échec ne doit jamais
+ * empêcher de récupérer le jeton.
+ */
 const creerCanalAndroid = async () => {
   if (Platform.OS !== "android") return;
-  await Notifications.setNotificationChannelAsync("default", {
-    name: "ServeYourSpace",
-    importance: Notifications.AndroidImportance.HIGH,
-    sound: "default",
-    vibrationPattern: [0, 250, 250, 250],
-    lightColor: "#5B17EB",
-  });
+  try {
+    await Notifications.setNotificationChannelAsync("default", {
+      name: "ServeYourSpace",
+      importance: Notifications.AndroidImportance.HIGH,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: "#5B17EB",
+    });
+  } catch (err) {
+    console.log("push: canal Android non créé", err?.message || err);
+  }
 };
 
 /** Jeton Expo de l'appareil, ou null (Expo Go, émulateur, refus, pas de projectId). */
