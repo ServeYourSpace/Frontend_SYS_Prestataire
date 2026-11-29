@@ -41,6 +41,7 @@ export default function PushNotificationsManager({ app, routeFor }) {
       session.current = { userId, jwt, token };
       try {
         await enregistrerJetonPush(token, { lang: i18n.language, app });
+        console.log("push: appareil enregistré", token);
       } catch (err) {
         console.log("push: enregistrement impossible", err?.message || err);
       }
