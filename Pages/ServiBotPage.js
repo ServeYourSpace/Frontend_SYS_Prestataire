@@ -7,7 +7,7 @@ import {
   FlatList,
   Text,
 } from "react-native";
-import LottieView from "lottie-react-native";
+import LottieView from "../Components/LottieWrapper";
 import { Ionicons } from "@expo/vector-icons";
 import SuggestionBotton from "../Components/SuggestionBotton";
 import ServibotInputText from "../Components/ServibotInputText";

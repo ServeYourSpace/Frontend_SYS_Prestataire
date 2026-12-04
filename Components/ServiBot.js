@@ -8,7 +8,7 @@ import {
   Easing,
   TouchableOpacity,
 } from "react-native";
-import LottieView from "lottie-react-native";
+import LottieView from "./LottieWrapper";
 import { useNavigation } from "@react-navigation/native";
 
 const messages = [
