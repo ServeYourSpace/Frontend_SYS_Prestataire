@@ -884,17 +884,19 @@
     "title": "Mon badge",
     "cta": "Mon badge QR",
     "ctaText": "Montrez-le à vos clients : ils voient vos avis en un scan.",
-    "kicker": "Prestataire vérifié",
     "reviews_one": "{{count}} avis",
     "reviews_other": "{{count}} avis",
     "newProvider": "Nouveau sur ServeYourSpace",
     "verified": "Identité vérifiée",
-    "scan": "Scannez pour voir mes avis",
     "hint": "Le QR code ouvre votre profil public : note, avis clients et métiers. Votre téléphone, votre e-mail et votre solde ne sont jamais affichés.",
     "share": "Partager mon profil",
     "print": "Imprimer le badge",
     "preview": "Voir mon profil public",
     "shareMessage": "Découvrez mon profil et les avis de mes clients sur ServeYourSpace : {{url}}",
-    "error": "Impossible de charger votre badge."
+    "error": "Impossible de charger votre badge.",
+    "tagline": "votre assistant jusqu'à la solution",
+    "seeProfile": "Voir mon profil :",
+    "front": "Recto",
+    "backSide": "Verso"
   }
 }
