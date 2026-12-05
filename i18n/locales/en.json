@@ -883,5 +883,22 @@
         "bio": "an intro"
       }
     }
+  },
+  "badge": {
+    "title": "My badge",
+    "cta": "My QR badge",
+    "ctaText": "Show it to clients: one scan and they see your reviews.",
+    "kicker": "Verified provider",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "newProvider": "New on ServeYourSpace",
+    "verified": "ID verified",
+    "scan": "Scan to see my reviews",
+    "hint": "The QR code opens your public profile: rating, client reviews and trades. Your phone, email and balance are never shown.",
+    "share": "Share my profile",
+    "print": "Print the badge",
+    "preview": "See my public profile",
+    "shareMessage": "See my profile and client reviews on ServeYourSpace: {{url}}",
+    "error": "Could not load your badge."
   }
 }

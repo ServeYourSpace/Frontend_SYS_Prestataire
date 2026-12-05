@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -18,7 +18,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import { fetchUser } from "../Features/user/userSlice";
-import { url as API_BASE_URL } from "../utils/axios";
+import customFetch, { url as API_BASE_URL } from "../utils/axios";
 import useAppTheme from "../Features/theme/Useapptheme";
 
 // ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
@@ -377,6 +377,17 @@ const ProfileScreen = () => {
     if (!userInfos) dispatch(fetchUser());
   }, []);
 
+  // Note moyenne + avis clients (proposition-service), comme sur le profil public
+  const [reputation, setReputation] = useState(null);
+  useEffect(() => {
+    const id = userInfos?.idUtilisateur;
+    if (!id) return;
+    customFetch
+      .get(`/api/v1/avis/prestataire/${id}/resume`)
+      .then(({ data }) => setReputation(data))
+      .catch(() => {});
+  }, [userInfos?.idUtilisateur]);
+
   const avatarUri = useMemo(() => {
     if (!userInfos?.userImage) return null;
     if (userInfos.userImage.startsWith("http")) return userInfos.userImage;
@@ -387,11 +398,9 @@ const ProfileScreen = () => {
   const isOnline = !!userInfos?.is_online;
   const isVerified = !!userInfos?.carteNationale; // relation OneToOne réelle côté Prestataire
 
-  // Champs pas encore exposés par l'API : état vide géré proprement plutôt
-  // que d'inventer des données. À ajouter dans user-info quand prêt.
-  const note = userInfos?.note ?? 0;
-  const avisCount = userInfos?.avisCount ?? 0;
-  const avisList = userInfos?.avis ?? [];
+  const note = Number(reputation?.note ?? 0);
+  const avisCount = reputation?.avisCount ?? 0;
+  const avisList = reputation?.avis ?? [];
   const genre = useMemo(
     () => genreLabel(userInfos?.genre, t),
     [userInfos?.genre, t],
@@ -507,6 +516,24 @@ const ProfileScreen = () => {
             t={t}
             colors={colors}
           />
+        </View>
+
+        {/* ── Mon badge QR ───────────────────────────────────────── */}
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.badgeCta}
+            onPress={() => navigation.navigate("Badge")}
+            activeOpacity={0.85}
+          >
+            <View style={styles.badgeCtaIcon}>
+              <Ionicons name="qr-code" size={22} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.badgeCtaTitle}>{t("badge.cta")}</Text>
+              <Text style={styles.badgeCtaText}>{t("badge.ctaText")}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#fff" />
+          </TouchableOpacity>
         </View>
 
         {/* ── Compétences ───────────────────────────────────────────  */}
@@ -640,6 +667,24 @@ const ProfileScreen = () => {
 export default ProfileScreen;
 
 const styles = StyleSheet.create({
+  badgeCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: "#5B17EB",
+  },
+  badgeCtaIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeCtaTitle: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  badgeCtaText: { color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 2 },
   screen: { flex: 1 },
   centerAll: { alignItems: "center", justifyContent: "center", gap: 10 },
   loadingText: { fontSize: 13, fontWeight: "600" },
