@@ -723,6 +723,10 @@
         "title": "Balance debited",
         "text": "Platform fee: {{montant}} DH debited. New balance: {{solde}} DH"
       },
+      "SOLDE_RECHARGED": {
+        "title": "Balance topped up",
+        "text": "Your balance was topped up by {{montant}} DH. New balance: {{solde}} DH"
+      },
       "MESSAGE_NEW": {
         "title": "New message"
       }

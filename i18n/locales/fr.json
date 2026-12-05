@@ -723,6 +723,10 @@
         "title": "Débit effectué",
         "text": "Commission plateforme : {{montant}} DH débitée. Nouveau solde : {{solde}} DH"
       },
+      "SOLDE_RECHARGED": {
+        "title": "Solde rechargé",
+        "text": "Votre solde a été rechargé de {{montant}} DH. Nouveau solde : {{solde}} DH"
+      },
       "MESSAGE_NEW": {
         "title": "Nouveau message"
       }

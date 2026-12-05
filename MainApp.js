@@ -380,7 +380,7 @@ const routePourPush = (data) => {
     return ["NegotiationPage", { propositionId: data.propositionId }];
   }
   if (data?.code === "MESSAGE_NEW") return ["MessagesList"];
-  if (data?.code === "PAYMENT_DEBITED") return ["Dashboard"];
+  if (data?.code === "PAYMENT_DEBITED" || data?.code === "SOLDE_RECHARGED") return ["Dashboard"];
   return ["Notifications"];
 };
 
