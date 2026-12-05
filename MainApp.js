@@ -348,6 +348,7 @@ import {
   tabTransitionSpec,
 } from "./Components/tabCardStyleInterpolator";
 import SettingsScreen from "./Pages/SettingsScreen";
+import BadgeScreen from "./Pages/BadgeScreen";
 import { TourProvider } from "./Components/tour/GuidedTour";
 
 const Stack = createStackNavigator();
@@ -577,6 +578,7 @@ const MainApp = () => {
                 />
                 <Stack.Screen name="Language" component={LanguageScreen} />
                 <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+                <Stack.Screen name="Badge" component={BadgeScreen} />
                 <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
                 <Stack.Screen
                   name="ChangePassword"
