@@ -472,6 +472,29 @@ export default function NegotiationPage({ route, navigation }) {
             </View>
           </View>
 
+          {/* ── Urgence et surface (saisies par le client) ── */}
+          {detail.urgent && (
+            <View style={styles.urgentCard}>
+              <View style={styles.urgentHead}>
+                <Ionicons name="flash" size={16} color="#fff" />
+                <Text style={styles.urgentBadgeText}>
+                  {t("negotiationPage.urgent")}
+                </Text>
+              </View>
+              {!!detail.motifUrgence && (
+                <Text style={styles.urgentMotif}>{detail.motifUrgence}</Text>
+              )}
+            </View>
+          )}
+          {detail.surfaceM2 > 0 && (
+            <View style={styles.surfaceCard}>
+              <Ionicons name="home-outline" size={18} color={colors.purple} />
+              <Text style={styles.surfaceText}>
+                {t("negotiationPage.surface", { m2: detail.surfaceM2 })}
+              </Text>
+            </View>
+          )}
+
           {/* ── Sous-services ── */}
           {detail.sousServices?.length > 0 && (
             <View style={styles.section}>
@@ -1026,6 +1049,36 @@ const getStyles = (colors) =>
       shadowOffset: { width: 0, height: 3 },
       elevation: 2,
     },
+    urgentCard: {
+      borderRadius: 18,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: "#E5484D",
+      backgroundColor: "rgba(229,72,77,0.10)",
+    },
+    urgentHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      gap: 4,
+      backgroundColor: "#E5484D",
+      borderRadius: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    urgentBadgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+    urgentMotif: { marginTop: 8, fontSize: 14, color: colors.text },
+    surfaceCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      borderRadius: 18,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    surfaceText: { fontSize: 14, fontWeight: "600", color: colors.text },
     sectionTitle: {
       fontSize: 13,
       fontWeight: "700",

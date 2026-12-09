@@ -597,7 +597,9 @@
     "toastAcceptError": "Erreur lors de l'acceptation",
     "commissionLine": "Commission {{pourcent}} % : {{commission}} MAD (fin de mission) · vous gardez {{net}} MAD",
     "tonPrix": "Ton prix habituel : {{prix}} MAD",
-    "tonPrixDevis": "Tu fais cette prestation sur devis"
+    "tonPrixDevis": "Tu fais cette prestation sur devis",
+    "urgent": "URGENT",
+    "surface": "Surface du logement : {{m2}} m²"
   },
   "addServicePopup": {
     "title": "Service ajouté avec succès",
