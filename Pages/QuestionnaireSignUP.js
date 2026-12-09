@@ -279,7 +279,7 @@ const QuestionnaireSignUP = () => {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior="padding"
       keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
     >
       {/* colors.purple/purpleDark/purpleLight viennent de "shared" dans le thème :

@@ -56,7 +56,7 @@ const ChangePasswordScreen = () => {
   return (
     <KeyboardAvoidingView
       style={[formStyles.screen, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <StatusBar barStyle={colors.statusBar} />
       <FormHeader
