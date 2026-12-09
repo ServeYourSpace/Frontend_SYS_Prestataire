@@ -501,7 +501,8 @@
     "defaultClientName": "Client",
     "online": "En ligne",
     "connecting": "Connexion…",
-    "placeholder": "Message…"
+    "placeholder": "Message…",
+    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages."
   },
   "welcome": {
     "greeting": "Bienvenue sur",
@@ -883,5 +884,84 @@
         "bio": "ta présentation"
       }
     }
+  },
+  "safety": {
+    "menu": "Options de sécurité",
+    "report": "Signaler",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "cancel": "Annuler",
+    "ok": "OK",
+    "send": "Envoyer le signalement",
+    "reportTitle": "Signaler un problème",
+    "reportUser": "Signaler {{name}}",
+    "reportSubject": "Signalement",
+    "reportWhy": "Pourquoi signalez-vous ? Notre équipe examine chaque signalement sous 24 h.",
+    "reasons": {
+      "insult": "Insultes",
+      "harassment": "Harcèlement",
+      "scam": "Arnaque ou fraude",
+      "inappropriate": "Contenu inapproprié",
+      "other": "Autre"
+    },
+    "detailsPlaceholder": "Détails (facultatif)",
+    "reportSent": "Merci, signalement envoyé",
+    "reportSentText": "Notre équipe va l'examiner. Vous pouvez suivre la réponse dans le support.",
+    "error": "Envoi impossible. Vérifiez votre connexion et réessayez.",
+    "blockConfirmTitle": "Bloquer {{name}} ?",
+    "blockConfirmText": "Vous ne recevrez plus ses messages et il ou elle ne pourra plus vous écrire. Notre équipe sera prévenue.",
+    "blockSubject": "Utilisateur bloqué",
+    "blockDetails": "Blocage de {{name}} depuis le chat.",
+    "reportBotTitle": "Signaler cette réponse de ServiBot",
+    "reportBotSubject": "Réponse ServiBot signalée",
+    "reportBotHint": "Appui long sur une réponse pour la signaler"
+  },
+  "aiConsent": {
+    "accept": "J'accepte",
+    "decline": "Refuser",
+    "privacyLink": "Lire la politique de confidentialité",
+    "noAds": "Vos données ne sont ni vendues ni utilisées pour de la publicité.",
+    "servibot": {
+      "title": "ServiBot utilise une IA externe",
+      "body": "Pour vous répondre, ServiBot envoie vos messages à un service d'intelligence artificielle.",
+      "what": "Données envoyées : le texte de vos messages et, pour répondre sur votre compte, vos missions et services.",
+      "who": "Destinataire : Groq, Inc. (fournisseur du modèle d'IA).",
+      "why": "But : uniquement générer la réponse. Vous pouvez refuser ; le reste de l'app fonctionne sans ServiBot."
+    },
+    "cin": {
+      "title": "Lecture automatique de votre CIN",
+      "body": "Pour vérifier votre identité, la photo de votre carte nationale est lue par une intelligence artificielle.",
+      "what": "Données envoyées : la photo recto (et verso) de votre CIN.",
+      "who": "Destinataire : Google (Gemini), uniquement pour lire la carte.",
+      "why": "But : remplir vos informations et vérifier l'identité des prestataires pour la sécurité des clients."
+    },
+    "cinDeclined": "Sans votre accord, la carte ne peut pas être lue automatiquement. Contactez-nous à serveyourspace@gmail.com pour une vérification manuelle."
+  },
+  "legal": {
+    "acceptPrefix": "J'ai lu et j'accepte les",
+    "terms": "conditions d'utilisation",
+    "and": "et la",
+    "privacy": "politique de confidentialité",
+    "acceptSuffix": ". Aucun contenu injurieux ou abusif n'est toléré.",
+    "mustAccept": "Acceptez les conditions pour créer votre compte."
+  },
+  "badge": {
+    "title": "Mon badge",
+    "cta": "Mon badge QR",
+    "ctaText": "Montrez-le à vos clients : ils voient vos avis en un scan.",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "newProvider": "Nouveau sur ServeYourSpace",
+    "verified": "Identité vérifiée",
+    "hint": "Le QR code ouvre votre profil public : note, avis clients et métiers. Votre téléphone, votre e-mail et votre solde ne sont jamais affichés.",
+    "share": "Partager mon profil",
+    "print": "Imprimer le badge",
+    "preview": "Voir mon profil public",
+    "shareMessage": "Découvrez mon profil et les avis de mes clients sur ServeYourSpace : {{url}}",
+    "error": "Impossible de charger votre badge.",
+    "tagline": "votre assistant jusqu'à la solution",
+    "seeProfile": "Voir mon profil :",
+    "front": "Recto",
+    "backSide": "Verso"
   }
 }
