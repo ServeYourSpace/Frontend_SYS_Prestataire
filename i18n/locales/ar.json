@@ -597,7 +597,9 @@
     "toastAcceptError": "حدث خطأ أثناء قبول العرض",
     "commissionLine": "العمولة {{pourcent}}%: {{commission}} درهم (عند نهاية المهمة) · يبقى لك {{net}} درهم",
     "tonPrix": "سعرك المعتاد: {{prix}} درهم",
-    "tonPrixDevis": "تقوم بهذه الخدمة حسب التقدير"
+    "tonPrixDevis": "تقوم بهذه الخدمة حسب التقدير",
+    "urgent": "مستعجل",
+    "surface": "مساحة المسكن: {{m2}} م²"
   },
   "addServicePopup": {
     "title": "تمت إضافة الخدمة بنجاح",

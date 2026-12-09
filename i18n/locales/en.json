@@ -597,7 +597,9 @@
     "toastAcceptError": "Error while accepting the offer",
     "commissionLine": "Commission {{pourcent}}%: {{commission}} MAD (at mission end) · you keep {{net}} MAD",
     "tonPrix": "Your usual price: {{prix}} MAD",
-    "tonPrixDevis": "You do this service on quote"
+    "tonPrixDevis": "You do this service on quote",
+    "urgent": "URGENT",
+    "surface": "Home surface: {{m2}} m²"
   },
   "addServicePopup": {
     "title": "Service added successfully",
