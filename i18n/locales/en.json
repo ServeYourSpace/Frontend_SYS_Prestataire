@@ -563,7 +563,11 @@
   "wallet": {
     "balance": "Commission credit",
     "coversUpTo": "Covers missions up to {{montant}} {{devise}}",
-    "rechargeToReceive": "Top up to receive missions"
+    "rechargeToReceive": "Top up to receive missions",
+    "infoTitle": "Commission credit",
+    "infoText": "The platform commission is taken from this credit at the end of each job. It must stay positive for you to receive requests. To top it up, contact us and an administrator will credit your account.",
+    "contact": "Contact us",
+    "mailSubject": "Top up my commission credit"
   },
   "statusCards": {
     "completed": "Completed",
@@ -872,7 +876,7 @@
       "exemple": "Example: a {{prix}} MAD job",
       "pourToi": "{{montant}} MAD for you",
       "commission": "{{montant}} MAD commission ({{pct}}%)",
-      "solde": "To receive requests, your balance must be positive. Top it up from your profile."
+      "solde": "To receive requests, your balance must be positive. To top it up, tap your balance on the home screen and contact us."
     },
     "apercu": {
       "title": "Here's what clients will see",
@@ -971,5 +975,12 @@
     "seeProfile": "See my profile:",
     "front": "Front",
     "backSide": "Back"
+  },
+  "cinStatus": {
+    "accepted": "Verification successful",
+    "pending": "Pending",
+    "retake": "Please retake the photo",
+    "manual": "Manual review in progress",
+    "rejected": "Verification failed"
   }
 }
