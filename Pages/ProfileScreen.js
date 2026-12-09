@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { fetchUser } from "../Features/user/userSlice";
 import customFetch, { url as API_BASE_URL } from "../utils/axios";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ReportModal from "../Components/moderation/ReportModal";
 
 // ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
 const PURPLE_DARK = "#4C1D95";
@@ -214,7 +215,7 @@ const StatTile = ({ icon, tint, value, label, colors }) => (
 );
 
 // ── Avis clients ────────────────────────────────────────────────────────
-const ReviewCard = ({ avis, t, colors }) => (
+const ReviewCard = ({ avis, t, colors, onReport }) => (
   <View
     style={[
       styles.reviewCard,
@@ -259,6 +260,18 @@ const ReviewCard = ({ avis, t, colors }) => (
       >
         {avis.commentaire}
       </Text>
+      {/* Signaler un avis abusif (exigence App Store / Google Play) */}
+      <TouchableOpacity
+        style={styles.reviewReport}
+        onPress={() => onReport?.(avis)}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        accessibilityLabel={t("safety.report")}
+      >
+        <Ionicons name="flag-outline" size={12} color={colors.textSecondary} />
+        <Text style={[styles.reviewReportText, { color: colors.textSecondary }]}>
+          {t("safety.report")}
+        </Text>
+      </TouchableOpacity>
     </View>
   </View>
 );
@@ -290,7 +303,7 @@ const ReviewsEmptyState = ({ t, colors }) => (
   </View>
 );
 
-const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
+const ReviewsSection = ({ note, avisCount, avis, t, colors, onReport }) => (
   <View style={styles.section}>
     <View style={styles.sectionHeaderRow}>
       <Text
@@ -301,13 +314,6 @@ const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
       >
         {t("profile.customerReviews")}
       </Text>
-      {avisCount > 0 && (
-        <TouchableOpacity activeOpacity={0.7}>
-          <Text style={[styles.sectionLink, { color: colors.purple }]}>
-            {t("common.seeAll")}
-          </Text>
-        </TouchableOpacity>
-      )}
     </View>
 
     {avisCount > 0 ? (
@@ -336,7 +342,7 @@ const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
           contentContainerStyle={{ gap: 12, paddingRight: 20 }}
         >
           {avis.map((item) => (
-            <ReviewCard key={item.idAvis} avis={item} t={t} colors={colors} />
+            <ReviewCard key={item.idAvis} avis={item} t={t} colors={colors} onReport={onReport} />
           ))}
         </ScrollView>
       </>
@@ -379,6 +385,7 @@ const ProfileScreen = () => {
 
   // Note moyenne + avis clients (proposition-service), comme sur le profil public
   const [reputation, setReputation] = useState(null);
+  const [avisSignale, setAvisSignale] = useState(null);
   useEffect(() => {
     const id = userInfos?.idUtilisateur;
     if (!id) return;
@@ -580,6 +587,7 @@ const ProfileScreen = () => {
           avis={avisList}
           t={t}
           colors={colors}
+          onReport={setAvisSignale}
         />
 
         {/* ── Informations personnelles ────────────────────────────── */}
@@ -660,6 +668,18 @@ const ProfileScreen = () => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <ReportModal
+        visible={!!avisSignale}
+        onClose={() => setAvisSignale(null)}
+        title={t("profile.reportReviewTitle")}
+        ticket={
+          avisSignale && {
+            categorie: "PROBLEME_CLIENT",
+            sujet: t("profile.reportReviewSubject"),
+            contexte: `Avis #${avisSignale.idAvis} (${avisSignale.note}/5) reçu par le prestataire #${userInfos?.idUtilisateur}, par ${avisSignale.auteurNom || "?"} :\n« ${avisSignale.commentaire || ""} »`,
+          }
+        }
+      />
     </View>
   );
 };
@@ -667,6 +687,14 @@ const ProfileScreen = () => {
 export default ProfileScreen;
 
 const styles = StyleSheet.create({
+  reviewReport: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-end",
+    gap: 4,
+    marginTop: 6,
+  },
+  reviewReportText: { fontSize: 11 },
   badgeCta: {
     flexDirection: "row",
     alignItems: "center",
