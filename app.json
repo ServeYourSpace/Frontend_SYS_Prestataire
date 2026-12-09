@@ -7,45 +7,49 @@
     "newArchEnabled": false,
     "android": {
       "package": "com.serveyourspace.prestataire",
-      "usesCleartextTraffic": true,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_BACKGROUND_LOCATION",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "CAMERA"
       ],
-      "config": {
-        "googleMaps": {
-          "apiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
-        }
-      },
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#5B17EB"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ]
     },
     "ios": {
-      "config": {
-        "googleMapsApiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
-      },
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Cette application a besoin de votre position pour afficher les prestataires autour de vous.",
-        "NSLocationAlwaysUsageDescription": "Votre position est utilisée pour localiser les services à proximité, même si l'application est en arrière-plan.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Votre localisation est utilisée pour fournir des services précis.",
+        "NSLocationWhenInUseUsageDescription": "Votre position sert à vous proposer les demandes de clients proches de vous.",
         "UIBackgroundModes": [
           "remote-notification"
         ]
       },
-      "bundleIdentifier": "com.serveyourspace.prestataire"
+      "bundleIdentifier": "com.serveyourspace.prestataire",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "supportsTablet": false
     },
     "plugins": [
       [
         "expo-location",
         {
-          "isAndroidBackgroundLocationEnabled": true
+          "isAndroidBackgroundLocationEnabled": false,
+          "isIosBackgroundLocationEnabled": false,
+          "locationWhenInUsePermission": "Votre position sert à vous proposer les demandes de clients proches de vous."
         }
       ],
       "expo-video",
@@ -59,6 +63,14 @@
           "icon": "./assets/notification-icon.png",
           "color": "#5B17EB",
           "defaultChannel": "default"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choisissez une photo de profil dans votre galerie.",
+          "cameraPermission": "Prenez en photo votre carte nationale pour vérifier votre identité, ou une photo de profil.",
+          "microphonePermission": false
         }
       ]
     ],

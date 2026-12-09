@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import customFetch from "../../utils/axios";
+import customFetch, { url } from "../../utils/axios";
 import { getUserFromStorage } from "../user/userSlice";
 
 // === État initial ===
@@ -134,7 +134,7 @@ export const searchPlaces = createAsyncThunk(
     const accessToken = storedUser?.accessToken;
     try {
       const response = await fetch(
-        `http://192.168.1.23:8087/api/localisation/search?query=Maroc Casablanca ${query}`,
+        `${url}/api/localisation/search?query=${encodeURIComponent(`Maroc Casablanca ${query}`)}`,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,

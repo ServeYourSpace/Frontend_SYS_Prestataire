@@ -26,7 +26,7 @@ import { getUserImageUri } from "../utils/userImage";
 import { oublierTour, cleTourPrestataire } from "../Components/tour/GuidedTour";
 
 // Pages légales publiques (site vitrine) : exigées par les stores.
-const LEGAL_URL = "https://serve-your-space.vercel.app";
+import { LEGAL_URL } from "../utils/legal";
 
 // ─── Ligne de réglage réutilisable ──────────────────────────────────────
 const SettingRow = ({
