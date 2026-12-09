@@ -1,15 +1,17 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import customFetch from "../../utils/axios";
+import i18n from "../../i18n";
 
 // === Async Thunk pour envoyer un message au bot ===
 export const sendMessageToBot = createAsyncThunk(
   "serviBot/sendMessageToBot",
   async (message, thunkAPI) => {
     try {
-      // Construction du payload JSON pour l'API
-      const payload = {
-        prompt: message, // Ici tu peux passer "je chercher des prestataire a casablanca"
-      };
+      // L'ai-service lit l'utilisateur dans le jeton. On envoie la langue de l'app
+      // (fr/en/ar) pour que ServiBot réponde dans cette langue.
+      const userId = thunkAPI.getState().user?.userInfos?.idUtilisateur;
+      const language = (i18n.language || "fr").slice(0, 2);
+      const payload = { userId, prompt: message, language };
 
       const response = await customFetch.post("/api/servibot/chat", payload, {
         headers: { "Content-Type": "application/json" },

@@ -501,7 +501,8 @@
     "defaultClientName": "Client",
     "online": "Online",
     "connecting": "Connecting…",
-    "placeholder": "Message…"
+    "placeholder": "Message…",
+    "blocked": "Conversation blocked: you can no longer exchange messages."
   },
   "welcome": {
     "greeting": "Welcome to",
@@ -723,6 +724,10 @@
         "title": "Balance debited",
         "text": "Platform fee: {{montant}} DH debited. New balance: {{solde}} DH"
       },
+      "SOLDE_RECHARGED": {
+        "title": "Balance topped up",
+        "text": "Your balance was topped up by {{montant}} DH. New balance: {{solde}} DH"
+      },
       "MESSAGE_NEW": {
         "title": "New message"
       }
@@ -879,6 +884,66 @@
         "bio": "an intro"
       }
     }
+  },
+  "safety": {
+    "menu": "Safety options",
+    "report": "Report",
+    "block": "Block",
+    "unblock": "Unblock",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "send": "Send report",
+    "reportTitle": "Report a problem",
+    "reportUser": "Report {{name}}",
+    "reportSubject": "Report",
+    "reportWhy": "Why are you reporting? Our team reviews every report within 24 hours.",
+    "reasons": {
+      "insult": "Insults",
+      "harassment": "Harassment",
+      "scam": "Scam or fraud",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "detailsPlaceholder": "Details (optional)",
+    "reportSent": "Thank you, report sent",
+    "reportSentText": "Our team will review it. You can follow the answer in support.",
+    "error": "Could not send. Check your connection and try again.",
+    "blockConfirmTitle": "Block {{name}}?",
+    "blockConfirmText": "You will no longer receive their messages and they will no longer be able to write to you. Our team will be notified.",
+    "blockSubject": "User blocked",
+    "blockDetails": "{{name}} blocked from the chat.",
+    "reportBotTitle": "Report this ServiBot answer",
+    "reportBotSubject": "ServiBot answer reported",
+    "reportBotHint": "Long-press an answer to report it"
+  },
+  "aiConsent": {
+    "accept": "I agree",
+    "decline": "Decline",
+    "privacyLink": "Read the privacy policy",
+    "noAds": "Your data is never sold or used for advertising.",
+    "servibot": {
+      "title": "ServiBot uses an external AI",
+      "body": "To answer you, ServiBot sends your messages to an artificial intelligence service.",
+      "what": "Data sent: the text of your messages and, to answer about your account, your missions and services.",
+      "who": "Recipient: Groq, Inc. (AI model provider).",
+      "why": "Purpose: only to generate the answer. You can decline; the rest of the app works without ServiBot."
+    },
+    "cin": {
+      "title": "Automatic reading of your ID card",
+      "body": "To verify your identity, the photo of your national ID card is read by an artificial intelligence.",
+      "what": "Data sent: the front (and back) photo of your ID card.",
+      "who": "Recipient: Google (Gemini), only to read the card.",
+      "why": "Purpose: fill in your details and verify providers' identity for customers' safety."
+    },
+    "cinDeclined": "Without your consent, the card cannot be read automatically. Contact us at serveyourspace@gmail.com for a manual check."
+  },
+  "legal": {
+    "acceptPrefix": "I have read and accept the",
+    "terms": "terms of use",
+    "and": "and the",
+    "privacy": "privacy policy",
+    "acceptSuffix": ". No abusive or offensive content is tolerated.",
+    "mustAccept": "Accept the terms to create your account."
   },
   "badge": {
     "title": "My badge",

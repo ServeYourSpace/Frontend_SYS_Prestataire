@@ -23,6 +23,7 @@ import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
 import { useTranslation } from "react-i18next";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ChatSafetyMenu from "../Components/moderation/ChatSafetyMenu";
 import { chatText } from "../utils/backendText";
 
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
@@ -69,6 +70,9 @@ export default function ChatPrestataireSide({
   // Passe à true si la mission se termine pendant que le chat est ouvert
   const [closed, setClosed] = useState(readOnly);
   useEffect(() => setClosed(readOnly), [readOnly, conversationId]);
+  // Bloqué par l'un des deux (menu « ⋯ ») : plus de saisie
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => setBlocked(false), [conversationId]);
   const [text, setText] = useState("");
   const [connected, setConnected] = useState(false);
 
@@ -220,6 +224,11 @@ export default function ChatPrestataireSide({
           `/topic/messages/${conversationId}/closed`,
           () => setClosed(true),
         );
+        // Blocage : le backend refuse les messages, on coupe la saisie
+        clientWS.current.subscribe(
+          `/topic/messages/${conversationId}/blocked`,
+          () => setBlocked(true),
+        );
       },
       onDisconnect: () => setConnected(false),
     }));
@@ -258,7 +267,7 @@ export default function ChatPrestataireSide({
 
   // ── Envoi ─────────────────────────────────────────────────────────────────
   const publishMessage = (content) => {
-    if (closed) return;
+    if (closed || blocked) return;
     if (!clientWS.current?.connected) return;
     if (!conversationId || !senderId) return;
     clientWS.current.publish({
@@ -393,6 +402,15 @@ export default function ChatPrestataireSide({
               </View>
             </View>
           </View>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {!!conversationId && (
+            <ChatSafetyMenu
+              conversationId={conversationId}
+              categorie="PROBLEME_CLIENT"
+              otherUserName={otherUserName}
+              onBlockedChange={setBlocked}
+            />
+          )}
           <TouchableOpacity
             onPress={animatedClose}
             style={styles.closeBtn}
@@ -400,6 +418,7 @@ export default function ChatPrestataireSide({
           >
             <Ionicons name="close" size={20} color={colors.purple} />
           </TouchableOpacity>
+          </View>
         </View>
         </View>
 
@@ -421,10 +440,12 @@ export default function ChatPrestataireSide({
           onContentSizeChange={scrollToBottom}
         />
 
-        {closed ? (
+        {closed || blocked ? (
           <View style={styles.closedBanner}>
-            <Ionicons name="lock-closed" size={14} color={colors.purple} />
-            <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
+            <Ionicons name={blocked ? "ban" : "lock-closed"} size={14} color={colors.purple} />
+            <Text style={styles.closedText}>
+              {blocked ? t("messages.blocked") : t("messages.readOnly")}
+            </Text>
           </View>
         ) : (
         <View>
