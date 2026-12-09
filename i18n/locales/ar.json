@@ -969,5 +969,9 @@
     "seeProfile": "شاهد ملفي:",
     "front": "الوجه",
     "backSide": "الظهر"
+  },
+  "session": {
+    "expiredTitle": "انتهت الجلسة",
+    "expiredText": "لأمانك، المرجو تسجيل الدخول من جديد."
   }
 }

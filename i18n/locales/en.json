@@ -963,5 +963,9 @@
     "seeProfile": "See my profile:",
     "front": "Front",
     "backSide": "Back"
+  },
+  "session": {
+    "expiredTitle": "Session expired",
+    "expiredText": "For your security, please log in again."
   }
 }
