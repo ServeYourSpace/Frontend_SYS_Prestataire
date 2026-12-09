@@ -730,6 +730,26 @@
       },
       "MESSAGE_NEW": {
         "title": "رسالة جديدة"
+      },
+      "SUPPORT_REPLY": {
+        "title": "دعم ServeYourSpace",
+        "text": "رد جديد على تذكرتك رقم {{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_INFO_REQUEST": {
+        "title": "دعم ServeYourSpace",
+        "text": "نحتاج إلى مزيد من المعلومات حول تذكرتك رقم {{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_RESOLVED": {
+        "title": "تم حل التذكرة",
+        "text": "تم حل تذكرتك رقم {{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_REJECTED": {
+        "title": "تم إغلاق التذكرة",
+        "text": "تم إغلاق تذكرتك رقم {{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_UPDATED": {
+        "title": "تم تحديث التذكرة",
+        "text": "تم تحديث تذكرتك رقم {{ticketId}}: {{sujet}}"
       }
     },
     "chat": {
@@ -969,5 +989,62 @@
     "seeProfile": "شاهد ملفي:",
     "front": "الوجه",
     "backSide": "الظهر"
+  },
+  "support": {
+    "title": "دعم ServeYourSpace",
+    "ticketTitle": "طلبي",
+    "subtitle": "مشكلة مع العميل أو في الدفع أو حسابك أو التطبيق؟ راسلنا: سيرد عليك الفريق هنا، عادةً خلال 24 ساعة.",
+    "newTicket": "طلب جديد",
+    "empty": "لا توجد طلبات حالياً",
+    "emptySub": "ستظهر هنا طلباتك إلى الدعم وردود الفريق.",
+    "newReply": "رد جديد من الدعم",
+    "newHint": "صف المشكلة بأكبر قدر من الدقة (التاريخ، المهمة، ما حدث). أضف لقطات شاشة أو صوراً إن وجدت.",
+    "category": "الفئة",
+    "subject": "الموضوع",
+    "subjectPlaceholder": "مثال: العميل رفض الدفع",
+    "description": "الوصف",
+    "descriptionPlaceholder": "اشرح ما حدث…",
+    "photos": "صور (اختياري)",
+    "addPhoto": "إضافة",
+    "photosHint": "حتى 3 صور الآن، ويمكنك إرسال المزيد في المحادثة.",
+    "send": "إرسال طلبي",
+    "subjectRequired": "أدخل موضوع طلبك.",
+    "descriptionRequired": "صف المشكلة ببضع كلمات (10 أحرف على الأقل).",
+    "created": "تم إرسال الطلب",
+    "photosFailed_one": "تعذر إرسال صورة واحدة.",
+    "photosFailed_other": "تعذر إرسال {{count}} صور.",
+    "errorLoad": "تعذر تحميل طلباتك.",
+    "errorSend": "فشل الإرسال، حاول مرة أخرى.",
+    "photoTooBig": "الصورة كبيرة جداً (5 ميغابايت كحد أقصى).",
+    "maxPhotos": "{{max}} صور كحد أقصى.",
+    "supportName": "دعم ServeYourSpace",
+    "you": "أنت",
+    "infoRequested": "معلومات مطلوبة",
+    "waitingForYou": "الدعم ينتظر ردك: أجب أدناه أو أرسل صورة.",
+    "waitingForTeam": "تم استلام طلبك. سيرد عليك الفريق هنا وستتلقى إشعاراً.",
+    "decision": "القرار:",
+    "closedBanner": "هذا الطلب مغلق. إذا استمرت المشكلة، افتح طلباً جديداً.",
+    "replyPlaceholder": "اكتب إلى الدعم…",
+    "unreadCount_one": "رد جديد واحد",
+    "unreadCount_other": "{{count}} ردود جديدة",
+    "categories": {
+      "PROBLEME_PRESTATAIRE": "مشكلة مع مقدم خدمة",
+      "PROBLEME_CLIENT": "مشكلة مع عميل",
+      "PAIEMENT": "الدفع",
+      "COMPTE": "حسابي",
+      "APPLICATION": "التطبيق / اقتراح",
+      "AUTRE": "أخرى"
+    },
+    "statut": {
+      "OUVERT": "مُرسَل",
+      "EN_COURS": "قيد المعالجة",
+      "EN_ATTENTE_UTILISATEUR": "بانتظار ردك",
+      "RESOLU": "تم الحل",
+      "REJETE": "مغلق"
+    },
+    "unreadCount_two": "ردان جديدان",
+    "unreadCount_few": "{{count}} ردود جديدة",
+    "unreadCount_many": "{{count}} رداً جديداً",
+    "photosFailed_two": "تعذر إرسال صورتين."
   }
 }
