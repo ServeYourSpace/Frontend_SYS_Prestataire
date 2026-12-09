@@ -12,6 +12,7 @@ import {
   PanResponder,
   Dimensions,
   TextInput,
+  KeyboardAvoidingView,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
@@ -443,6 +444,7 @@ export default function NegotiationPage({ route, navigation }) {
         </View>
       </View>
 
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Animated.View style={{ flex: 1, opacity: contentOpacity }}>
         <ScrollView
           style={styles.scroll}
@@ -847,6 +849,7 @@ export default function NegotiationPage({ route, navigation }) {
           </TouchableOpacity>
         </ScrollView>
       </Animated.View>
+      </KeyboardAvoidingView>
 
       {/* Toast */}
       {toast && (

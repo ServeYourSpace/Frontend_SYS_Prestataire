@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  KeyboardAvoidingView,
   ActivityIndicator,
   Modal,
   StyleSheet,
@@ -43,7 +44,7 @@ export default function CancelMissionModal({ visible, role = "CLIENT", late, loa
 
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <View style={styles.card}>
           <View style={styles.iconWrap}>
             <Ionicons name="close-circle" size={32} color="#EF4444" />
@@ -113,7 +114,7 @@ export default function CancelMissionModal({ visible, role = "CLIENT", late, loa
             </TouchableOpacity>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
