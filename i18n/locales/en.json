@@ -730,6 +730,26 @@
       },
       "MESSAGE_NEW": {
         "title": "New message"
+      },
+      "SUPPORT_REPLY": {
+        "title": "ServeYourSpace Support",
+        "text": "New reply to your ticket #{{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_INFO_REQUEST": {
+        "title": "ServeYourSpace Support",
+        "text": "We need more information about your ticket #{{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_RESOLVED": {
+        "title": "Ticket resolved",
+        "text": "Your ticket #{{ticketId}} has been resolved: {{sujet}}"
+      },
+      "SUPPORT_REJECTED": {
+        "title": "Ticket closed",
+        "text": "Your ticket #{{ticketId}} has been closed: {{sujet}}"
+      },
+      "SUPPORT_UPDATED": {
+        "title": "Ticket updated",
+        "text": "Your ticket #{{ticketId}} has been updated: {{sujet}}"
       }
     },
     "chat": {
@@ -963,5 +983,58 @@
     "seeProfile": "See my profile:",
     "front": "Front",
     "backSide": "Back"
+  },
+  "support": {
+    "title": "ServeYourSpace Support",
+    "ticketTitle": "My request",
+    "subtitle": "A problem with the client, a payment, your account or the app? Write to us: the team answers here, usually within 24 hours.",
+    "newTicket": "New request",
+    "empty": "No requests yet",
+    "emptySub": "Your support requests and the team's replies will appear here.",
+    "newReply": "New reply from support",
+    "newHint": "Describe the problem as precisely as you can (date, job, what happened). Add screenshots or photos if you have any.",
+    "category": "Category",
+    "subject": "Subject",
+    "subjectPlaceholder": "E.g. The client refused to pay",
+    "description": "Description",
+    "descriptionPlaceholder": "Explain what happened…",
+    "photos": "Photos (optional)",
+    "addPhoto": "Add",
+    "photosHint": "Up to 3 photos now, you can send more in the conversation.",
+    "send": "Send my request",
+    "subjectRequired": "Enter the subject of your request.",
+    "descriptionRequired": "Describe the problem in a few words (at least 10 characters).",
+    "created": "Request sent",
+    "photosFailed_one": "{{count}} photo could not be sent.",
+    "photosFailed_other": "{{count}} photos could not be sent.",
+    "errorLoad": "Could not load your requests.",
+    "errorSend": "Sending failed, please try again.",
+    "photoTooBig": "Photo too large (5 MB maximum).",
+    "maxPhotos": "{{max}} photos maximum.",
+    "supportName": "ServeYourSpace Support",
+    "you": "You",
+    "infoRequested": "Information requested",
+    "waitingForYou": "Support is waiting for your answer: reply below or send a photo.",
+    "waitingForTeam": "Your request has been received. The team will reply here and you will get a notification.",
+    "decision": "Decision:",
+    "closedBanner": "This request is closed. If the problem continues, open a new request.",
+    "replyPlaceholder": "Write to support…",
+    "unreadCount_one": "{{count}} new reply",
+    "unreadCount_other": "{{count}} new replies",
+    "categories": {
+      "PROBLEME_PRESTATAIRE": "Problem with a provider",
+      "PROBLEME_CLIENT": "Problem with a client",
+      "PAIEMENT": "Payment",
+      "COMPTE": "My account",
+      "APPLICATION": "App / suggestion",
+      "AUTRE": "Other"
+    },
+    "statut": {
+      "OUVERT": "Sent",
+      "EN_COURS": "In progress",
+      "EN_ATTENTE_UTILISATEUR": "Reply needed",
+      "RESOLU": "Resolved",
+      "REJETE": "Closed"
+    }
   }
 }

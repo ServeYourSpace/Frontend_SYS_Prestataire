@@ -350,6 +350,9 @@ import {
 import SettingsScreen from "./Pages/SettingsScreen";
 import BadgeScreen from "./Pages/BadgeScreen";
 import { TourProvider } from "./Components/tour/GuidedTour";
+import SupportTicketsScreen from "./Pages/SupportTicketsScreen";
+import SupportNewTicketScreen from "./Pages/SupportNewTicketScreen";
+import SupportTicketScreen from "./Pages/SupportTicketScreen";
 
 const Stack = createStackNavigator();
 
@@ -381,6 +384,9 @@ const routePourPush = (data) => {
     return ["NegotiationPage", { propositionId: data.propositionId }];
   }
   if (data?.code === "MESSAGE_NEW") return ["MessagesList"];
+  if (data?.categorie === "SUPPORT" && data?.ticketId) {
+    return ["SupportTicket", { ticketId: data.ticketId }];
+  }
   if (data?.code === "PAYMENT_DEBITED" || data?.code === "SOLDE_RECHARGED") return ["Dashboard"];
   return ["Notifications"];
 };
@@ -588,6 +594,9 @@ const MainApp = () => {
                   name="DeleteAccount"
                   component={DeleteAccountScreen}
                 />
+                <Stack.Screen name="SupportTickets" component={SupportTicketsScreen} />
+                <Stack.Screen name="SupportNewTicket" component={SupportNewTicketScreen} />
+                <Stack.Screen name="SupportTicket" component={SupportTicketScreen} />
               </Stack.Navigator>
             </View>
 

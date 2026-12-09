@@ -19,6 +19,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { ticketsNonLus } from "../utils/support";
 import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import ThemeSettingRow from "../Components/Themesettingrow";
 import useAppTheme from "../Features/theme/Useapptheme";
@@ -122,8 +123,11 @@ const SettingsScreen = () => {
   const [notifOn, setNotifOn] = React.useState(true);
   const [locationOn, setLocationOn] = React.useState(true);
 
+  const [supportNonLus, setSupportNonLus] = React.useState(0);
+
   useFocusEffect(
     useCallback(() => {
+      ticketsNonLus().then(setSupportNonLus);
       dispatch(fetchUser());
     }, [dispatch]),
   );
@@ -327,15 +331,20 @@ const SettingsScreen = () => {
               />
             }
             label={t("settings.feedback")}
-            onPress={() => navigation.navigate("Feedback")}
+            onPress={() =>
+              navigation.navigate("SupportNewTicket", { categorie: "APPLICATION" })
+            }
           />
           <SettingRow
             colors={colors}
-            icon={<Ionicons name="logo-whatsapp" size={18} color="#25D366" />}
-            iconBg="#E7F9EE"
+            icon={<Ionicons name="headset-outline" size={18} color={colors.purple} />}
             label={t("settings.contactSupport")}
-            subLabel={t("settings.contactSupportSub")}
-            onPress={() => console.log("open whatsapp")}
+            subLabel={
+              supportNonLus > 0
+                ? t("support.unreadCount", { count: supportNonLus })
+                : t("settings.contactSupportSub")
+            }
+            onPress={() => navigation.navigate("SupportTickets")}
           />
           <SettingRow
             colors={colors}

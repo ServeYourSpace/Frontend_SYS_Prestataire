@@ -730,6 +730,26 @@
       },
       "MESSAGE_NEW": {
         "title": "Nouveau message"
+      },
+      "SUPPORT_REPLY": {
+        "title": "Support ServeYourSpace",
+        "text": "Nouvelle réponse à votre ticket #{{ticketId}} : {{sujet}}"
+      },
+      "SUPPORT_INFO_REQUEST": {
+        "title": "Support ServeYourSpace",
+        "text": "Nous avons besoin de plus d'informations sur votre ticket #{{ticketId}} : {{sujet}}"
+      },
+      "SUPPORT_RESOLVED": {
+        "title": "Ticket résolu",
+        "text": "Votre ticket #{{ticketId}} a été résolu : {{sujet}}"
+      },
+      "SUPPORT_REJECTED": {
+        "title": "Ticket clôturé",
+        "text": "Votre ticket #{{ticketId}} a été clôturé : {{sujet}}"
+      },
+      "SUPPORT_UPDATED": {
+        "title": "Ticket mis à jour",
+        "text": "Votre ticket #{{ticketId}} a été mis à jour : {{sujet}}"
       }
     },
     "chat": {
@@ -963,5 +983,58 @@
     "seeProfile": "Voir mon profil :",
     "front": "Recto",
     "backSide": "Verso"
+  },
+  "support": {
+    "title": "Support ServeYourSpace",
+    "ticketTitle": "Ma demande",
+    "subtitle": "Un problème avec le client, un paiement, votre compte ou l'application ? Écrivez-nous : l'équipe vous répond ici, en général sous 24 h.",
+    "newTicket": "Nouvelle demande",
+    "empty": "Aucune demande pour l'instant",
+    "emptySub": "Vos demandes au support et les réponses de l'équipe apparaîtront ici.",
+    "newReply": "Nouvelle réponse du support",
+    "newHint": "Décrivez le problème le plus précisément possible (date, mission, ce qui s'est passé). Ajoutez des captures d'écran ou des photos si vous en avez.",
+    "category": "Catégorie",
+    "subject": "Sujet",
+    "subjectPlaceholder": "Ex. : Le client a refusé de payer",
+    "description": "Description",
+    "descriptionPlaceholder": "Expliquez ce qui s'est passé…",
+    "photos": "Photos (facultatif)",
+    "addPhoto": "Ajouter",
+    "photosHint": "Jusqu'à 3 photos maintenant, vous pourrez en envoyer d'autres dans la conversation.",
+    "send": "Envoyer ma demande",
+    "subjectRequired": "Indiquez le sujet de votre demande.",
+    "descriptionRequired": "Décrivez le problème en quelques mots (10 caractères minimum).",
+    "created": "Demande envoyée",
+    "photosFailed_one": "{{count}} photo n'a pas pu être envoyée.",
+    "photosFailed_other": "{{count}} photos n'ont pas pu être envoyées.",
+    "errorLoad": "Impossible de charger vos demandes.",
+    "errorSend": "L'envoi a échoué, réessayez.",
+    "photoTooBig": "Photo trop lourde (5 Mo maximum).",
+    "maxPhotos": "{{max}} photos maximum.",
+    "supportName": "Support ServeYourSpace",
+    "you": "Vous",
+    "infoRequested": "Informations demandées",
+    "waitingForYou": "Le support attend votre réponse : répondez ci-dessous ou envoyez une photo.",
+    "waitingForTeam": "Votre demande a bien été reçue. L'équipe vous répondra ici, vous recevrez une notification.",
+    "decision": "Décision :",
+    "closedBanner": "Cette demande est clôturée. Si le problème continue, ouvrez une nouvelle demande.",
+    "replyPlaceholder": "Écrire au support…",
+    "unreadCount_one": "{{count}} nouvelle réponse",
+    "unreadCount_other": "{{count}} nouvelles réponses",
+    "categories": {
+      "PROBLEME_PRESTATAIRE": "Problème avec un prestataire",
+      "PROBLEME_CLIENT": "Problème avec un client",
+      "PAIEMENT": "Paiement",
+      "COMPTE": "Mon compte",
+      "APPLICATION": "Application / suggestion",
+      "AUTRE": "Autre"
+    },
+    "statut": {
+      "OUVERT": "Envoyée",
+      "EN_COURS": "En cours",
+      "EN_ATTENTE_UTILISATEUR": "Réponse attendue",
+      "RESOLU": "Résolue",
+      "REJETE": "Clôturée"
+    }
   }
 }

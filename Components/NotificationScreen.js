@@ -62,6 +62,12 @@ export default function NotificationScreen({ navigation }) {
       dispatch(markAsRead(item.id));
     }
 
+    // Réponse du support : ouvre la conversation du ticket
+    if (item.categorie === "SUPPORT" && item.params?.ticketId) {
+      navigation.navigate("SupportTicket", { ticketId: item.params.ticketId });
+      return;
+    }
+
     const prix = item.proposition?.prixPropose;
     if (!item.proposition?.id || prix == null) {
       setAlertMessage(
