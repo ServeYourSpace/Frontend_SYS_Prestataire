@@ -126,7 +126,10 @@
     "passwordMismatch": "The two passwords do not match",
     "passwordSame": "The new password must be different from the current one",
     "passwordUpdated": "Password updated",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "reportReviewTitle": "Report this review",
+    "reportReviewSubject": "Review reported by the provider",
+    "latestReviewsOnly": "Showing the {{count}} most recent reviews."
   },
   "dashboard": {
     "logoutTitle": "Log out",
@@ -502,7 +505,15 @@
     "online": "Online",
     "connecting": "Connecting…",
     "placeholder": "Message…",
-    "blocked": "Conversation blocked: you can no longer exchange messages."
+    "blocked": "Conversation blocked: you can no longer exchange messages.",
+    "photo": "Photo",
+    "photoTitle": "Send a photo",
+    "photoCamera": "Take a photo",
+    "photoLibrary": "Choose from gallery",
+    "photoCancel": "Cancel",
+    "photoTooBig": "Photo too large (5 MB maximum).",
+    "photoError": "The photo could not be sent. Please try again.",
+    "photoCameraDenied": "Allow camera access in your phone settings."
   },
   "welcome": {
     "greeting": "Welcome to",
@@ -555,7 +566,11 @@
   "wallet": {
     "balance": "Commission credit",
     "coversUpTo": "Covers missions up to {{montant}} {{devise}}",
-    "rechargeToReceive": "Top up to receive missions"
+    "rechargeToReceive": "Top up to receive missions",
+    "infoTitle": "Commission credit",
+    "infoText": "The platform commission is taken from this credit at the end of each job. It must stay positive for you to receive requests. To top it up, contact us and an administrator will credit your account.",
+    "contact": "Contact us",
+    "mailSubject": "Top up my commission credit"
   },
   "statusCards": {
     "completed": "Completed",
@@ -866,7 +881,7 @@
       "exemple": "Example: a {{prix}} MAD job",
       "pourToi": "{{montant}} MAD for you",
       "commission": "{{montant}} MAD commission ({{pct}}%)",
-      "solde": "To receive requests, your balance must be positive. Top it up from your profile."
+      "solde": "To receive requests, your balance must be positive. To top it up, tap your balance on the home screen and contact us."
     },
     "apercu": {
       "title": "Here's what clients will see",
@@ -965,5 +980,12 @@
     "seeProfile": "See my profile:",
     "front": "Front",
     "backSide": "Back"
+  },
+  "cinStatus": {
+    "accepted": "Verification successful",
+    "pending": "Pending",
+    "retake": "Please retake the photo",
+    "manual": "Manual review in progress",
+    "rejected": "Verification failed"
   }
 }

@@ -126,7 +126,10 @@
     "passwordMismatch": "Les deux mots de passe ne correspondent pas",
     "passwordSame": "Le nouveau mot de passe doit être différent de l'actuel",
     "passwordUpdated": "Mot de passe mis à jour",
-    "forgotPassword": "Mot de passe oublié ?"
+    "forgotPassword": "Mot de passe oublié ?",
+    "reportReviewTitle": "Signaler cet avis",
+    "reportReviewSubject": "Avis signalé par le prestataire",
+    "latestReviewsOnly": "Les {{count}} avis les plus récents sont affichés."
   },
   "dashboard": {
     "logoutTitle": "Déconnexion",
@@ -502,7 +505,15 @@
     "online": "En ligne",
     "connecting": "Connexion…",
     "placeholder": "Message…",
-    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages."
+    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages.",
+    "photo": "Photo",
+    "photoTitle": "Envoyer une photo",
+    "photoCamera": "Prendre une photo",
+    "photoLibrary": "Choisir dans la galerie",
+    "photoCancel": "Annuler",
+    "photoTooBig": "Photo trop lourde (5 Mo maximum).",
+    "photoError": "La photo n'a pas pu être envoyée. Réessayez.",
+    "photoCameraDenied": "Autorisez l'appareil photo dans les réglages du téléphone."
   },
   "welcome": {
     "greeting": "Bienvenue sur",
@@ -555,7 +566,11 @@
   "wallet": {
     "balance": "Crédit commission",
     "coversUpTo": "Missions jusqu'à {{montant}} {{devise}}",
-    "rechargeToReceive": "Rechargez pour recevoir des missions"
+    "rechargeToReceive": "Rechargez pour recevoir des missions",
+    "infoTitle": "Crédit commission",
+    "infoText": "La commission de la plateforme est prélevée sur ce crédit à la fin de chaque mission. Il doit rester positif pour recevoir des demandes. Pour le recharger, contactez-nous : un administrateur crédite votre compte.",
+    "contact": "Nous contacter",
+    "mailSubject": "Recharger mon crédit commission"
   },
   "statusCards": {
     "completed": "Terminées",
@@ -866,7 +881,7 @@
       "exemple": "Exemple : mission à {{prix}} MAD",
       "pourToi": "{{montant}} MAD pour toi",
       "commission": "{{montant}} MAD de commission ({{pct}} %)",
-      "solde": "Pour recevoir des demandes, ton solde doit être positif. Recharge-le depuis ton profil."
+      "solde": "Pour recevoir des demandes, ton solde doit être positif. Pour le recharger, touche ton solde sur l'accueil et contacte-nous."
     },
     "apercu": {
       "title": "Voilà ce que verront les clients",
@@ -965,5 +980,12 @@
     "seeProfile": "Voir mon profil :",
     "front": "Recto",
     "backSide": "Verso"
+  },
+  "cinStatus": {
+    "accepted": "Vérification réussie",
+    "pending": "En attente",
+    "retake": "Photo à reprendre",
+    "manual": "Vérification manuelle en cours",
+    "rejected": "Vérification échouée"
   }
 }

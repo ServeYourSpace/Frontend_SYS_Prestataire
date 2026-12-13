@@ -119,8 +119,6 @@ const SettingsScreen = () => {
   const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
 
   const { user, userInfos, isLoading } = useSelector((state) => state.user);
-  const [notifOn, setNotifOn] = React.useState(true);
-  const [locationOn, setLocationOn] = React.useState(true);
 
   useFocusEffect(
     useCallback(() => {
@@ -201,7 +199,11 @@ const SettingsScreen = () => {
                   </Text>
                 </View>
               )}
-              <TouchableOpacity style={styles.editBadge} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={styles.editBadge}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate("EditProfile")}
+              >
                 <Feather name="camera" size={13} color={colors.purpleDark} />
               </TouchableOpacity>
             </View>
@@ -238,22 +240,6 @@ const SettingsScreen = () => {
             label={t("settings.password")}
             subLabel={t("settings.passwordSub")}
             onPress={() => navigation.navigate("ChangePassword")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={<Feather name="shield" size={18} color={colors.purpleDark} />}
-            label={t("settings.security")}
-            subLabel={t("settings.securitySub")}
-            onPress={() => navigation.navigate("Security")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={
-              <Feather name="credit-card" size={18} color={colors.purpleDark} />
-            }
-            label={t("settings.payments")}
-            subLabel={t("settings.paymentsSub")}
-            onPress={() => navigation.navigate("Payments")}
             isLast
           />
         </View>
@@ -266,9 +252,7 @@ const SettingsScreen = () => {
             icon={<Feather name="bell" size={18} color={colors.purpleDark} />}
             label={t("settings.notifications")}
             subLabel={t("settings.notificationsSub")}
-            type="switch"
-            value={notifOn}
-            onPress={(v) => setNotifOn(v)}
+            onPress={() => Linking.openSettings()}
           />
           <SettingRow
             colors={colors}
@@ -285,9 +269,7 @@ const SettingsScreen = () => {
             }
             label={t("settings.location")}
             subLabel={t("settings.locationSub")}
-            type="switch"
-            value={locationOn}
-            onPress={(v) => setLocationOn(v)}
+            onPress={() => Linking.openSettings()}
             isLast
           />
         </View>
@@ -298,14 +280,6 @@ const SettingsScreen = () => {
         {/* 🔥 SUPPORT */}
         <SectionTitle colors={colors}>{t("settings.support")}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <SettingRow
-            colors={colors}
-            icon={
-              <Feather name="help-circle" size={18} color={colors.purpleDark} />
-            }
-            label={t("settings.faq")}
-            onPress={() => navigation.navigate("FAQ")}
-          />
           <SettingRow
             colors={colors}
             icon={<Feather name="compass" size={18} color={colors.purpleDark} />}
@@ -336,12 +310,6 @@ const SettingsScreen = () => {
             label={t("settings.contactSupport")}
             subLabel={t("settings.contactSupportSub")}
             onPress={() => console.log("open whatsapp")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={<Feather name="star" size={18} color={colors.purpleDark} />}
-            label={t("settings.rateApp")}
-            onPress={() => console.log("rate app")}
             isLast
           />
         </View>

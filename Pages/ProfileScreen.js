@@ -11,7 +11,10 @@ import {
   ActivityIndicator,
   Share,
   useWindowDimensions,
+  Modal,
+  FlatList,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import { fetchUser } from "../Features/user/userSlice";
 import customFetch, { url as API_BASE_URL } from "../utils/axios";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ReportModal from "../Components/moderation/ReportModal";
 
 // ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
 const PURPLE_DARK = "#4C1D95";
@@ -214,10 +218,15 @@ const StatTile = ({ icon, tint, value, label, colors }) => (
 );
 
 // ── Avis clients ────────────────────────────────────────────────────────
-const ReviewCard = ({ avis, t, colors }) => (
-  <View
+// full = carte de la liste complète : pleine largeur, commentaire en entier
+const ReviewCard = ({ avis, t, colors, full = false, onPress, onReport }) => (
+  <TouchableOpacity
+    activeOpacity={onPress ? 0.8 : 1}
+    disabled={!onPress}
+    onPress={onPress}
     style={[
       styles.reviewCard,
+      full && styles.reviewCardFull,
       { backgroundColor: colors.surface, borderColor: colors.border },
     ]}
   >
@@ -255,13 +264,102 @@ const ReviewCard = ({ avis, t, colors }) => (
       </View>
       <Text
         style={[styles.reviewComment, { color: colors.textSecondary }]}
-        numberOfLines={3}
+        numberOfLines={full ? undefined : 3}
       >
         {avis.commentaire}
       </Text>
+      {/* Signaler un avis abusif (exigence App Store / Google Play) */}
+      {onReport && (
+        <TouchableOpacity
+          style={styles.reviewReport}
+          onPress={() => onReport(avis)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityLabel={t("safety.report")}
+        >
+          <Ionicons name="flag-outline" size={12} color={colors.textSecondary} />
+          <Text style={[styles.reviewReportText, { color: colors.textSecondary }]}>
+            {t("safety.report")}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
-  </View>
+  </TouchableOpacity>
 );
+
+// ── Tous les avis : note, répartition et commentaires en entier ─────────────
+const AllReviewsModal = ({ visible, onClose, reputation, t, colors, onReport }) => {
+  const note = Number(reputation?.note ?? 0);
+  const avisCount = reputation?.avisCount ?? 0;
+  const avis = reputation?.avis ?? [];
+  const repartition = reputation?.repartition ?? {};
+  const max = Math.max(1, ...[5, 4, 3, 2, 1].map((n) => Number(repartition[n] ?? 0)));
+
+  const entete = (
+    <View>
+      <View
+        style={[
+          styles.ratingSummaryCard,
+          { backgroundColor: colors.surface, borderColor: colors.border, alignItems: "flex-start" },
+        ]}
+      >
+        <View style={{ alignItems: "center", minWidth: 70 }}>
+          <Text style={[styles.ratingBigNumber, { color: colors.text }]}>{note.toFixed(1)}</Text>
+          <RatingStars note={note} size={13} />
+          <Text style={[styles.ratingCountText, { color: colors.textSecondary }]}>
+            {avisCount} {t("profile.reviews")}
+          </Text>
+        </View>
+        <View style={{ flex: 1, gap: 5 }}>
+          {[5, 4, 3, 2, 1].map((n) => {
+            const nb = Number(repartition[n] ?? 0);
+            return (
+              <View key={n} style={styles.repartRow}>
+                <Text style={[styles.repartLabel, { color: colors.textSecondary }]}>{n}</Text>
+                <Ionicons name="star" size={10} color={GOLD} />
+                <View style={[styles.repartTrack, { backgroundColor: colors.surfaceAlt }]}>
+                  <View style={[styles.repartFill, { width: `${(nb / max) * 100}%` }]} />
+                </View>
+                <Text style={[styles.repartCount, { color: colors.textSecondary }]}>{nb}</Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+      {avisCount > avis.length && (
+        <Text style={[styles.reviewsNote, { color: colors.textSecondary }]}>
+          {t("profile.latestReviewsOnly", { count: avis.length })}
+        </Text>
+      )}
+    </View>
+  );
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top", "bottom"]}>
+        <View style={[styles.allReviewsHeader, { borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={onClose}
+            style={[styles.allReviewsBack, { backgroundColor: colors.surfaceAlt }]}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="arrow-back" size={20} color={colors.purple} />
+          </TouchableOpacity>
+          <Text style={[styles.allReviewsTitle, { color: colors.text }]}>
+            {t("profile.customerReviews")}
+          </Text>
+        </View>
+        <FlatList
+          data={avis}
+          keyExtractor={(item) => String(item.idAvis)}
+          ListHeaderComponent={entete}
+          renderItem={({ item }) => <ReviewCard avis={item} t={t} colors={colors} full onReport={onReport} />}
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        />
+      </SafeAreaView>
+    </Modal>
+  );
+};
 
 const ReviewsEmptyState = ({ t, colors }) => (
   <View
@@ -290,7 +388,7 @@ const ReviewsEmptyState = ({ t, colors }) => (
   </View>
 );
 
-const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
+const ReviewsSection = ({ note, avisCount, avis, t, colors, onSeeAll, onReport }) => (
   <View style={styles.section}>
     <View style={styles.sectionHeaderRow}>
       <Text
@@ -302,7 +400,11 @@ const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
         {t("profile.customerReviews")}
       </Text>
       {avisCount > 0 && (
-        <TouchableOpacity activeOpacity={0.7}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onSeeAll}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
           <Text style={[styles.sectionLink, { color: colors.purple }]}>
             {t("common.seeAll")}
           </Text>
@@ -336,7 +438,7 @@ const ReviewsSection = ({ note, avisCount, avis, t, colors }) => (
           contentContainerStyle={{ gap: 12, paddingRight: 20 }}
         >
           {avis.map((item) => (
-            <ReviewCard key={item.idAvis} avis={item} t={t} colors={colors} />
+            <ReviewCard key={item.idAvis} avis={item} t={t} colors={colors} onPress={onSeeAll} onReport={onReport} />
           ))}
         </ScrollView>
       </>
@@ -379,6 +481,8 @@ const ProfileScreen = () => {
 
   // Note moyenne + avis clients (proposition-service), comme sur le profil public
   const [reputation, setReputation] = useState(null);
+  const [avisSignale, setAvisSignale] = useState(null);
+  const [tousLesAvis, setTousLesAvis] = useState(false);
   useEffect(() => {
     const id = userInfos?.idUtilisateur;
     if (!id) return;
@@ -580,6 +684,8 @@ const ProfileScreen = () => {
           avis={avisList}
           t={t}
           colors={colors}
+          onSeeAll={() => setTousLesAvis(true)}
+          onReport={setAvisSignale}
         />
 
         {/* ── Informations personnelles ────────────────────────────── */}
@@ -660,6 +766,31 @@ const ProfileScreen = () => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <AllReviewsModal
+        visible={tousLesAvis}
+        onClose={() => setTousLesAvis(false)}
+        reputation={reputation}
+        t={t}
+        colors={colors}
+        onReport={(a) => {
+          // Une modale à la fois (iOS) : on ferme la liste puis on ouvre le signalement
+          setTousLesAvis(false);
+          setTimeout(() => setAvisSignale(a), 350);
+        }}
+      />
+      <ReportModal
+        visible={!!avisSignale}
+        onClose={() => setAvisSignale(null)}
+        title={t("profile.reportReviewTitle")}
+        ticket={
+          avisSignale && {
+            categorie: "PROBLEME_CLIENT",
+            sujet: t("profile.reportReviewSubject"),
+            contexte: `Avis #${avisSignale.idAvis} (${avisSignale.note}/5) reçu par le prestataire #${userInfos?.idUtilisateur}, par ${avisSignale.auteurNom || "?"} :\n« ${avisSignale.commentaire || ""} »`,
+          }
+        }
+      />
     </View>
   );
 };
@@ -667,6 +798,14 @@ const ProfileScreen = () => {
 export default ProfileScreen;
 
 const styles = StyleSheet.create({
+  reviewReport: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-end",
+    gap: 4,
+    marginTop: 6,
+  },
+  reviewReportText: { fontSize: 11 },
   badgeCta: {
     flexDirection: "row",
     alignItems: "center",
@@ -878,7 +1017,24 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: "hidden",
   },
+  reviewCardFull: { width: "100%" },
   reviewAccent: { width: 4, backgroundColor: GOLD },
+  repartRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  repartLabel: { fontSize: 11, fontWeight: "700", width: 10, textAlign: "right" },
+  repartTrack: { flex: 1, height: 6, borderRadius: 3, overflow: "hidden" },
+  repartFill: { height: 6, borderRadius: 3, backgroundColor: GOLD },
+  repartCount: { fontSize: 11, fontWeight: "600", minWidth: 18, textAlign: "right" },
+  reviewsNote: { fontSize: 11.5, marginBottom: 12, textAlign: "center" },
+  allReviewsHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+  },
+  allReviewsBack: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  allReviewsTitle: { fontSize: 17, fontWeight: "800" },
   reviewBody: { flex: 1, padding: 13 },
   reviewHeader: { flexDirection: "row", alignItems: "center", gap: 9 },
   reviewAvatar: {
