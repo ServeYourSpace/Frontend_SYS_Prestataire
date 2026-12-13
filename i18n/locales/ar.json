@@ -127,6 +127,8 @@
     "passwordSame": "يجب أن تختلف كلمة المرور الجديدة عن الحالية",
     "passwordUpdated": "تم تحديث كلمة المرور",
     "forgotPassword": "نسيت كلمة المرور؟",
+    "reportReviewTitle": "الإبلاغ عن هذا التقييم",
+    "reportReviewSubject": "تقييم أبلغ عنه مقدم الخدمة",
     "latestReviewsOnly": "يتم عرض أحدث {{count}} تقييمًا."
   },
   "dashboard": {

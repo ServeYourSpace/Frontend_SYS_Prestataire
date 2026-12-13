@@ -127,6 +127,8 @@
     "passwordSame": "The new password must be different from the current one",
     "passwordUpdated": "Password updated",
     "forgotPassword": "Forgot password?",
+    "reportReviewTitle": "Report this review",
+    "reportReviewSubject": "Review reported by the provider",
     "latestReviewsOnly": "Showing the {{count}} most recent reviews."
   },
   "dashboard": {
