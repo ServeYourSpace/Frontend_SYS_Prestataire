@@ -12,7 +12,6 @@ import {
   TouchableWithoutFeedback,
   PanResponder,
   Dimensions,
-  Alert,
   ActivityIndicator,
   Modal,
   Pressable,
@@ -32,6 +31,7 @@ import useAppTheme from "../Features/theme/Useapptheme";
 import ChatSafetyMenu from "../Components/moderation/ChatSafetyMenu";
 import { chatText } from "../utils/backendText";
 import ChatPhotoBubble from "../Components/chat/ChatPhotoBubble";
+import PhotoSourceMenu from "../Components/chat/PhotoSourceMenu";
 import {
   PHOTO_MAX_OCTETS,
   envoyerPhotoChat,
@@ -95,6 +95,7 @@ export default function ChatPrestataireSide({
   const [token, setToken] = useState(null);
   const [envoiPhoto, setEnvoiPhoto] = useState(false);
   const [zoom, setZoom] = useState(null);
+  const [menuPhoto, setMenuPhoto] = useState(false);
   useEffect(() => {
     if (visible) lireTokenChat().then(setToken);
   }, [visible]);
@@ -354,15 +355,7 @@ export default function ChatPrestataireSide({
 
   const choisirPhoto = () => {
     if (envoiPhoto || closed || blocked || !conversationId) return;
-    if (!PHOTO_CAMERA) {
-      ouvrirGalerie();
-      return;
-    }
-    Alert.alert(t("messages.photoTitle"), undefined, [
-      { text: t("messages.photoCamera"), onPress: ouvrirCamera },
-      { text: t("messages.photoLibrary"), onPress: ouvrirGalerie },
-      { text: t("messages.photoCancel"), style: "cancel" },
-    ]);
+    setMenuPhoto((v) => !v);
   };
 
   // ── Render bulle ──────────────────────────────────────────────────────────
@@ -587,6 +580,16 @@ export default function ChatPrestataireSide({
           </View>
         </View>
         )}
+
+        <PhotoSourceMenu
+          visible={menuPhoto && !closed && !blocked}
+          onClose={() => setMenuPhoto(false)}
+          onCamera={PHOTO_CAMERA ? ouvrirCamera : null}
+          onGallery={ouvrirGalerie}
+          colors={colors}
+          isDark={isDark}
+          t={t}
+        />
       </Animated.View>
 
       {/* Photo en grand : un appui la ferme */}
