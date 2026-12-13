@@ -307,7 +307,7 @@ function CancelModal({ visible, onClose, onConfirm, motif }) {
           <TouchableOpacity
             style={[
               modalStyles.confirmBtn,
-              { backgroundColor: "#EF4444", alignSelf: "stretch" },
+              { backgroundColor: "#EF4444", alignSelf: "stretch", flex: 0 },
             ]}
             onPress={onConfirm}
             activeOpacity={0.8}
