@@ -126,7 +126,8 @@
     "passwordMismatch": "The two passwords do not match",
     "passwordSame": "The new password must be different from the current one",
     "passwordUpdated": "Password updated",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "latestReviewsOnly": "Showing the {{count}} most recent reviews."
   },
   "dashboard": {
     "logoutTitle": "Log out",

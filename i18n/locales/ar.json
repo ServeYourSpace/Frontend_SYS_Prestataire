@@ -126,7 +126,8 @@
     "passwordMismatch": "كلمتا المرور غير متطابقتين",
     "passwordSame": "يجب أن تختلف كلمة المرور الجديدة عن الحالية",
     "passwordUpdated": "تم تحديث كلمة المرور",
-    "forgotPassword": "نسيت كلمة المرور؟"
+    "forgotPassword": "نسيت كلمة المرور؟",
+    "latestReviewsOnly": "يتم عرض أحدث {{count}} تقييمًا."
   },
   "dashboard": {
     "logoutTitle": "تسجيل الخروج",
