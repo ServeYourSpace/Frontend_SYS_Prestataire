@@ -68,8 +68,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choisissez une photo de profil dans votre galerie.",
-          "cameraPermission": "Prenez en photo votre carte nationale pour vérifier votre identité, ou une photo de profil.",
+          "photosPermission": "Choisissez une photo de profil, ou une photo à envoyer dans le chat de la mission.",
+          "cameraPermission": "Prenez en photo votre carte nationale pour vérifier votre identité, une photo de profil, ou une photo à envoyer au client dans le chat.",
           "microphonePermission": false
         }
       ]

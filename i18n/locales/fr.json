@@ -502,7 +502,15 @@
     "online": "En ligne",
     "connecting": "Connexion…",
     "placeholder": "Message…",
-    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages."
+    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages.",
+    "photo": "Photo",
+    "photoTitle": "Envoyer une photo",
+    "photoCamera": "Prendre une photo",
+    "photoLibrary": "Choisir dans la galerie",
+    "photoCancel": "Annuler",
+    "photoTooBig": "Photo trop lourde (5 Mo maximum).",
+    "photoError": "La photo n'a pas pu être envoyée. Réessayez.",
+    "photoCameraDenied": "Autorisez l'appareil photo dans les réglages du téléphone."
   },
   "welcome": {
     "greeting": "Bienvenue sur",
