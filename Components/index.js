@@ -1,16 +1,10 @@
 export { default as SideBar } from "./SideBar";
 export { default as WelcomeText } from "./WelcomeText";
 export { default as LoginButtons } from "./LoginButtons";
-export { default as SearchBar } from "./SearchBar";
-export { default as ProfileCard } from "./ProfileCard";
-export { default as Questionnaire1 } from "./Questionnaire1";
 export { default as PageOneQuestionnaire } from "./PageOneQuestionnaire";
 export { default as PageTwoQuestionnaire } from "./PageTwoQuestionnaire";
 export { default as PageThreeQuestionnaire } from "./PageThreeQuestionnaire";
-export { default as Header } from "./Header";
 export { default as LogoutModal } from "./LogoutModal";
-export { default as SidebarWrapper } from "./SidebarWrapper";
-export { default as WelcomeSection } from "./WelcomeSection";
 export { default as CardService } from "./CardService";
 export { default as TableDisponibilitePrestataire } from "./TableDisponibilitePrestataire";
 export { default as FormAddService } from "./FormAddService";

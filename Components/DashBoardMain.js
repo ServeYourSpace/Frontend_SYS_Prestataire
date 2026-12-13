@@ -9,6 +9,8 @@ import {
   BackHandler,
   Modal,
   StatusBar,
+  Alert,
+  Linking,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSelector, useDispatch } from "react-redux";
@@ -38,6 +40,7 @@ import {
 import DailyGoalModal from "../Components/DailyGoalModal";
 import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
+import { SUPPORT_EMAIL } from "../utils/legal";
 import useAppTheme from "../Features/theme/Useapptheme";
 import ProfileCompletionCard from "./ProfileCompletionCard";
 import { getUserImageUri } from "../utils/userImage";
@@ -345,7 +348,20 @@ const DashBoardMain = ({ onSeeMore }) => {
           <SoldeBadge
             montant={solde}
             loading={soldeLoading}
-            onPress={() => navigation.navigate("Profile")}
+            onPress={() =>
+              // Pas encore de paiement dans l'app (CashPlus à venir) :
+              // on explique le solde et comment le recharger.
+              Alert.alert(t("wallet.infoTitle"), t("wallet.infoText"), [
+                { text: t("common.cancel"), style: "cancel" },
+                {
+                  text: t("wallet.contact"),
+                  onPress: () =>
+                    Linking.openURL(
+                      `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t("wallet.mailSubject"))}`,
+                    ),
+                },
+              ])
+            }
           />
           </TourTarget>
         </View>
