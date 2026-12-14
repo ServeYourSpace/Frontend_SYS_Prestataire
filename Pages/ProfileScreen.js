@@ -24,6 +24,7 @@ import { fetchUser } from "../Features/user/userSlice";
 import customFetch, { url as API_BASE_URL } from "../utils/axios";
 import useAppTheme from "../Features/theme/Useapptheme";
 import ReportModal from "../Components/moderation/ReportModal";
+import { getCatalogue } from "../Features/onboarding/onboardingApi";
 
 // ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
 const PURPLE_DARK = "#4C1D95";
@@ -480,6 +481,24 @@ const ProfileScreen = () => {
     if (!userInfos) dispatch(fetchUser());
   }, []);
 
+  // userInfos.services ne contient que des ids (ex. [5, 6, 4]) :
+  // on charge le catalogue pour afficher le nom de chaque métier.
+  const [catalogue, setCatalogue] = useState([]);
+  useEffect(() => {
+    getCatalogue()
+      .then((cat) => setCatalogue(Array.isArray(cat) ? cat : []))
+      .catch(() => {});
+  }, []);
+  const metiers = useMemo(
+    () =>
+      (userInfos?.services || []).map((s) => {
+        if (s && typeof s === "object") return s;
+        const found = catalogue.find((c) => String(c.id) === String(s));
+        return found ? { idService: found.id, nom: found.nom } : null;
+      }).filter(Boolean),
+    [userInfos?.services, catalogue],
+  );
+
   // Note moyenne + avis clients (proposition-service), comme sur le profil public
   const [reputation, setReputation] = useState(null);
   const [avisSignale, setAvisSignale] = useState(null);
@@ -642,7 +661,7 @@ const ProfileScreen = () => {
         </View>
 
         {/* ── Compétences ───────────────────────────────────────────  */}
-        <SkillsRow services={userInfos?.services} t={t} colors={colors} />
+        <SkillsRow services={metiers} t={t} colors={colors} />
 
         {/* ── Stats ─────────────────────────────────────────────────  */}
         <View style={styles.section}>
