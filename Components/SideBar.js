@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
 import { fetchUser, logoutUser, resetUser } from "../Features/user/userSlice"; // ← IMPORTANT
 import useAppTheme from "../Features/theme/Useapptheme";
+import LogoutModal from "./LogoutModal";
 import { getUserImageUri } from "../utils/userImage";
 
 const Sidebar = ({ onClose }) => {
@@ -68,7 +69,13 @@ const Sidebar = ({ onClose }) => {
     navigation.navigate(route);
   };
 
+  // Le bouton Déconnexion ouvre d'abord la popup de confirmation ;
+  // la déconnexion n'a lieu que si l'utilisateur confirme.
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+
   const handleLogout = () => {
+    setShowLogoutModal(false);
+    if (onClose) onClose();
     dispatch(logoutUser());
     navigation.replace("Login");
   };
@@ -148,7 +155,7 @@ const Sidebar = ({ onClose }) => {
 
           <TouchableOpacity
             style={[styles.logoutButton, { backgroundColor: colors.surface }]}
-            onPress={handleLogout}
+            onPress={() => setShowLogoutModal(true)}
           >
             <Icon
               name="logout"
@@ -162,6 +169,12 @@ const Sidebar = ({ onClose }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <LogoutModal
+        visible={showLogoutModal}
+        onConfirm={handleLogout}
+        onCancel={() => setShowLogoutModal(false)}
+      />
     </View>
   );
 };
