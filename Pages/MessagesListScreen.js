@@ -143,8 +143,10 @@ export default function MessagesListScreen() {
               ]}
               numberOfLines={1}
             >
-              {chatText(t, item.lastMessageCode, item.lastMessage) ||
-                t("messages.noMessage")}
+              {item.lastMessageType === "IMAGE"
+                ? `📷 ${item.lastMessage || t("messages.photo")}`
+                : chatText(t, item.lastMessageCode, item.lastMessage) ||
+                  t("messages.noMessage")}
             </Text>
             {item.closed && (
               <View
