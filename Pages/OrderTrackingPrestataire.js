@@ -4,14 +4,13 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   ScrollView,
   Animated,
   Alert,
-  Platform,
   Modal,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import SockJS from "sockjs-client";
@@ -726,7 +725,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
 
   // ── UI ─────────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={["top"]} style={styles.safe}>
       <StatusBar barStyle={c.statusBar} backgroundColor={c.surface} />
 
       {/* ── Modals ── */}
@@ -1273,8 +1272,6 @@ const makeStyles = (c, isDark) =>
     alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 12 : 12,
     backgroundColor: c.surface,
     borderBottomWidth: 1,
     borderBottomColor: c.border,

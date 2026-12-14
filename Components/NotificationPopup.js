@@ -6,6 +6,7 @@ import {
   Text,
   StyleSheet,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { hidePopup } from "../Features/notifications/notificationSlice";
 import { checkSolde } from "../Features/user/userSlice";
@@ -22,6 +23,7 @@ import { notifTitle, notifText } from "../utils/backendText";
 export default function NotificationPopup({ onSavoirPlus }) {
   const dispatch = useDispatch();
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const popup = useSelector((s) => s.notifications.popup);
   const { userInfos } = useSelector((s) => s.user);
@@ -114,7 +116,7 @@ export default function NotificationPopup({ onSavoirPlus }) {
     <>
       {popup && (
         <Animated.View
-          style={[styles.wrapper, { opacity, transform: [{ translateY }] }]}
+          style={[styles.wrapper, { top: insets.top + 8, opacity, transform: [{ translateY }] }]}
         >
           <View
             style={[

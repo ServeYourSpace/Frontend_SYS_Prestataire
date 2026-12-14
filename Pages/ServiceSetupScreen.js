@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -25,6 +26,7 @@ export default function ServiceSetupScreen({ route }) {
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
 
   const { service } = route.params;
 
@@ -67,10 +69,10 @@ export default function ServiceSetupScreen({ route }) {
       {/* HEADER */}
       <LinearGradient
         colors={isDark ? ["#5B3AC7", "#4C1D95"] : ["#8a47fa", "#8B5CF6"]}
-        style={styles.header}
+        style={[styles.header, { paddingTop: insets.top + 24 }]}
       >
         <TouchableOpacity
-          style={styles.backBtn}
+          style={[styles.backBtn, { top: insets.top + 24 }]}
           onPress={() => navigation.goBack()}
         >
           <Ionicons name="arrow-back" size={26} color="#fff" />

@@ -13,6 +13,7 @@ import {
   Modal,
   Animated,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   verifierCarteNationale,
@@ -155,6 +156,7 @@ const LoadingOverlay = ({ visible }) => {
 const CarteNationaleUploadScreen = () => {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = getStyles(colors, isDark);
 
   const dispatch = useDispatch();
@@ -293,7 +295,9 @@ const CarteNationaleUploadScreen = () => {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + 20 }]}
+    >
       {/* Step */}
       <View style={styles.stepBadge}>
         <Text style={styles.stepBadgeText}>{t("carteNationale.step")}</Text>
