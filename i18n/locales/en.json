@@ -981,6 +981,10 @@
     "front": "Front",
     "backSide": "Back"
   },
+  "session": {
+    "expiredTitle": "Session expired",
+    "expiredText": "For your security, please log in again."
+  },
   "cinStatus": {
     "accepted": "Verification successful",
     "pending": "Pending",

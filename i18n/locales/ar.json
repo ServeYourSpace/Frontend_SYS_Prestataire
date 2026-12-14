@@ -987,6 +987,10 @@
     "front": "الوجه",
     "backSide": "الظهر"
   },
+  "session": {
+    "expiredTitle": "انتهت الجلسة",
+    "expiredText": "لأمانك، المرجو تسجيل الدخول من جديد."
+  },
   "cinStatus": {
     "accepted": "تم التحقق بنجاح",
     "pending": "قيد الانتظار",

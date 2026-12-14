@@ -341,6 +341,7 @@ import { SplashVideoScreen } from "./Components";
 import GlobalSocketProvider from "./Components/GlobalSocketProvider";
 import PushNotificationsManager from "./Components/PushNotificationsManager";
 import { navigationRef } from "./Components/RootNavigation";
+import SessionExpiryHandler from "./Components/SessionExpiryHandler";
 import OrderTrackingPrestataire from "./Pages/OrderTrackingPrestataire";
 import CarteNationaleUploadScreen from "./Components/CarteNationaleUploadScreen";
 import {
@@ -464,6 +465,7 @@ const MainApp = () => {
           <PushNotificationsManager app="PRESTATAIRE" routeFor={routePourPush} />
           <StatusBar style="auto" />
           <LocationHandler />
+          <SessionExpiryHandler />
 
           {/* TourProvider : visite guidée de la 1re connexion, au-dessus de tout (footer compris) */}
           <TourProvider>

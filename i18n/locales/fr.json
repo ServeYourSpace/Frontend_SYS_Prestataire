@@ -981,6 +981,10 @@
     "front": "Recto",
     "backSide": "Verso"
   },
+  "session": {
+    "expiredTitle": "Session expirée",
+    "expiredText": "Par sécurité, reconnectez-vous pour continuer."
+  },
   "cinStatus": {
     "accepted": "Vérification réussie",
     "pending": "En attente",
