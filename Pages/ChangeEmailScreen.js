@@ -3,10 +3,10 @@ import {
   View,
   ScrollView,
   StatusBar,
-  Platform,
   Text,
   KeyboardAvoidingView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
@@ -37,6 +37,7 @@ const ChangeEmailScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { userInfos } = useSelector((state) => state.user);
 
   const [step, setStep] = useState("form");
@@ -114,8 +115,7 @@ const ChangeEmailScreen = () => {
           formStyles.content,
           {
             backgroundColor: colors.background,
-            paddingTop:
-              Platform.OS === "ios" ? 56 : (StatusBar.currentHeight ?? 24) + 12,
+            paddingTop: insets.top + 12,
           },
         ]}
       >

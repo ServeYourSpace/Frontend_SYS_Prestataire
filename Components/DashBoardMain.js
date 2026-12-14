@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
-  SafeAreaView,
   Image,
   TouchableOpacity,
   Text,
@@ -12,6 +11,7 @@ import {
   Alert,
   Linking,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -254,6 +254,7 @@ const DashBoardMain = ({ onSeeMore }) => {
 
   return (
     <SafeAreaView
+      edges={["top"]}
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
       <StatusBar

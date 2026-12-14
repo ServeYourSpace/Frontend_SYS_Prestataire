@@ -7,13 +7,13 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
-  Platform,
   ActivityIndicator,
   Share,
   useWindowDimensions,
   Modal,
   FlatList,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -472,6 +472,7 @@ const ProfileScreen = () => {
   const navigation = useNavigation();
   const { width } = useWindowDimensions();
   const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
+  const insets = useSafeAreaInsets();
 
   const { userInfos, isLoading, error } = useSelector((state) => state.user);
 
@@ -584,7 +585,7 @@ const ProfileScreen = () => {
           colors={[PURPLE_DARK, PURPLE, PURPLE_LIGHT]}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
-          style={styles.hero}
+          style={[styles.hero, { paddingTop: insets.top + 16 }]}
         >
           <BrandWatermark size={width * 0.7} />
           <View style={styles.heroTopBar}>
@@ -843,7 +844,6 @@ const styles = StyleSheet.create({
   retryBtnText: { color: "#fff", fontWeight: "700", fontSize: 13 },
 
   hero: {
-    paddingTop: Platform.OS === "ios" ? 54 : 40,
     paddingBottom: 68,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 30,

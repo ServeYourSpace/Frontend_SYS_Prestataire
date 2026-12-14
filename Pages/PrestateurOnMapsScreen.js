@@ -7,6 +7,7 @@ import {
   Image,
   ActivityIndicator,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Location from "expo-location";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,6 +17,7 @@ import PositionSelector from "../Components/PositionSelector";
 import { updateUserLocation } from "../Features/location/locationSlice";
 
 export default function PrestateurOnMapsScreen() {
+  const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
   const { searchResults = [], isLoading } = useSelector(
     (state) => state.localisation,
@@ -72,7 +74,7 @@ export default function PrestateurOnMapsScreen() {
         </LinearGradient>
       </View> */}
 
-      <View style={styles.body}>
+      <View style={[styles.body, { paddingTop: insets.top + 20 }]}>
         <Text style={styles.title}>Plombier</Text>
         <Text style={styles.subtitle}>Choisissez votre position</Text>
 

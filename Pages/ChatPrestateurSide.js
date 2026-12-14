@@ -16,6 +16,7 @@ import {
   Modal,
   Pressable,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import Toast from "react-native-toast-message";
 import useKeyboardOverlap from "../utils/useKeyboardOverlap";
@@ -80,6 +81,7 @@ export default function ChatPrestataireSide({
 }) {
   const { t, i18n } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
   const [messages, setMessages] = useState([]);
@@ -109,7 +111,11 @@ export default function ChatPrestataireSide({
   // au-dessus du clavier et rétrécit si besoin pour garder l'en-tête visible.
   const sheetRef = useRef(null);
   const kbOverlap = useKeyboardOverlap(sheetRef);
-  const sheetHeight = Math.min(MODAL_HEIGHT, SCREEN_HEIGHT - kbOverlap - 40);
+  // Le haut de la feuille ne passe jamais sous la caméra / barre d'état
+  const sheetHeight = Math.min(
+    MODAL_HEIGHT,
+    SCREEN_HEIGHT - kbOverlap - Math.max(40, insets.top + 12),
+  );
   const overlayAnim = useRef(new Animated.Value(0)).current;
 
   // ── Ouvrir / fermer ───────────────────────────────────────────────────────

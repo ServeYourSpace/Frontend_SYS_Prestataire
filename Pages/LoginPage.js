@@ -9,6 +9,7 @@ import {
   Image,
   useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -22,6 +23,7 @@ import KeyboardSafeView, {
 import useAppTheme from "../Features/theme/Useapptheme";
 
 const LoginPage = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.user);
@@ -105,7 +107,7 @@ const LoginPage = ({ navigation, route }) => {
       style={styles.container}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: keyboardVisible ? 24 : windowHeight * 0.2 },
+        { paddingTop: keyboardVisible ? insets.top + 24 : windowHeight * 0.2 },
       ]}
       bounces={false}
     >

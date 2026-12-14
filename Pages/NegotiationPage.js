@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   ScrollView,
   ActivityIndicator,
@@ -14,6 +13,7 @@ import {
   TextInput,
   KeyboardAvoidingView,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
@@ -394,7 +394,7 @@ export default function NegotiationPage({ route, navigation }) {
 
   if (isLoading && !detailError) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={["top"]} style={styles.safe}>
         <LoadingScreen />
       </SafeAreaView>
     );
@@ -402,7 +402,7 @@ export default function NegotiationPage({ route, navigation }) {
 
   if (detailError || !detail) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={["top"]} style={styles.safe}>
         <View style={styles.loadWrap}>
           <Ionicons name="wifi-outline" size={48} color={colors.border} />
           <Text style={styles.loadText}>
@@ -420,7 +420,7 @@ export default function NegotiationPage({ route, navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={["top"]} style={styles.safe}>
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.surface} />
 
       {/* ── Header ── */}

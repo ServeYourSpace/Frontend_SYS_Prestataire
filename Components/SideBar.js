@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ScrollView,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import { useSelector, useDispatch } from "react-redux";
@@ -21,6 +22,7 @@ const Sidebar = ({ onClose }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
+  const insets = useSafeAreaInsets();
   // Le panneau reste en violet plein (texte blanc) dans les deux thèmes,
   // comme le hero de ProfileScreen ou AccueillePage. En dark mode on part de
   // purpleDark ET on ajoute un voile noir semi-transparent par-dessus, pour
@@ -88,7 +90,7 @@ const Sidebar = ({ onClose }) => {
 
       <ScrollView style={styles.scrollContainer}>
         {/* Profil utilisateur */}
-        <View style={styles.profileContainer}>
+        <View style={[styles.profileContainer, { marginTop: insets.top + 16 }]}>
           <View
             style={[
               styles.profileImage,

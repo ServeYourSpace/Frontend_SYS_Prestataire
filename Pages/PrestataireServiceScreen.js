@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { LinearGradient } from "expo-linear-gradient";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -7,6 +8,7 @@ import { fetchClientAccepted } from "../Features/user/userSlice";
 import LoadingPage from "./LoadingPage";
 
 const PrestataireServiceScreen = ({ route }) => {
+  const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
 
   // 👉 id client passé depuis navigation
@@ -35,7 +37,7 @@ const PrestataireServiceScreen = ({ route }) => {
   return (
     <View style={styles.container}>
       {/* HEADER */}
-      <LinearGradient colors={["#5E17EB", "#7F5AF0"]} style={styles.header}>
+      <LinearGradient colors={["#5E17EB", "#7F5AF0"]} style={[styles.header, { paddingTop: insets.top + 24 }]}>
         <Text style={styles.headerTitle}>Mission en cours</Text>
         <Text style={styles.headerSub}>✔ Accepté</Text>
       </LinearGradient>

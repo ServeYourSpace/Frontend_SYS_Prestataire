@@ -14,6 +14,7 @@ import {
   StatusBar,
   useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -108,6 +109,7 @@ const CinPrefillBanner = ({ colors, isDark }) => {
 const QuestionnaireSignUP = () => {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(1);
   const dispatch = useDispatch();
   const navigation = useNavigation();
@@ -317,7 +319,7 @@ const QuestionnaireSignUP = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.container}>
+          <View style={[styles.container, { paddingTop: insets.top + 24 }]}>
             {step > 1 && (
               <TouchableOpacity
                 style={styles.backBtn}
