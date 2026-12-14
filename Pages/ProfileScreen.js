@@ -24,6 +24,7 @@ import { fetchUser } from "../Features/user/userSlice";
 import customFetch, { url as API_BASE_URL } from "../utils/axios";
 import useAppTheme from "../Features/theme/Useapptheme";
 import ReportModal from "../Components/moderation/ReportModal";
+import { getCatalogue, serviceImageSource } from "../Features/onboarding/onboardingApi";
 
 // ── Palette de marque (couleurs fixes, indépendantes du thème) ───────────
 const PURPLE_DARK = "#4C1D95";
@@ -193,8 +194,12 @@ const SkillsRow = ({ services, t, colors }) => {
               },
             ]}
           >
-            <Ionicons name="hammer-outline" size={13} color={colors.purple} />
-            <Text style={[styles.skillChipText, { color: colors.purpleDark }]}>
+            {/* Photo du métier (même image que dans l'onboarding) + son nom */}
+            <Image
+              source={serviceImageSource(s)}
+              style={[styles.skillChipImg, { borderColor: colors.purple }]}
+            />
+            <Text style={[styles.skillChipText, { color: colors.text }]}>
               {s.nom ?? s.nomService ?? s}
             </Text>
           </View>
@@ -480,6 +485,24 @@ const ProfileScreen = () => {
     if (!userInfos) dispatch(fetchUser());
   }, []);
 
+  // userInfos.services ne contient que des ids (ex. [5, 6, 4]) :
+  // on charge le catalogue pour afficher le nom de chaque métier.
+  const [catalogue, setCatalogue] = useState([]);
+  useEffect(() => {
+    getCatalogue()
+      .then((cat) => setCatalogue(Array.isArray(cat) ? cat : []))
+      .catch(() => {});
+  }, []);
+  const metiers = useMemo(
+    () =>
+      (userInfos?.services || []).map((s) => {
+        if (s && typeof s === "object") return s;
+        const found = catalogue.find((c) => String(c.id) === String(s));
+        return found ? { ...found, idService: found.id } : null;
+      }).filter(Boolean),
+    [userInfos?.services, catalogue],
+  );
+
   // Note moyenne + avis clients (proposition-service), comme sur le profil public
   const [reputation, setReputation] = useState(null);
   const [avisSignale, setAvisSignale] = useState(null);
@@ -642,7 +665,7 @@ const ProfileScreen = () => {
         </View>
 
         {/* ── Compétences ───────────────────────────────────────────  */}
-        <SkillsRow services={userInfos?.services} t={t} colors={colors} />
+        <SkillsRow services={metiers} t={t} colors={colors} />
 
         {/* ── Stats ─────────────────────────────────────────────────  */}
         <View style={styles.section}>
@@ -967,10 +990,12 @@ const styles = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
     borderRadius: 20,
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingVertical: 5,
+    paddingLeft: 5,
+    paddingRight: 14,
   },
-  skillChipText: { fontSize: 12.5, fontWeight: "700" },
+  skillChipImg: { width: 28, height: 28, borderRadius: 14, borderWidth: 1.5 },
+  skillChipText: { fontSize: 13.5, fontWeight: "700" },
 
   statsGrid: { flexDirection: "row", gap: 10 },
   statTile: {
