@@ -14,14 +14,20 @@
         "ACCESS_BACKGROUND_LOCATION",
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "config": {
         "googleMaps": {
           "apiKey": "VOTRE_CLE_API_GOOGLE_MAPS_ICI"
         }
       },
-      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#5B17EB"
@@ -64,9 +70,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "308122f0-b456-4b9f-9757-80c742cbdc37"
+        "projectId": "27188d0b-18ea-489b-a83e-014797f03afe"
       }
     },
-    "owner": "akraman"
+    "owner": "sys-prods-team"
   }
 }

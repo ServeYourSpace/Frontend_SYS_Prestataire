@@ -1,0 +1,48 @@
+name: Mobile Build (Android APK)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Profil EAS (preview = APK, production = AAB pour store)"
+        required: true
+        default: preview
+        type: choice
+        options: [preview, production]
+
+jobs:
+  build:
+    name: Build Android via EAS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Install EAS CLI
+        run: npm install -g eas-cli@latest
+
+      - name: Build Android (profile = ${{ github.event.inputs.profile || 'preview' }})
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build \
+            --platform android \
+            --profile ${{ github.event.inputs.profile || 'preview' }} \
+            --non-interactive \
+            --no-wait
+
+      - name: Summary
+        run: |
+          echo "## Build lance sur EAS" >> $GITHUB_STEP_SUMMARY
+          echo "Verifier l'avancement : https://expo.dev/accounts/sys-prods-team/projects/ServeyourSpace_frontEnd/builds" >> $GITHUB_STEP_SUMMARY
+          echo "Une fois termine, telecharger l'APK depuis cette page." >> $GITHUB_STEP_SUMMARY
