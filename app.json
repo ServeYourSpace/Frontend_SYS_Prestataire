@@ -16,7 +16,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#5B17EB"
+        "backgroundColor": "#5E17EB"
       },
       "blockedPermissions": [
         "android.permission.ACCESS_BACKGROUND_LOCATION",
@@ -71,6 +71,19 @@
           "photosPermission": "Choisissez une photo de profil, ou une photo à envoyer dans le chat de la mission.",
           "cameraPermission": "Prenez en photo votre carte nationale pour vérifier votre identité, une photo de profil, ou une photo à envoyer au client dans le chat.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#5E17EB",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#5E17EB"
+          }
         }
       ]
     ],

@@ -189,8 +189,7 @@ const DashBoardMain = ({ onSeeMore }) => {
           welcome: {
             title: t("tour.prestataire.welcomeTitle", { prenom }).replace(/\s{2,}/g, " "),
             text: t("tour.prestataire.welcomeText"),
-            logo: require("../assets/images/SyS_Logo.png"),
-            logoTint: colors.text,
+            logo: isDark ? require("../assets/images/SYS_Logo_white.png") : require("../assets/images/SyS_Logo.png"),
           },
           steps: [
             { target: "solde", icon: "wallet-outline", title: t("tour.prestataire.soldeTitle"), text: t("tour.prestataire.soldeText") },
@@ -311,8 +310,8 @@ const DashBoardMain = ({ onSeeMore }) => {
           </TouchableOpacity>
         </TourTarget>
         <Image
-          source={require("../assets/images/SyS_Logo.png")}
-          style={[styles.logo, isDark && { tintColor: "#fff" }]}
+          source={isDark ? require("../assets/images/SYS_Logo_white.png") : require("../assets/images/SyS_Logo.png")}
+          style={styles.logo}
         />
         <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
           {userInfos?.userImage ? (
