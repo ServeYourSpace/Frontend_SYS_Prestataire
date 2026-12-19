@@ -42,8 +42,8 @@ export default function StepWelcome({ prenom, colors, isDark }) {
         {/* Icône « S » seule (comme la maquette Figma) : le nom complet est déjà
             dans le texte de bienvenue juste en dessous, pas besoin de le répéter. */}
         <Image
-          source={require("../../assets/images/SyS_Logo.png")}
-          style={[styles.logo, { tintColor: colors.text }]}
+          source={isDark ? require("../../assets/images/SYS_Logo_white.png") : require("../../assets/images/SyS_Logo.png")}
+          style={styles.logo}
           resizeMode="contain"
         />
       </Animated.View>

@@ -333,7 +333,7 @@ const QuestionnaireSignUP = () => {
             <View style={styles.headerWrap}>
               <View style={styles.logoBadge}>
                 <Image
-                  source={require("../assets/images/SyS_Logo.png")}
+                  source={require("../assets/images/SYS_Logo_white.png")}
                   style={styles.logoIcon}
                 />
               </View>
@@ -440,7 +440,6 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     resizeMode: "contain",
-    tintColor: "#fff",
   },
   logoIconTwo: {
     position: "absolute",
