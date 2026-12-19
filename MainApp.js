@@ -341,6 +341,7 @@ import { SplashVideoScreen } from "./Components";
 import GlobalSocketProvider from "./Components/GlobalSocketProvider";
 import PushNotificationsManager from "./Components/PushNotificationsManager";
 import { navigationRef } from "./Components/RootNavigation";
+import SessionExpiryHandler from "./Components/SessionExpiryHandler";
 import OrderTrackingPrestataire from "./Pages/OrderTrackingPrestataire";
 import CarteNationaleUploadScreen from "./Components/CarteNationaleUploadScreen";
 import {
@@ -348,7 +349,11 @@ import {
   tabTransitionSpec,
 } from "./Components/tabCardStyleInterpolator";
 import SettingsScreen from "./Pages/SettingsScreen";
+import BadgeScreen from "./Pages/BadgeScreen";
 import { TourProvider } from "./Components/tour/GuidedTour";
+import SupportTicketsScreen from "./Pages/SupportTicketsScreen";
+import SupportNewTicketScreen from "./Pages/SupportNewTicketScreen";
+import SupportTicketScreen from "./Pages/SupportTicketScreen";
 
 const Stack = createStackNavigator();
 
@@ -380,7 +385,10 @@ const routePourPush = (data) => {
     return ["NegotiationPage", { propositionId: data.propositionId }];
   }
   if (data?.code === "MESSAGE_NEW") return ["MessagesList"];
-  if (data?.code === "PAYMENT_DEBITED") return ["Dashboard"];
+  if (data?.categorie === "SUPPORT" && data?.ticketId) {
+    return ["SupportTicket", { ticketId: data.ticketId }];
+  }
+  if (data?.code === "PAYMENT_DEBITED" || data?.code === "SOLDE_RECHARGED") return ["Dashboard"];
   return ["Notifications"];
 };
 
@@ -463,6 +471,7 @@ const MainApp = () => {
           <PushNotificationsManager app="PRESTATAIRE" routeFor={routePourPush} />
           <StatusBar style="auto" />
           <LocationHandler />
+          <SessionExpiryHandler />
 
           {/* TourProvider : visite guidée de la 1re connexion, au-dessus de tout (footer compris) */}
           <TourProvider>
@@ -577,6 +586,7 @@ const MainApp = () => {
                 />
                 <Stack.Screen name="Language" component={LanguageScreen} />
                 <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+                <Stack.Screen name="Badge" component={BadgeScreen} />
                 <Stack.Screen name="ChangeEmail" component={ChangeEmailScreen} />
                 <Stack.Screen
                   name="ChangePassword"
@@ -586,6 +596,9 @@ const MainApp = () => {
                   name="DeleteAccount"
                   component={DeleteAccountScreen}
                 />
+                <Stack.Screen name="SupportTickets" component={SupportTicketsScreen} />
+                <Stack.Screen name="SupportNewTicket" component={SupportNewTicketScreen} />
+                <Stack.Screen name="SupportTicket" component={SupportTicketScreen} />
               </Stack.Navigator>
             </View>
 

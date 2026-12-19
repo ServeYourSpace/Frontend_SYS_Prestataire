@@ -126,7 +126,10 @@
     "passwordMismatch": "Les deux mots de passe ne correspondent pas",
     "passwordSame": "Le nouveau mot de passe doit être différent de l'actuel",
     "passwordUpdated": "Mot de passe mis à jour",
-    "forgotPassword": "Mot de passe oublié ?"
+    "forgotPassword": "Mot de passe oublié ?",
+    "reportReviewTitle": "Signaler cet avis",
+    "reportReviewSubject": "Avis signalé par le prestataire",
+    "latestReviewsOnly": "Les {{count}} avis les plus récents sont affichés."
   },
   "dashboard": {
     "logoutTitle": "Déconnexion",
@@ -501,7 +504,16 @@
     "defaultClientName": "Client",
     "online": "En ligne",
     "connecting": "Connexion…",
-    "placeholder": "Message…"
+    "placeholder": "Message…",
+    "blocked": "Conversation bloquée : vous ne pouvez plus échanger de messages.",
+    "photo": "Photo",
+    "photoTitle": "Envoyer une photo",
+    "photoCamera": "Prendre une photo",
+    "photoLibrary": "Choisir dans la galerie",
+    "photoCancel": "Annuler",
+    "photoTooBig": "Photo trop lourde (5 Mo maximum).",
+    "photoError": "La photo n'a pas pu être envoyée. Réessayez.",
+    "photoCameraDenied": "Autorisez l'appareil photo dans les réglages du téléphone."
   },
   "welcome": {
     "greeting": "Bienvenue sur",
@@ -554,7 +566,11 @@
   "wallet": {
     "balance": "Crédit commission",
     "coversUpTo": "Missions jusqu'à {{montant}} {{devise}}",
-    "rechargeToReceive": "Rechargez pour recevoir des missions"
+    "rechargeToReceive": "Rechargez pour recevoir des missions",
+    "infoTitle": "Crédit commission",
+    "infoText": "La commission de la plateforme est prélevée sur ce crédit à la fin de chaque mission. Il doit rester positif pour recevoir des demandes. Pour le recharger, contactez-nous : un administrateur crédite votre compte.",
+    "contact": "Nous contacter",
+    "mailSubject": "Recharger mon crédit commission"
   },
   "statusCards": {
     "completed": "Terminées",
@@ -596,7 +612,9 @@
     "toastAcceptError": "Erreur lors de l'acceptation",
     "commissionLine": "Commission {{pourcent}} % : {{commission}} MAD (fin de mission) · vous gardez {{net}} MAD",
     "tonPrix": "Ton prix habituel : {{prix}} MAD",
-    "tonPrixDevis": "Tu fais cette prestation sur devis"
+    "tonPrixDevis": "Tu fais cette prestation sur devis",
+    "urgent": "URGENT",
+    "surface": "Surface du logement : {{m2}} m²"
   },
   "addServicePopup": {
     "title": "Service ajouté avec succès",
@@ -723,8 +741,32 @@
         "title": "Débit effectué",
         "text": "Commission plateforme : {{montant}} DH débitée. Nouveau solde : {{solde}} DH"
       },
+      "SOLDE_RECHARGED": {
+        "title": "Solde rechargé",
+        "text": "Votre solde a été rechargé de {{montant}} DH. Nouveau solde : {{solde}} DH"
+      },
       "MESSAGE_NEW": {
         "title": "Nouveau message"
+      },
+      "SUPPORT_REPLY": {
+        "title": "Support ServeYourSpace",
+        "text": "Nouvelle réponse à votre ticket #{{ticketId}} : {{sujet}}"
+      },
+      "SUPPORT_INFO_REQUEST": {
+        "title": "Support ServeYourSpace",
+        "text": "Nous avons besoin de plus d'informations sur votre ticket #{{ticketId}} : {{sujet}}"
+      },
+      "SUPPORT_RESOLVED": {
+        "title": "Ticket résolu",
+        "text": "Votre ticket #{{ticketId}} a été résolu : {{sujet}}"
+      },
+      "SUPPORT_REJECTED": {
+        "title": "Ticket clôturé",
+        "text": "Votre ticket #{{ticketId}} a été clôturé : {{sujet}}"
+      },
+      "SUPPORT_UPDATED": {
+        "title": "Ticket mis à jour",
+        "text": "Votre ticket #{{ticketId}} a été mis à jour : {{sujet}}"
       }
     },
     "chat": {
@@ -859,7 +901,7 @@
       "exemple": "Exemple : mission à {{prix}} MAD",
       "pourToi": "{{montant}} MAD pour toi",
       "commission": "{{montant}} MAD de commission ({{pct}} %)",
-      "solde": "Pour recevoir des demandes, ton solde doit être positif. Recharge-le depuis ton profil."
+      "solde": "Pour recevoir des demandes, ton solde doit être positif. Pour le recharger, touche ton solde sur l'accueil et contacte-nous."
     },
     "apercu": {
       "title": "Voilà ce que verront les clients",
@@ -878,6 +920,149 @@
         "photo": "une photo",
         "bio": "ta présentation"
       }
+    }
+  },
+  "safety": {
+    "menu": "Options de sécurité",
+    "report": "Signaler",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "cancel": "Annuler",
+    "ok": "OK",
+    "send": "Envoyer le signalement",
+    "reportTitle": "Signaler un problème",
+    "reportUser": "Signaler {{name}}",
+    "reportSubject": "Signalement",
+    "reportWhy": "Pourquoi signalez-vous ? Notre équipe examine chaque signalement sous 24 h.",
+    "reasons": {
+      "insult": "Insultes",
+      "harassment": "Harcèlement",
+      "scam": "Arnaque ou fraude",
+      "inappropriate": "Contenu inapproprié",
+      "other": "Autre"
+    },
+    "detailsPlaceholder": "Détails (facultatif)",
+    "reportSent": "Merci, signalement envoyé",
+    "reportSentText": "Notre équipe va l'examiner. Vous pouvez suivre la réponse dans le support.",
+    "error": "Envoi impossible. Vérifiez votre connexion et réessayez.",
+    "blockConfirmTitle": "Bloquer {{name}} ?",
+    "blockConfirmText": "Vous ne recevrez plus ses messages et il ou elle ne pourra plus vous écrire. Notre équipe sera prévenue.",
+    "blockSubject": "Utilisateur bloqué",
+    "blockDetails": "Blocage de {{name}} depuis le chat.",
+    "reportBotTitle": "Signaler cette réponse de ServiBot",
+    "reportBotSubject": "Réponse ServiBot signalée",
+    "reportBotHint": "Appui long sur une réponse pour la signaler"
+  },
+  "aiConsent": {
+    "accept": "J'accepte",
+    "decline": "Refuser",
+    "privacyLink": "Lire la politique de confidentialité",
+    "noAds": "Vos données ne sont ni vendues ni utilisées pour de la publicité.",
+    "servibot": {
+      "title": "ServiBot utilise une IA externe",
+      "body": "Pour vous répondre, ServiBot envoie vos messages à un service d'intelligence artificielle.",
+      "what": "Données envoyées : le texte de vos messages et, pour répondre sur votre compte, vos missions et services.",
+      "who": "Destinataire : Groq, Inc. (fournisseur du modèle d'IA).",
+      "why": "But : uniquement générer la réponse. Vous pouvez refuser ; le reste de l'app fonctionne sans ServiBot."
+    },
+    "cin": {
+      "title": "Lecture automatique de votre CIN",
+      "body": "Pour vérifier votre identité, la photo de votre carte nationale est lue par une intelligence artificielle.",
+      "what": "Données envoyées : la photo recto (et verso) de votre CIN.",
+      "who": "Destinataire : Google (Gemini), uniquement pour lire la carte.",
+      "why": "But : remplir vos informations et vérifier l'identité des prestataires pour la sécurité des clients."
+    },
+    "cinDeclined": "Sans votre accord, la carte ne peut pas être lue automatiquement. Contactez-nous à serveyourspace@gmail.com pour une vérification manuelle."
+  },
+  "legal": {
+    "acceptPrefix": "J'ai lu et j'accepte les",
+    "terms": "conditions d'utilisation",
+    "and": "et la",
+    "privacy": "politique de confidentialité",
+    "acceptSuffix": ". Aucun contenu injurieux ou abusif n'est toléré.",
+    "mustAccept": "Acceptez les conditions pour créer votre compte."
+  },
+  "badge": {
+    "title": "Mon badge",
+    "cta": "Mon badge QR",
+    "ctaText": "Montrez-le à vos clients : ils voient vos avis en un scan.",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "newProvider": "Nouveau sur ServeYourSpace",
+    "verified": "Identité vérifiée",
+    "hint": "Le QR code ouvre votre profil public : note, avis clients et métiers. Votre téléphone, votre e-mail et votre solde ne sont jamais affichés.",
+    "share": "Partager mon profil",
+    "print": "Imprimer le badge",
+    "preview": "Voir mon profil public",
+    "shareMessage": "Découvrez mon profil et les avis de mes clients sur ServeYourSpace : {{url}}",
+    "error": "Impossible de charger votre badge.",
+    "tagline": "votre assistant jusqu'à la solution",
+    "seeProfile": "Voir mon profil :",
+    "front": "Recto",
+    "backSide": "Verso"
+  },
+  "session": {
+    "expiredTitle": "Session expirée",
+    "expiredText": "Par sécurité, reconnectez-vous pour continuer."
+  },
+  "cinStatus": {
+    "accepted": "Vérification réussie",
+    "pending": "En attente",
+    "retake": "Photo à reprendre",
+    "manual": "Vérification manuelle en cours",
+    "rejected": "Vérification échouée"
+  },
+  "support": {
+    "title": "Support ServeYourSpace",
+    "ticketTitle": "Ma demande",
+    "subtitle": "Un problème avec le client, un paiement, votre compte ou l'application ? Écrivez-nous : l'équipe vous répond ici, en général sous 24 h.",
+    "newTicket": "Nouvelle demande",
+    "empty": "Aucune demande pour l'instant",
+    "emptySub": "Vos demandes au support et les réponses de l'équipe apparaîtront ici.",
+    "newReply": "Nouvelle réponse du support",
+    "newHint": "Décrivez le problème le plus précisément possible (date, mission, ce qui s'est passé). Ajoutez des captures d'écran ou des photos si vous en avez.",
+    "category": "Catégorie",
+    "subject": "Sujet",
+    "subjectPlaceholder": "Ex. : Le client a refusé de payer",
+    "description": "Description",
+    "descriptionPlaceholder": "Expliquez ce qui s'est passé…",
+    "photos": "Photos (facultatif)",
+    "addPhoto": "Ajouter",
+    "photosHint": "Jusqu'à 3 photos maintenant, vous pourrez en envoyer d'autres dans la conversation.",
+    "send": "Envoyer ma demande",
+    "subjectRequired": "Indiquez le sujet de votre demande.",
+    "descriptionRequired": "Décrivez le problème en quelques mots (10 caractères minimum).",
+    "created": "Demande envoyée",
+    "photosFailed_one": "{{count}} photo n'a pas pu être envoyée.",
+    "photosFailed_other": "{{count}} photos n'ont pas pu être envoyées.",
+    "errorLoad": "Impossible de charger vos demandes.",
+    "errorSend": "L'envoi a échoué, réessayez.",
+    "photoTooBig": "Photo trop lourde (5 Mo maximum).",
+    "maxPhotos": "{{max}} photos maximum.",
+    "supportName": "Support ServeYourSpace",
+    "you": "Vous",
+    "infoRequested": "Informations demandées",
+    "waitingForYou": "Le support attend votre réponse : répondez ci-dessous ou envoyez une photo.",
+    "waitingForTeam": "Votre demande a bien été reçue. L'équipe vous répondra ici, vous recevrez une notification.",
+    "decision": "Décision :",
+    "closedBanner": "Cette demande est clôturée. Si le problème continue, ouvrez une nouvelle demande.",
+    "replyPlaceholder": "Écrire au support…",
+    "unreadCount_one": "{{count}} nouvelle réponse",
+    "unreadCount_other": "{{count}} nouvelles réponses",
+    "categories": {
+      "PROBLEME_PRESTATAIRE": "Problème avec un prestataire",
+      "PROBLEME_CLIENT": "Problème avec un client",
+      "PAIEMENT": "Paiement",
+      "COMPTE": "Mon compte",
+      "APPLICATION": "Application / suggestion",
+      "AUTRE": "Autre"
+    },
+    "statut": {
+      "OUVERT": "Envoyée",
+      "EN_COURS": "En cours",
+      "EN_ATTENTE_UTILISATEUR": "Réponse attendue",
+      "RESOLU": "Résolue",
+      "REJETE": "Clôturée"
     }
   }
 }

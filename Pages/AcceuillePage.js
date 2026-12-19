@@ -1,5 +1,6 @@
 import React from "react";
-import { View, StyleSheet, StatusBar, SafeAreaView, Image } from "react-native";
+import { View, StyleSheet, StatusBar, Image } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { LoginButtons, Logo, WelcomeText } from "../Components";
 // import Animated from "react-native-reanimated";
 import ServiGologo from "../assets/images/ServeyourSpacelogoWhiteBgNone.png";
@@ -14,7 +15,7 @@ const AccueillePage = () => {
   const backgroundColor = isDark ? colors.purpleDark : colors.purple;
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView edges={["top"]} style={[styles.container, { backgroundColor }]}>
       <StatusBar barStyle="light-content" backgroundColor={backgroundColor} />
       <View style={styles.content}>
         <Image source={ServiGologo} style={styles.logo} />

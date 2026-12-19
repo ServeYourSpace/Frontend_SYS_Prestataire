@@ -126,7 +126,10 @@
     "passwordMismatch": "The two passwords do not match",
     "passwordSame": "The new password must be different from the current one",
     "passwordUpdated": "Password updated",
-    "forgotPassword": "Forgot password?"
+    "forgotPassword": "Forgot password?",
+    "reportReviewTitle": "Report this review",
+    "reportReviewSubject": "Review reported by the provider",
+    "latestReviewsOnly": "Showing the {{count}} most recent reviews."
   },
   "dashboard": {
     "logoutTitle": "Log out",
@@ -501,7 +504,16 @@
     "defaultClientName": "Client",
     "online": "Online",
     "connecting": "Connecting…",
-    "placeholder": "Message…"
+    "placeholder": "Message…",
+    "blocked": "Conversation blocked: you can no longer exchange messages.",
+    "photo": "Photo",
+    "photoTitle": "Send a photo",
+    "photoCamera": "Take a photo",
+    "photoLibrary": "Choose from gallery",
+    "photoCancel": "Cancel",
+    "photoTooBig": "Photo too large (5 MB maximum).",
+    "photoError": "The photo could not be sent. Please try again.",
+    "photoCameraDenied": "Allow camera access in your phone settings."
   },
   "welcome": {
     "greeting": "Welcome to",
@@ -554,7 +566,11 @@
   "wallet": {
     "balance": "Commission credit",
     "coversUpTo": "Covers missions up to {{montant}} {{devise}}",
-    "rechargeToReceive": "Top up to receive missions"
+    "rechargeToReceive": "Top up to receive missions",
+    "infoTitle": "Commission credit",
+    "infoText": "The platform commission is taken from this credit at the end of each job. It must stay positive for you to receive requests. To top it up, contact us and an administrator will credit your account.",
+    "contact": "Contact us",
+    "mailSubject": "Top up my commission credit"
   },
   "statusCards": {
     "completed": "Completed",
@@ -596,7 +612,9 @@
     "toastAcceptError": "Error while accepting the offer",
     "commissionLine": "Commission {{pourcent}}%: {{commission}} MAD (at mission end) · you keep {{net}} MAD",
     "tonPrix": "Your usual price: {{prix}} MAD",
-    "tonPrixDevis": "You do this service on quote"
+    "tonPrixDevis": "You do this service on quote",
+    "urgent": "URGENT",
+    "surface": "Home surface: {{m2}} m²"
   },
   "addServicePopup": {
     "title": "Service added successfully",
@@ -723,8 +741,32 @@
         "title": "Balance debited",
         "text": "Platform fee: {{montant}} DH debited. New balance: {{solde}} DH"
       },
+      "SOLDE_RECHARGED": {
+        "title": "Balance topped up",
+        "text": "Your balance was topped up by {{montant}} DH. New balance: {{solde}} DH"
+      },
       "MESSAGE_NEW": {
         "title": "New message"
+      },
+      "SUPPORT_REPLY": {
+        "title": "ServeYourSpace Support",
+        "text": "New reply to your ticket #{{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_INFO_REQUEST": {
+        "title": "ServeYourSpace Support",
+        "text": "We need more information about your ticket #{{ticketId}}: {{sujet}}"
+      },
+      "SUPPORT_RESOLVED": {
+        "title": "Ticket resolved",
+        "text": "Your ticket #{{ticketId}} has been resolved: {{sujet}}"
+      },
+      "SUPPORT_REJECTED": {
+        "title": "Ticket closed",
+        "text": "Your ticket #{{ticketId}} has been closed: {{sujet}}"
+      },
+      "SUPPORT_UPDATED": {
+        "title": "Ticket updated",
+        "text": "Your ticket #{{ticketId}} has been updated: {{sujet}}"
       }
     },
     "chat": {
@@ -859,7 +901,7 @@
       "exemple": "Example: a {{prix}} MAD job",
       "pourToi": "{{montant}} MAD for you",
       "commission": "{{montant}} MAD commission ({{pct}}%)",
-      "solde": "To receive requests, your balance must be positive. Top it up from your profile."
+      "solde": "To receive requests, your balance must be positive. To top it up, tap your balance on the home screen and contact us."
     },
     "apercu": {
       "title": "Here's what clients will see",
@@ -878,6 +920,149 @@
         "photo": "a photo",
         "bio": "an intro"
       }
+    }
+  },
+  "safety": {
+    "menu": "Safety options",
+    "report": "Report",
+    "block": "Block",
+    "unblock": "Unblock",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "send": "Send report",
+    "reportTitle": "Report a problem",
+    "reportUser": "Report {{name}}",
+    "reportSubject": "Report",
+    "reportWhy": "Why are you reporting? Our team reviews every report within 24 hours.",
+    "reasons": {
+      "insult": "Insults",
+      "harassment": "Harassment",
+      "scam": "Scam or fraud",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    },
+    "detailsPlaceholder": "Details (optional)",
+    "reportSent": "Thank you, report sent",
+    "reportSentText": "Our team will review it. You can follow the answer in support.",
+    "error": "Could not send. Check your connection and try again.",
+    "blockConfirmTitle": "Block {{name}}?",
+    "blockConfirmText": "You will no longer receive their messages and they will no longer be able to write to you. Our team will be notified.",
+    "blockSubject": "User blocked",
+    "blockDetails": "{{name}} blocked from the chat.",
+    "reportBotTitle": "Report this ServiBot answer",
+    "reportBotSubject": "ServiBot answer reported",
+    "reportBotHint": "Long-press an answer to report it"
+  },
+  "aiConsent": {
+    "accept": "I agree",
+    "decline": "Decline",
+    "privacyLink": "Read the privacy policy",
+    "noAds": "Your data is never sold or used for advertising.",
+    "servibot": {
+      "title": "ServiBot uses an external AI",
+      "body": "To answer you, ServiBot sends your messages to an artificial intelligence service.",
+      "what": "Data sent: the text of your messages and, to answer about your account, your missions and services.",
+      "who": "Recipient: Groq, Inc. (AI model provider).",
+      "why": "Purpose: only to generate the answer. You can decline; the rest of the app works without ServiBot."
+    },
+    "cin": {
+      "title": "Automatic reading of your ID card",
+      "body": "To verify your identity, the photo of your national ID card is read by an artificial intelligence.",
+      "what": "Data sent: the front (and back) photo of your ID card.",
+      "who": "Recipient: Google (Gemini), only to read the card.",
+      "why": "Purpose: fill in your details and verify providers' identity for customers' safety."
+    },
+    "cinDeclined": "Without your consent, the card cannot be read automatically. Contact us at serveyourspace@gmail.com for a manual check."
+  },
+  "legal": {
+    "acceptPrefix": "I have read and accept the",
+    "terms": "terms of use",
+    "and": "and the",
+    "privacy": "privacy policy",
+    "acceptSuffix": ". No abusive or offensive content is tolerated.",
+    "mustAccept": "Accept the terms to create your account."
+  },
+  "badge": {
+    "title": "My badge",
+    "cta": "My QR badge",
+    "ctaText": "Show it to clients: one scan and they see your reviews.",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "newProvider": "New on ServeYourSpace",
+    "verified": "ID verified",
+    "hint": "The QR code opens your public profile: rating, client reviews and trades. Your phone, email and balance are never shown.",
+    "share": "Share my profile",
+    "print": "Print the badge",
+    "preview": "See my public profile",
+    "shareMessage": "See my profile and client reviews on ServeYourSpace: {{url}}",
+    "error": "Could not load your badge.",
+    "tagline": "your assistant all the way to the fix",
+    "seeProfile": "See my profile:",
+    "front": "Front",
+    "backSide": "Back"
+  },
+  "session": {
+    "expiredTitle": "Session expired",
+    "expiredText": "For your security, please log in again."
+  },
+  "cinStatus": {
+    "accepted": "Verification successful",
+    "pending": "Pending",
+    "retake": "Please retake the photo",
+    "manual": "Manual review in progress",
+    "rejected": "Verification failed"
+  },
+  "support": {
+    "title": "ServeYourSpace Support",
+    "ticketTitle": "My request",
+    "subtitle": "A problem with the client, a payment, your account or the app? Write to us: the team answers here, usually within 24 hours.",
+    "newTicket": "New request",
+    "empty": "No requests yet",
+    "emptySub": "Your support requests and the team's replies will appear here.",
+    "newReply": "New reply from support",
+    "newHint": "Describe the problem as precisely as you can (date, job, what happened). Add screenshots or photos if you have any.",
+    "category": "Category",
+    "subject": "Subject",
+    "subjectPlaceholder": "E.g. The client refused to pay",
+    "description": "Description",
+    "descriptionPlaceholder": "Explain what happened…",
+    "photos": "Photos (optional)",
+    "addPhoto": "Add",
+    "photosHint": "Up to 3 photos now, you can send more in the conversation.",
+    "send": "Send my request",
+    "subjectRequired": "Enter the subject of your request.",
+    "descriptionRequired": "Describe the problem in a few words (at least 10 characters).",
+    "created": "Request sent",
+    "photosFailed_one": "{{count}} photo could not be sent.",
+    "photosFailed_other": "{{count}} photos could not be sent.",
+    "errorLoad": "Could not load your requests.",
+    "errorSend": "Sending failed, please try again.",
+    "photoTooBig": "Photo too large (5 MB maximum).",
+    "maxPhotos": "{{max}} photos maximum.",
+    "supportName": "ServeYourSpace Support",
+    "you": "You",
+    "infoRequested": "Information requested",
+    "waitingForYou": "Support is waiting for your answer: reply below or send a photo.",
+    "waitingForTeam": "Your request has been received. The team will reply here and you will get a notification.",
+    "decision": "Decision:",
+    "closedBanner": "This request is closed. If the problem continues, open a new request.",
+    "replyPlaceholder": "Write to support…",
+    "unreadCount_one": "{{count}} new reply",
+    "unreadCount_other": "{{count}} new replies",
+    "categories": {
+      "PROBLEME_PRESTATAIRE": "Problem with a provider",
+      "PROBLEME_CLIENT": "Problem with a client",
+      "PAIEMENT": "Payment",
+      "COMPTE": "My account",
+      "APPLICATION": "App / suggestion",
+      "AUTRE": "Other"
+    },
+    "statut": {
+      "OUVERT": "Sent",
+      "EN_COURS": "In progress",
+      "EN_ATTENTE_UTILISATEUR": "Reply needed",
+      "RESOLU": "Resolved",
+      "REJETE": "Closed"
     }
   }
 }

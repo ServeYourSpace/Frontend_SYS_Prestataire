@@ -7,9 +7,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
-  SafeAreaView,
   StatusBar,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { notifTitle, notifText } from "../utils/backendText";
@@ -60,6 +60,12 @@ export default function NotificationScreen({ navigation }) {
   const handlePress = async (item) => {
     if (!item.lue) {
       dispatch(markAsRead(item.id));
+    }
+
+    // Réponse du support : ouvre la conversation du ticket
+    if (item.categorie === "SUPPORT" && item.params?.ticketId) {
+      navigation.navigate("SupportTicket", { ticketId: item.params.ticketId });
+      return;
     }
 
     const prix = item.proposition?.prixPropose;
@@ -231,7 +237,7 @@ export default function NotificationScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView edges={["top"]} style={[styles.safe, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.surface} />
 
       {/* ── Header ── */}

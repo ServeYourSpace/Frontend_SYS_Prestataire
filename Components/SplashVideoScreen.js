@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { View, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { tokenExpire, viderSession } from "../utils/session";
 
 export default function SplashVideoScreen({ navigation }) {
   // useRef : la valeur reste à jour dans le listener sans le recréer
@@ -19,8 +20,17 @@ export default function SplashVideoScreen({ navigation }) {
   useEffect(() => {
     const checkUser = async () => {
       try {
-        const user = await AsyncStorage.getItem("user");
-        nextScreen.current = user ? "Dashboard" : "Home";
+        const data = await AsyncStorage.getItem("user");
+        const user = data ? JSON.parse(data) : null;
+        if (!user) {
+          nextScreen.current = "Home";
+        } else if (tokenExpire(user.accessToken)) {
+          // Token de plus de 24 h : on ne le réutilise pas, retour au login.
+          await viderSession();
+          nextScreen.current = "Login";
+        } else {
+          nextScreen.current = "Dashboard";
+        }
       } catch (error) {
         console.log(error);
         nextScreen.current = "Home";

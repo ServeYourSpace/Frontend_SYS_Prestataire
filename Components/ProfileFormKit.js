@@ -8,13 +8,15 @@ import {
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
-  StatusBar,
-  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export const FormHeader = ({ title, onBack, colors }) => (
-  <View style={styles.header}>
+export const FormHeader = ({ title, onBack, colors }) => {
+  // Encoche / caméra : on descend l'en-tête de la hauteur réelle de la barre d'état
+  const insets = useSafeAreaInsets();
+  return (
+  <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
     <TouchableOpacity
       onPress={onBack}
       style={[styles.backBtn, { backgroundColor: colors.surface }]}
@@ -26,7 +28,8 @@ export const FormHeader = ({ title, onBack, colors }) => (
     <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
     <View style={{ width: 38 }} />
   </View>
-);
+  );
+};
 
 export const FormField = ({ label, icon, colors, secure, ...inputProps }) => {
   const [hidden, setHidden] = useState(true);
@@ -127,8 +130,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
-    paddingTop:
-      Platform.OS === "ios" ? 56 : (StatusBar.currentHeight ?? 24) + 12,
     paddingBottom: 12,
   },
   backBtn: {

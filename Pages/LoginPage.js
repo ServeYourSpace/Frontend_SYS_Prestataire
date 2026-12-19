@@ -7,7 +7,9 @@ import {
   StyleSheet,
   StatusBar,
   Image,
+  useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -15,13 +17,19 @@ import { loginUser, setNormalLogin } from "../Features/user/userSlice";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { showError, showSuccess } from "../utils/toast";
 import SYS from "../assets/images/SYS.png";
+import KeyboardSafeView, {
+  useKeyboardVisible,
+} from "../Components/KeyboardSafeView";
 import useAppTheme from "../Features/theme/Useapptheme";
 
 const LoginPage = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.user);
   const { colors, isDark } = useAppTheme();
+  const { height: windowHeight } = useWindowDimensions();
+  const keyboardVisible = useKeyboardVisible();
 
   // E-mail pré-rempli quand on arrive ici juste après une inscription.
   const [email, setEmail] = useState(route?.params?.email || "");
@@ -95,10 +103,19 @@ const LoginPage = ({ navigation, route }) => {
   const styles = getStyles(colors, isDark);
 
   return (
-    <View style={styles.container}>
+    <KeyboardSafeView
+      style={styles.container}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: keyboardVisible ? insets.top + 24 : windowHeight * 0.2 },
+      ]}
+      bounces={false}
+    >
       <StatusBar barStyle={colors.statusBar} />
 
-      <Text style={styles.title}>{t("auth.login.pageTitle")}</Text>
+      {!keyboardVisible && (
+        <Text style={styles.title}>{t("auth.login.pageTitle")}</Text>
+      )}
 
       <View style={styles.whiteContainer}>
         <Image
@@ -107,7 +124,7 @@ const LoginPage = ({ navigation, route }) => {
               ? require("../assets/images/SYS_darkMode.png")
               : require("../assets/images/SYS.png")
           }
-          style={styles.logo}
+          style={[styles.logo, keyboardVisible && styles.logoSmall]}
         />
 
         {/* <Text style={styles.loginText}>{t("auth.login.loginText")}</Text> */}
@@ -174,7 +191,7 @@ const LoginPage = ({ navigation, route }) => {
 
         <Text style={styles.footer}>{t("auth.login.footer")}</Text>
       </View>
-    </View>
+    </KeyboardSafeView>
   );
 };
 
@@ -183,13 +200,14 @@ const getStyles = (colors, isDark) =>
     container: {
       flex: 1,
       backgroundColor: isDark ? colors.purpleDark : colors.purple,
-      alignItems: "center",
+    },
+    content: {
       justifyContent: "flex-end",
     },
     whiteContainer: {
       backgroundColor: colors.surface,
       width: "100%",
-      height: "80%",
+      flexGrow: 1,
       borderTopLeftRadius: 30,
       borderTopRightRadius: 30,
       paddingHorizontal: 20,
@@ -212,6 +230,10 @@ const getStyles = (colors, isDark) =>
       height: 140,
       marginBottom: 15,
       transform: [{ scale: 3 }],
+    },
+    logoSmall: {
+      width: 70,
+      height: 70,
     },
     inputContainer: {
       flexDirection: "row",

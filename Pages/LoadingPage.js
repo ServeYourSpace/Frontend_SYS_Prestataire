@@ -49,7 +49,7 @@ export default function LoadingPage() {
       ]}
     >
       <Animated.Image
-        source={require("../assets/images/ServiGOlogo.png")}
+        source={require("../assets/images/SYS_Logo_white.png")}
         style={[styles.image, { transform: [{ rotate: rotateInterpolate }] }]}
       />
     </View>
@@ -62,5 +62,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  image: { width: 300, height: 300 },
+  image: { width: 440, height: 440 },
 });

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   View,
-  SafeAreaView,
   Image,
   TouchableOpacity,
   Text,
@@ -9,7 +8,10 @@ import {
   BackHandler,
   Modal,
   StatusBar,
+  Alert,
+  Linking,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useSelector, useDispatch } from "react-redux";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -38,6 +40,7 @@ import {
 import DailyGoalModal from "../Components/DailyGoalModal";
 import CongratulationsModal from "../Components/CongratulationsModal";
 import SoldeBadge from "../Components/SoldeBadge";
+import { SUPPORT_EMAIL } from "../utils/legal";
 import useAppTheme from "../Features/theme/Useapptheme";
 import ProfileCompletionCard from "./ProfileCompletionCard";
 import { getUserImageUri } from "../utils/userImage";
@@ -186,8 +189,7 @@ const DashBoardMain = ({ onSeeMore }) => {
           welcome: {
             title: t("tour.prestataire.welcomeTitle", { prenom }).replace(/\s{2,}/g, " "),
             text: t("tour.prestataire.welcomeText"),
-            logo: require("../assets/images/SyS_Logo.png"),
-            logoTint: colors.text,
+            logo: isDark ? require("../assets/images/SYS_Logo_white.png") : require("../assets/images/SyS_Logo.png"),
           },
           steps: [
             { target: "solde", icon: "wallet-outline", title: t("tour.prestataire.soldeTitle"), text: t("tour.prestataire.soldeText") },
@@ -251,6 +253,7 @@ const DashBoardMain = ({ onSeeMore }) => {
 
   return (
     <SafeAreaView
+      edges={["top"]}
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
       <StatusBar
@@ -307,8 +310,8 @@ const DashBoardMain = ({ onSeeMore }) => {
           </TouchableOpacity>
         </TourTarget>
         <Image
-          source={require("../assets/images/SyS_Logo.png")}
-          style={[styles.logo, isDark && { tintColor: "#fff" }]}
+          source={isDark ? require("../assets/images/SYS_Logo_white.png") : require("../assets/images/SyS_Logo.png")}
+          style={styles.logo}
         />
         <View style={[styles.avatar, { backgroundColor: colors.purple }]}>
           {userInfos?.userImage ? (
@@ -345,7 +348,20 @@ const DashBoardMain = ({ onSeeMore }) => {
           <SoldeBadge
             montant={solde}
             loading={soldeLoading}
-            onPress={() => navigation.navigate("Profile")}
+            onPress={() =>
+              // Pas encore de paiement dans l'app (CashPlus à venir) :
+              // on explique le solde et comment le recharger.
+              Alert.alert(t("wallet.infoTitle"), t("wallet.infoText"), [
+                { text: t("common.cancel"), style: "cancel" },
+                {
+                  text: t("wallet.contact"),
+                  onPress: () =>
+                    Linking.openURL(
+                      `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t("wallet.mailSubject"))}`,
+                    ),
+                },
+              ])
+            }
           />
           </TourTarget>
         </View>

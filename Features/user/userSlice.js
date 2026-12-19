@@ -13,7 +13,8 @@ export const addUserToStorage = async (user) => {
 
 export const removeUserFromStorage = async () => {
   try {
-    await AsyncStorage.removeItem("user");
+    // "token" aussi : sinon LoadingPage le retrouvait après la déconnexion.
+    await AsyncStorage.multiRemove(["user", "token"]);
   } catch (error) {
     console.error("Erreur lors de la suppression d'AsyncStorage", error);
   }

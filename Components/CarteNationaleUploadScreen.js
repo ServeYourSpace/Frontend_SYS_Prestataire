@@ -13,6 +13,7 @@ import {
   Modal,
   Animated,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   verifierCarteNationale,
@@ -26,6 +27,8 @@ import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
 import VerificationStatusCard from "./VerificationStatusCard";
 import useAppTheme from "../Features/theme/Useapptheme";
+import AiConsentModal from "./AiConsentModal";
+import { aConsenti, enregistrerConsentement } from "../utils/aiConsent";
 
 // ─────────────────────────────────────────────────────────────
 // Helpers
@@ -153,6 +156,7 @@ const LoadingOverlay = ({ visible }) => {
 const CarteNationaleUploadScreen = () => {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = getStyles(colors, isDark);
 
   const dispatch = useDispatch();
@@ -164,6 +168,8 @@ const CarteNationaleUploadScreen = () => {
 
   const [rectoUri, setRectoUri] = useState(null);
   const [versoUri, setVersoUri] = useState(null);
+  // Accord avant d'envoyer la CIN à Google Gemini (App Store 5.1.2(i))
+  const [showConsent, setShowConsent] = useState(false);
 
   const isAccepted = carte?.valide === true && carte?.statut === "ACCEPTED";
 
@@ -220,7 +226,7 @@ const CarteNationaleUploadScreen = () => {
 
   const canSubmit = rectoUri && versoUri && !isSubmitting;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!rectoUri || !versoUri) {
       Alert.alert(
         t("carteNationale.missingPhotosTitle"),
@@ -230,6 +236,15 @@ const CarteNationaleUploadScreen = () => {
       return;
     }
 
+    if (!(await aConsenti("cin"))) {
+      setShowConsent(true);
+      return;
+    }
+
+    envoyer();
+  };
+
+  const envoyer = () => {
     dispatch(resetSubmitError());
 
     dispatch(
@@ -280,7 +295,9 @@ const CarteNationaleUploadScreen = () => {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + 20 }]}
+    >
       {/* Step */}
       <View style={styles.stepBadge}>
         <Text style={styles.stepBadgeText}>{t("carteNationale.step")}</Text>
@@ -369,6 +386,19 @@ const CarteNationaleUploadScreen = () => {
 
       {/* Loading */}
       <LoadingOverlay visible={isSubmitting} />
+      <AiConsentModal
+        visible={showConsent}
+        feature="cin"
+        onAccept={async () => {
+          await enregistrerConsentement("cin", true);
+          setShowConsent(false);
+          envoyer();
+        }}
+        onDecline={() => {
+          setShowConsent(false);
+          Alert.alert(t("aiConsent.cin.title"), t("aiConsent.cinDeclined"));
+        }}
+      />
     </ScrollView>
   );
 };

@@ -66,7 +66,7 @@ export default function ServiBotPage() {
         </TouchableOpacity>
 
         <Image
-          source={require("../assets/images/ServiGologoBgNone.png")}
+          source={require("../assets/images/sys-icon-violet-hd.png")}
           style={styles.logo}
           resizeMode="contain"
         />

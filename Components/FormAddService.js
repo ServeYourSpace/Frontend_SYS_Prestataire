@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import {
+  KeyboardAvoidingView,
   View,
   Text,
   StyleSheet,
@@ -46,7 +47,8 @@ const FormAddService = ({ visible, onClose, onSubmit }) => {
 
   return (
     <Modal visible={visible} transparent animationType="fade">
-      <View
+      <KeyboardAvoidingView
+        behavior="padding"
         style={[
           styles.overlay,
           { backgroundColor: isDark ? "rgba(0,0,0,0.6)" : "rgba(0,0,0,0.2)" },
@@ -114,7 +116,7 @@ const FormAddService = ({ visible, onClose, onSubmit }) => {
             </Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

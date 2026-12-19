@@ -12,7 +12,13 @@ import {
   TouchableWithoutFeedback,
   PanResponder,
   Dimensions,
+  ActivityIndicator,
+  Modal,
+  Pressable,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as ImagePicker from "expo-image-picker";
+import Toast from "react-native-toast-message";
 import useKeyboardOverlap from "../utils/useKeyboardOverlap";
 import { Ionicons } from "@expo/vector-icons";
 import SockJS from "sockjs-client";
@@ -23,7 +29,19 @@ import { useDispatch } from "react-redux";
 import { fetchMessages } from "../Features/messagerie/messagerieSlice";
 import { useTranslation } from "react-i18next";
 import useAppTheme from "../Features/theme/Useapptheme";
+import ChatSafetyMenu from "../Components/moderation/ChatSafetyMenu";
 import { chatText } from "../utils/backendText";
+import ChatPhotoBubble from "../Components/chat/ChatPhotoBubble";
+import PhotoSourceMenu from "../Components/chat/PhotoSourceMenu";
+import {
+  PHOTO_MAX_OCTETS,
+  envoyerPhotoChat,
+  lireTokenChat,
+  ajouterSansDoublon,
+} from "../utils/chatPhotos";
+
+// Prendre une photo avec l'appareil (sinon galerie seulement)
+const PHOTO_CAMERA = true;
 
 const LOCALE_MAP = { fr: "fr-FR", en: "en-US", ar: "ar-MA" };
 
@@ -63,14 +81,26 @@ export default function ChatPrestataireSide({
 }) {
   const { t, i18n } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const dateLocale = LOCALE_MAP[i18n.language] || "fr-FR";
   const [messages, setMessages] = useState([]);
   // Passe à true si la mission se termine pendant que le chat est ouvert
   const [closed, setClosed] = useState(readOnly);
   useEffect(() => setClosed(readOnly), [readOnly, conversationId]);
+  // Bloqué par l'un des deux (menu « ⋯ ») : plus de saisie
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => setBlocked(false), [conversationId]);
   const [text, setText] = useState("");
   const [connected, setConnected] = useState(false);
+  // Photos : token pour les afficher, envoi en cours, photo ouverte en grand
+  const [token, setToken] = useState(null);
+  const [envoiPhoto, setEnvoiPhoto] = useState(false);
+  const [zoom, setZoom] = useState(null);
+  const [menuPhoto, setMenuPhoto] = useState(false);
+  useEffect(() => {
+    if (visible) lireTokenChat().then(setToken);
+  }, [visible]);
 
   const clientWS = useRef(null);
   const flatListRef = useRef(null);
@@ -81,7 +111,11 @@ export default function ChatPrestataireSide({
   // au-dessus du clavier et rétrécit si besoin pour garder l'en-tête visible.
   const sheetRef = useRef(null);
   const kbOverlap = useKeyboardOverlap(sheetRef);
-  const sheetHeight = Math.min(MODAL_HEIGHT, SCREEN_HEIGHT - kbOverlap - 40);
+  // Le haut de la feuille ne passe jamais sous la caméra / barre d'état
+  const sheetHeight = Math.min(
+    MODAL_HEIGHT,
+    SCREEN_HEIGHT - kbOverlap - Math.max(40, insets.top + 12),
+  );
   const overlayAnim = useRef(new Animated.Value(0)).current;
 
   // ── Ouvrir / fermer ───────────────────────────────────────────────────────
@@ -207,7 +241,7 @@ export default function ChatPrestataireSide({
           `/topic/messages/${conversationId}`,
           (msg) => {
             const body = JSON.parse(msg.body);
-            setMessages((prev) => [...prev, body]);
+            setMessages((prev) => ajouterSansDoublon(prev, body));
 
             // ── Notifier le parent si c'est un message du CLIENT ──────────
             if (body.senderId !== senderId) {
@@ -219,6 +253,11 @@ export default function ChatPrestataireSide({
         clientWS.current.subscribe(
           `/topic/messages/${conversationId}/closed`,
           () => setClosed(true),
+        );
+        // Blocage : le backend refuse les messages, on coupe la saisie
+        clientWS.current.subscribe(
+          `/topic/messages/${conversationId}/blocked`,
+          () => setBlocked(true),
         );
       },
       onDisconnect: () => setConnected(false),
@@ -258,7 +297,7 @@ export default function ChatPrestataireSide({
 
   // ── Envoi ─────────────────────────────────────────────────────────────────
   const publishMessage = (content) => {
-    if (closed) return;
+    if (closed || blocked) return;
     if (!clientWS.current?.connected) return;
     if (!conversationId || !senderId) return;
     clientWS.current.publish({
@@ -271,6 +310,58 @@ export default function ChatPrestataireSide({
     if (!text.trim()) return;
     publishMessage(text.trim());
     setText("");
+  };
+
+  // ── Photos ────────────────────────────────────────────────────────────────
+  const envoyerPhoto = async (asset) => {
+    if (asset.fileSize && asset.fileSize > PHOTO_MAX_OCTETS) {
+      Toast.show({ type: "error", text1: t("messages.photoTooBig") });
+      return;
+    }
+    setEnvoiPhoto(true);
+    try {
+      // Le texte en cours de saisie part comme légende de la photo
+      const msg = await envoyerPhotoChat(conversationId, asset, text.trim() || undefined);
+      setText("");
+      if (msg) setMessages((prev) => ajouterSansDoublon(prev, msg));
+    } catch (e) {
+      const status = e?.response?.status;
+      const serveur = e?.response?.data?.message;
+      let texte = serveur || (e?.response ? t("messages.photoError") : e?.message || t("messages.photoError"));
+      if (status === 409) {
+        setClosed(true); // mission terminée entre-temps
+        texte = t("messages.readOnly");
+      } else if (status === 403 && !serveur) {
+        setBlocked(true);
+        texte = t("messages.blocked");
+      }
+      Toast.show({ type: "error", text1: texte });
+    } finally {
+      setEnvoiPhoto(false);
+    }
+  };
+
+  const ouvrirGalerie = async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.6,
+    });
+    if (!r.canceled && r.assets?.length) envoyerPhoto(r.assets[0]);
+  };
+
+  const ouvrirCamera = async () => {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) {
+      Toast.show({ type: "error", text1: t("messages.photoCameraDenied") });
+      return;
+    }
+    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.6 });
+    if (!r.canceled && r.assets?.length) envoyerPhoto(r.assets[0]);
+  };
+
+  const choisirPhoto = () => {
+    if (envoiPhoto || closed || blocked || !conversationId) return;
+    setMenuPhoto((v) => !v);
   };
 
   // ── Render bulle ──────────────────────────────────────────────────────────
@@ -310,11 +401,32 @@ export default function ChatPrestataireSide({
             <Text style={styles.senderName}>{otherUserName}</Text>
           )}
           <View
-            style={[styles.bubble, isMe ? styles.myBubble : styles.otherBubble]}
+            style={[
+              styles.bubble,
+              isMe ? styles.myBubble : styles.otherBubble,
+              item.photoId != null && styles.photoBubble,
+            ]}
           >
-            <Text style={[styles.bubbleText, isMe && { color: "#fff" }]}>
-              {chatText(t, item.code, item.content)}
-            </Text>
+            {item.photoId != null && (
+              <ChatPhotoBubble
+                conversationId={conversationId}
+                photoId={item.photoId}
+                token={token}
+                onZoom={setZoom}
+                colors={colors}
+              />
+            )}
+            {(item.photoId == null || !!item.content) && (
+              <Text
+                style={[
+                  styles.bubbleText,
+                  isMe && { color: "#fff" },
+                  item.photoId != null && styles.photoCaption,
+                ]}
+              >
+                {chatText(t, item.code, item.content)}
+              </Text>
+            )}
           </View>
           <View
             style={[styles.timeRow, isMe && { justifyContent: "flex-end" }]}
@@ -393,6 +505,15 @@ export default function ChatPrestataireSide({
               </View>
             </View>
           </View>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          {!!conversationId && (
+            <ChatSafetyMenu
+              conversationId={conversationId}
+              categorie="PROBLEME_CLIENT"
+              otherUserName={otherUserName}
+              onBlockedChange={setBlocked}
+            />
+          )}
           <TouchableOpacity
             onPress={animatedClose}
             style={styles.closeBtn}
@@ -400,6 +521,7 @@ export default function ChatPrestataireSide({
           >
             <Ionicons name="close" size={20} color={colors.purple} />
           </TouchableOpacity>
+          </View>
         </View>
         </View>
 
@@ -421,16 +543,27 @@ export default function ChatPrestataireSide({
           onContentSizeChange={scrollToBottom}
         />
 
-        {closed ? (
+        {closed || blocked ? (
           <View style={styles.closedBanner}>
-            <Ionicons name="lock-closed" size={14} color={colors.purple} />
-            <Text style={styles.closedText}>{t("messages.readOnly")}</Text>
+            <Ionicons name={blocked ? "ban" : "lock-closed"} size={14} color={colors.purple} />
+            <Text style={styles.closedText}>
+              {blocked ? t("messages.blocked") : t("messages.readOnly")}
+            </Text>
           </View>
         ) : (
         <View>
           <View style={styles.inputRow}>
-            <TouchableOpacity style={styles.attachBtn}>
-              <Ionicons name="attach" size={22} color={colors.purpleLight} />
+            <TouchableOpacity
+              style={styles.attachBtn}
+              onPress={choisirPhoto}
+              disabled={envoiPhoto}
+              accessibilityLabel={t("messages.photoTitle")}
+            >
+              {envoiPhoto ? (
+                <ActivityIndicator size="small" color={colors.purple} />
+              ) : (
+                <Ionicons name="camera-outline" size={21} color={colors.purpleLight} />
+              )}
             </TouchableOpacity>
             <TextInput
               value={text}
@@ -453,7 +586,27 @@ export default function ChatPrestataireSide({
           </View>
         </View>
         )}
+
+        <PhotoSourceMenu
+          visible={menuPhoto && !closed && !blocked}
+          onClose={() => setMenuPhoto(false)}
+          onCamera={PHOTO_CAMERA ? ouvrirCamera : null}
+          onGallery={ouvrirGalerie}
+          colors={colors}
+          isDark={isDark}
+          t={t}
+        />
       </Animated.View>
+
+      {/* Photo en grand : un appui la ferme */}
+      <Modal visible={!!zoom} transparent animationType="fade" onRequestClose={() => setZoom(null)}>
+        <Pressable style={styles.zoomBackdrop} onPress={() => setZoom(null)}>
+          {zoom ? <Image source={zoom} style={styles.zoomImage} resizeMode="contain" /> : null}
+          <View style={styles.zoomClose}>
+            <Ionicons name="close" size={26} color="#fff" />
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -594,6 +747,16 @@ const makeStyles = (colors, isDark) =>
     elevation: 2,
   },
   bubbleText: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  photoBubble: { padding: 4, overflow: "hidden" },
+  photoCaption: { paddingHorizontal: 8, paddingTop: 6, paddingBottom: 4 },
+  zoomBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.92)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  zoomImage: { width: "100%", height: "80%" },
+  zoomClose: { position: "absolute", top: 50, right: 20 },
   timeRow: {
     flexDirection: "row",
     alignItems: "center",

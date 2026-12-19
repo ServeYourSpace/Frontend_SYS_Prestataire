@@ -4,14 +4,13 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   ScrollView,
   Animated,
   Alert,
-  Platform,
   Modal,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useDispatch, useSelector } from "react-redux";
 import SockJS from "sockjs-client";
@@ -307,7 +306,7 @@ function CancelModal({ visible, onClose, onConfirm, motif }) {
           <TouchableOpacity
             style={[
               modalStyles.confirmBtn,
-              { backgroundColor: "#EF4444", alignSelf: "stretch" },
+              { backgroundColor: "#EF4444", alignSelf: "stretch", flex: 0 },
             ]}
             onPress={onConfirm}
             activeOpacity={0.8}
@@ -493,6 +492,22 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
   // ── Bouton retour : on quitte l'écran, la mission continue ──────────────────
   // (bannière « Mission en cours » sur le tableau de bord pour revenir)
   const handleBack = goDashboard;
+
+  // ── Pile propre : [Dashboard, Suivi] ───────────────────────────────────────
+  // La page de négociation est retirée : le retour Android (bouton ou geste)
+  // mène au tableau de bord, jamais à la négociation d'une mission finie.
+  // On garde la route courante (même clé) pour ne pas recréer l'écran.
+  useEffect(() => {
+    const state = navigation.getState();
+    const routes = state?.routes || [];
+    const current = routes[state?.index ?? routes.length - 1];
+    const clean = routes.length === 2 && routes[0].name === "Dashboard";
+    if (!current || clean) return;
+    navigation.reset({
+      index: 1,
+      routes: [{ name: "Dashboard" }, current],
+    });
+  }, [navigation]);
 
   // ── Annulation explicite, avec confirmation et motif ───────────────────────
   const confirmCancel = async (motif) => {
@@ -710,7 +725,7 @@ export default function OrderTrackingPrestataire({ route, navigation }) {
 
   // ── UI ─────────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={["top"]} style={styles.safe}>
       <StatusBar barStyle={c.statusBar} backgroundColor={c.surface} />
 
       {/* ── Modals ── */}
@@ -1257,8 +1272,6 @@ const makeStyles = (c, isDark) =>
     alignItems: "center",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    paddingTop:
-      Platform.OS === "android" ? (StatusBar.currentHeight ?? 0) + 12 : 12,
     backgroundColor: c.surface,
     borderBottomWidth: 1,
     borderBottomColor: c.border,

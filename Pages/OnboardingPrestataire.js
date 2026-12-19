@@ -317,7 +317,7 @@ export default function OnboardingPrestataire({ navigation, route }) {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior="padding"
     >
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.background} />
 

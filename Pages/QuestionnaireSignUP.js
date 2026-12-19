@@ -14,6 +14,7 @@ import {
   StatusBar,
   useWindowDimensions,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -108,6 +109,7 @@ const CinPrefillBanner = ({ colors, isDark }) => {
 const QuestionnaireSignUP = () => {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(1);
   const dispatch = useDispatch();
   const navigation = useNavigation();
@@ -279,7 +281,7 @@ const QuestionnaireSignUP = () => {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior="padding"
       keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
     >
       {/* colors.purple/purpleDark/purpleLight viennent de "shared" dans le thème :
@@ -317,7 +319,7 @@ const QuestionnaireSignUP = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.container}>
+          <View style={[styles.container, { paddingTop: insets.top + 24 }]}>
             {step > 1 && (
               <TouchableOpacity
                 style={styles.backBtn}
@@ -331,7 +333,7 @@ const QuestionnaireSignUP = () => {
             <View style={styles.headerWrap}>
               <View style={styles.logoBadge}>
                 <Image
-                  source={require("../assets/images/SyS_Logo.png")}
+                  source={require("../assets/images/SYS_Logo_white.png")}
                   style={styles.logoIcon}
                 />
               </View>
@@ -438,7 +440,6 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     resizeMode: "contain",
-    tintColor: "#fff",
   },
   logoIconTwo: {
     position: "absolute",

@@ -208,7 +208,7 @@ const DailyGoalModal = ({
   return (
     <Modal visible={visible} transparent animationType="fade">
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior="padding"
         style={styles.overlay}
       >
         <Animated.View

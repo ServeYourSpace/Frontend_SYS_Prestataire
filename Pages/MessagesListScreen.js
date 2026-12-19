@@ -5,13 +5,13 @@ import {
   FlatList,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   StatusBar,
   RefreshControl,
   ActivityIndicator,
   Image,
   Modal,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -143,8 +143,10 @@ export default function MessagesListScreen() {
               ]}
               numberOfLines={1}
             >
-              {chatText(t, item.lastMessageCode, item.lastMessage) ||
-                t("messages.noMessage")}
+              {item.lastMessageType === "IMAGE"
+                ? `📷 ${item.lastMessage || t("messages.photo")}`
+                : chatText(t, item.lastMessageCode, item.lastMessage) ||
+                  t("messages.noMessage")}
             </Text>
             {item.closed && (
               <View
@@ -180,6 +182,7 @@ export default function MessagesListScreen() {
 
   return (
     <SafeAreaView
+      edges={["top"]}
       style={[styles.safeArea, { backgroundColor: colors.background }]}
     >
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.surface} />
@@ -252,7 +255,7 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 18,
     paddingVertical: 14,
-    paddingTop: 30, // espace supplémentaire au-dessus du titre
+    paddingTop: 14, // la zone caméra est déjà gérée par SafeAreaView (edges top)
     borderBottomWidth: 1,
   },
   headerTitle: { fontSize: 28, fontWeight: "900" },

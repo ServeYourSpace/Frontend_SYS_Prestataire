@@ -10,6 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import useAppTheme from "../Features/theme/Useapptheme";
+import AcceptTerms from "./AcceptTerms";
 
 // Ces dégradés restent identiques en clair/sombre : ce sont des accents de
 // marque par type de profil, pas des couleurs de surface/texte.
@@ -29,6 +30,9 @@ const PageThreeQuestionnaire = ({ formData, handleSubmit }) => {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // CGU + confidentialité acceptées (obligatoire pour créer le compte)
+  const [accepted, setAccepted] = useState(false);
+  const [showTermsError, setShowTermsError] = useState(false);
 
   const type = formData.typeUtilisateur || "CLIENT";
   const visuals = PROFILE_VISUALS[type] || PROFILE_VISUALS.CLIENT;
@@ -82,6 +86,10 @@ const PageThreeQuestionnaire = ({ formData, handleSubmit }) => {
 
   const onConfirm = async () => {
     if (isSubmitting) return;
+    if (!accepted) {
+      setShowTermsError(true);
+      return;
+    }
     setIsSubmitting(true);
     try {
       await handleSubmit();
@@ -170,6 +178,8 @@ const PageThreeQuestionnaire = ({ formData, handleSubmit }) => {
           </View>
         </View>
       </Animated.View>
+
+      <AcceptTerms checked={accepted} onChange={setAccepted} error={showTermsError} />
 
       <TouchableOpacity
         style={[

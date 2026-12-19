@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   ScrollView,
   ActivityIndicator,
@@ -12,7 +11,9 @@ import {
   PanResponder,
   Dimensions,
   TextInput,
+  KeyboardAvoidingView,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
@@ -393,7 +394,7 @@ export default function NegotiationPage({ route, navigation }) {
 
   if (isLoading && !detailError) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={["top"]} style={styles.safe}>
         <LoadingScreen />
       </SafeAreaView>
     );
@@ -401,7 +402,7 @@ export default function NegotiationPage({ route, navigation }) {
 
   if (detailError || !detail) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView edges={["top"]} style={styles.safe}>
         <View style={styles.loadWrap}>
           <Ionicons name="wifi-outline" size={48} color={colors.border} />
           <Text style={styles.loadText}>
@@ -419,7 +420,7 @@ export default function NegotiationPage({ route, navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView edges={["top"]} style={styles.safe}>
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.surface} />
 
       {/* ── Header ── */}
@@ -443,6 +444,7 @@ export default function NegotiationPage({ route, navigation }) {
         </View>
       </View>
 
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <Animated.View style={{ flex: 1, opacity: contentOpacity }}>
         <ScrollView
           style={styles.scroll}
@@ -469,6 +471,29 @@ export default function NegotiationPage({ route, navigation }) {
               </Text>
             </View>
           </View>
+
+          {/* ── Urgence et surface (saisies par le client) ── */}
+          {detail.urgent && (
+            <View style={styles.urgentCard}>
+              <View style={styles.urgentHead}>
+                <Ionicons name="flash" size={16} color="#fff" />
+                <Text style={styles.urgentBadgeText}>
+                  {t("negotiationPage.urgent")}
+                </Text>
+              </View>
+              {!!detail.motifUrgence && (
+                <Text style={styles.urgentMotif}>{detail.motifUrgence}</Text>
+              )}
+            </View>
+          )}
+          {detail.surfaceM2 > 0 && (
+            <View style={styles.surfaceCard}>
+              <Ionicons name="home-outline" size={18} color={colors.purple} />
+              <Text style={styles.surfaceText}>
+                {t("negotiationPage.surface", { m2: detail.surfaceM2 })}
+              </Text>
+            </View>
+          )}
 
           {/* ── Sous-services ── */}
           {detail.sousServices?.length > 0 && (
@@ -847,6 +872,7 @@ export default function NegotiationPage({ route, navigation }) {
           </TouchableOpacity>
         </ScrollView>
       </Animated.View>
+      </KeyboardAvoidingView>
 
       {/* Toast */}
       {toast && (
@@ -1023,6 +1049,36 @@ const getStyles = (colors) =>
       shadowOffset: { width: 0, height: 3 },
       elevation: 2,
     },
+    urgentCard: {
+      borderRadius: 18,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: "#E5484D",
+      backgroundColor: "rgba(229,72,77,0.10)",
+    },
+    urgentHead: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      gap: 4,
+      backgroundColor: "#E5484D",
+      borderRadius: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    urgentBadgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+    urgentMotif: { marginTop: 8, fontSize: 14, color: colors.text },
+    surfaceCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      borderRadius: 18,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    surfaceText: { fontSize: 14, fontWeight: "600", color: colors.text },
     sectionTitle: {
       fontSize: 13,
       fontWeight: "700",

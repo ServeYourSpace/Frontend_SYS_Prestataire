@@ -5,9 +5,9 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   StatusBar,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
@@ -32,6 +32,7 @@ const LanguageScreen = () => {
 
   return (
     <SafeAreaView
+      edges={["top"]}
       style={[styles.screen, { backgroundColor: colors.background }]}
     >
       <StatusBar barStyle={colors.statusBar} backgroundColor={colors.surface} />

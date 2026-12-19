@@ -19,6 +19,7 @@ import { Feather, Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useSelector, useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { ticketsNonLus } from "../utils/support";
 import { fetchUser, logoutUser } from "../Features/user/userSlice";
 import ThemeSettingRow from "../Components/Themesettingrow";
 import useAppTheme from "../Features/theme/Useapptheme";
@@ -26,7 +27,7 @@ import { getUserImageUri } from "../utils/userImage";
 import { oublierTour, cleTourPrestataire } from "../Components/tour/GuidedTour";
 
 // Pages légales publiques (site vitrine) : exigées par les stores.
-const LEGAL_URL = "https://serve-your-space.vercel.app";
+import { LEGAL_URL } from "../utils/legal";
 
 // ─── Ligne de réglage réutilisable ──────────────────────────────────────
 const SettingRow = ({
@@ -119,11 +120,12 @@ const SettingsScreen = () => {
   const { colors, isDark } = useAppTheme(); // 👈 le thème courant, se met à jour tout seul
 
   const { user, userInfos, isLoading } = useSelector((state) => state.user);
-  const [notifOn, setNotifOn] = React.useState(true);
-  const [locationOn, setLocationOn] = React.useState(true);
+
+  const [supportNonLus, setSupportNonLus] = React.useState(0);
 
   useFocusEffect(
     useCallback(() => {
+      ticketsNonLus().then(setSupportNonLus);
       dispatch(fetchUser());
     }, [dispatch]),
   );
@@ -201,7 +203,11 @@ const SettingsScreen = () => {
                   </Text>
                 </View>
               )}
-              <TouchableOpacity style={styles.editBadge} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={styles.editBadge}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate("EditProfile")}
+              >
                 <Feather name="camera" size={13} color={colors.purpleDark} />
               </TouchableOpacity>
             </View>
@@ -238,22 +244,6 @@ const SettingsScreen = () => {
             label={t("settings.password")}
             subLabel={t("settings.passwordSub")}
             onPress={() => navigation.navigate("ChangePassword")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={<Feather name="shield" size={18} color={colors.purpleDark} />}
-            label={t("settings.security")}
-            subLabel={t("settings.securitySub")}
-            onPress={() => navigation.navigate("Security")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={
-              <Feather name="credit-card" size={18} color={colors.purpleDark} />
-            }
-            label={t("settings.payments")}
-            subLabel={t("settings.paymentsSub")}
-            onPress={() => navigation.navigate("Payments")}
             isLast
           />
         </View>
@@ -266,9 +256,7 @@ const SettingsScreen = () => {
             icon={<Feather name="bell" size={18} color={colors.purpleDark} />}
             label={t("settings.notifications")}
             subLabel={t("settings.notificationsSub")}
-            type="switch"
-            value={notifOn}
-            onPress={(v) => setNotifOn(v)}
+            onPress={() => Linking.openSettings()}
           />
           <SettingRow
             colors={colors}
@@ -285,9 +273,7 @@ const SettingsScreen = () => {
             }
             label={t("settings.location")}
             subLabel={t("settings.locationSub")}
-            type="switch"
-            value={locationOn}
-            onPress={(v) => setLocationOn(v)}
+            onPress={() => Linking.openSettings()}
             isLast
           />
         </View>
@@ -298,14 +284,6 @@ const SettingsScreen = () => {
         {/* 🔥 SUPPORT */}
         <SectionTitle colors={colors}>{t("settings.support")}</SectionTitle>
         <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <SettingRow
-            colors={colors}
-            icon={
-              <Feather name="help-circle" size={18} color={colors.purpleDark} />
-            }
-            label={t("settings.faq")}
-            onPress={() => navigation.navigate("FAQ")}
-          />
           <SettingRow
             colors={colors}
             icon={<Feather name="compass" size={18} color={colors.purpleDark} />}
@@ -327,21 +305,20 @@ const SettingsScreen = () => {
               />
             }
             label={t("settings.feedback")}
-            onPress={() => navigation.navigate("Feedback")}
+            onPress={() =>
+              navigation.navigate("SupportNewTicket", { categorie: "APPLICATION" })
+            }
           />
           <SettingRow
             colors={colors}
-            icon={<Ionicons name="logo-whatsapp" size={18} color="#25D366" />}
-            iconBg="#E7F9EE"
+            icon={<Ionicons name="headset-outline" size={18} color={colors.purple} />}
             label={t("settings.contactSupport")}
-            subLabel={t("settings.contactSupportSub")}
-            onPress={() => console.log("open whatsapp")}
-          />
-          <SettingRow
-            colors={colors}
-            icon={<Feather name="star" size={18} color={colors.purpleDark} />}
-            label={t("settings.rateApp")}
-            onPress={() => console.log("rate app")}
+            subLabel={
+              supportNonLus > 0
+                ? t("support.unreadCount", { count: supportNonLus })
+                : t("settings.contactSupportSub")
+            }
+            onPress={() => navigation.navigate("SupportTickets")}
             isLast
           />
         </View>
