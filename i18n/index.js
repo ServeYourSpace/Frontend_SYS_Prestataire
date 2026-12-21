@@ -14,17 +14,25 @@ const resources = {
   ar: { translation: ar },
 };
 
+export const SUPPORTED_LANGUAGES = ["fr", "en", "ar"];
+
 const initI18n = async () => {
   let savedLanguage = await AsyncStorage.getItem("appLanguage");
 
   if (!savedLanguage) {
     savedLanguage = Localization.getLocales()[0]?.languageCode || "fr";
   }
+  // Téléphone dans une autre langue (allemand, espagnol…) : on retombe sur
+  // le français, sinon i18n.language vaut "de" et le calendrier plante.
+  if (!SUPPORTED_LANGUAGES.includes(savedLanguage)) {
+    savedLanguage = "fr";
+  }
 
   await i18n.use(initReactI18next).init({
     resources,
     lng: savedLanguage,
     fallbackLng: "fr",
+    supportedLngs: SUPPORTED_LANGUAGES,
     compatibilityJSON: "v3",
     interpolation: { escapeValue: false },
   });

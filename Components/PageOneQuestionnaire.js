@@ -82,7 +82,10 @@ const PageOneQuestionnaire = ({ formData, setFormData, setStep }) => {
   const [visibleMonth, setVisibleMonth] = useState(initialDate || maxDate);
 
   useEffect(() => {
-    LocaleConfig.defaultLocale = i18n.language;
+    // Une locale absente de LocaleConfig fait planter <Calendar> ("dayNamesShort").
+    LocaleConfig.defaultLocale = LocaleConfig.locales[i18n.language]
+      ? i18n.language
+      : "fr";
   }, [i18n.language]);
 
   const formatDisplayDate = (dateString) => {
