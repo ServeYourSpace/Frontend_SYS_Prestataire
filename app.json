@@ -99,6 +99,14 @@
             "backgroundColor": "#5E17EB"
           }
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# Room / WorkManager (utilise par expo-notifications) : R8 strict (AGP 9) supprimait WorkDatabase_Impl -> crash au lancement\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keep class androidx.work.** { *; }\n-keep class androidx.room.** { *; }\n-keep class * extends androidx.work.ListenableWorker { public <init>(android.content.Context, androidx.work.WorkerParameters); }\n-keep class * implements androidx.startup.Initializer { <init>(); }"
+          }
+        }
       ]
     ],
     "extra": {
