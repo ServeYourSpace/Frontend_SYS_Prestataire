@@ -23,6 +23,9 @@ export default function SplashVideoScreen({ navigation }) {
     (p) => {
       p.loop = false;
       p.muted = true;
+      // Ne jamais couper la musique de l'utilisateur (Spotify, YouTube…) :
+      // l'intro n'a pas de son, elle se mélange aux autres sons du téléphone.
+      p.audioMixingMode = "mixWithOthers";
       try {
         p.play();
       } catch (e) {
