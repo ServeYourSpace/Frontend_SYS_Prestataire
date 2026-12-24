@@ -969,7 +969,7 @@
       "title": "Lecture automatique de votre CIN",
       "body": "Pour vérifier votre identité, la photo de votre carte nationale est lue par une intelligence artificielle.",
       "what": "Données envoyées : la photo recto (et verso) de votre CIN.",
-      "who": "Destinataire : Google (Gemini), uniquement pour lire la carte.",
+      "who": "Destinataire : Groq, Inc. (fournisseur du modèle d'IA), uniquement pour lire la carte.",
       "why": "But : remplir vos informations et vérifier l'identité des prestataires pour la sécurité des clients."
     },
     "cinDeclined": "Sans votre accord, la carte ne peut pas être lue automatiquement. Contactez-nous à serveyourspace@gmail.com pour une vérification manuelle."
