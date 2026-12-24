@@ -1,21 +1,52 @@
-import React, { useEffect, useRef } from "react";
-import { View, StyleSheet } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { View, StyleSheet, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { tokenExpire, viderSession } from "../utils/session";
 
+// La vidéo dure ~4 s. Quoi qu'il arrive (vidéo qui ne démarre pas, qui
+// reste figée, événement "playToEnd" jamais reçu), on passe à la suite
+// au bout de ce délai.
+const DELAI_MAX_MS = 5500;
+
 export default function SplashVideoScreen({ navigation }) {
-  // useRef : la valeur reste à jour dans le listener sans le recréer
+  // useRef : la valeur reste à jour dans les listeners sans les recréer
   const nextScreen = useRef("Home");
   const hasNavigated = useRef(false);
+  // Une fois l'intro finie, on retire la VideoView de l'écran AVANT de
+  // naviguer : sur Android une surface vidéo peut sinon rester affichée
+  // (image figée) par-dessus l'écran suivant.
+  const [finished, setFinished] = useState(false);
 
   const player = useVideoPlayer(
     require("../assets/videos/SeveYourSpaceGIF.mp4"),
     (p) => {
       p.loop = false;
-      p.play();
+      p.muted = true;
+      try {
+        p.play();
+      } catch (e) {
+        console.log("intro: lecture impossible", e?.message || e);
+      }
     },
   );
+
+  const goNext = useCallback(() => {
+    if (hasNavigated.current) return;
+    hasNavigated.current = true;
+    try {
+      player.pause();
+    } catch (e) {
+      // lecteur déjà libéré : rien à faire
+    }
+    setFinished(true);
+  }, [player]);
+
+  // Navigation une fois la VideoView retirée de l'écran
+  useEffect(() => {
+    if (!finished) return;
+    navigation.replace(nextScreen.current);
+  }, [finished, navigation]);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -41,37 +72,41 @@ export default function SplashVideoScreen({ navigation }) {
   }, []);
 
   useEffect(() => {
-    const goNext = () => {
-      if (hasNavigated.current) return;
-      hasNavigated.current = true;
-      navigation.replace(nextScreen.current);
-    };
+    const subs = [];
+    try {
+      subs.push(player.addListener("playToEnd", goNext));
+      // Si la vidéo ne peut pas se lire, on ne bloque pas l'app
+      subs.push(
+        player.addListener("statusChange", ({ status }) => {
+          if (status === "error") goNext();
+        }),
+      );
+    } catch (e) {
+      console.log("intro: écoute du lecteur impossible", e?.message || e);
+    }
 
-    const endSub = player.addListener("playToEnd", goNext);
-    // Sécurité : si la vidéo ne peut pas se lire, on ne bloque pas l'app
-    const statusSub = player.addListener("statusChange", ({ status }) => {
-      if (status === "error") goNext();
-    });
-
-    // Filet de sécurité : la vidéo dure ~4 s ; si "playToEnd" n'arrive pas
-    // (certains appareils / builds), on passe quand même à la suite.
-    const timer = setTimeout(goNext, 6000);
+    const timer = setTimeout(goNext, DELAI_MAX_MS);
 
     return () => {
-      endSub.remove();
-      statusSub.remove();
+      subs.forEach((s) => s?.remove?.());
       clearTimeout(timer);
     };
-  }, [player, navigation]);
+  }, [player, goNext]);
 
   return (
     <View style={styles.container}>
-      <VideoView
-        player={player}
-        style={styles.video}
-        contentFit="cover"
-        nativeControls={false}
-      />
+      {!finished && (
+        <VideoView
+          player={player}
+          style={styles.video}
+          contentFit="cover"
+          nativeControls={false}
+          // TextureView : la vidéo fait partie de l'écran comme une image et
+          // disparaît bien quand on le quitte (la SurfaceView par défaut peut
+          // rester figée par-dessus sur certains Android en build release).
+          surfaceType={Platform.OS === "android" ? "textureView" : undefined}
+        />
+      )}
     </View>
   );
 }
@@ -79,7 +114,7 @@ export default function SplashVideoScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#000",
+    backgroundColor: "#5E17EB",
   },
   video: {
     flex: 1,
