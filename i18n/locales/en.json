@@ -969,7 +969,7 @@
       "title": "Automatic reading of your ID card",
       "body": "To verify your identity, the photo of your national ID card is read by an artificial intelligence.",
       "what": "Data sent: the front (and back) photo of your ID card.",
-      "who": "Recipient: Google (Gemini), only to read the card.",
+      "who": "Recipient: Groq, Inc. (AI model provider), only to read the card.",
       "why": "Purpose: fill in your details and verify providers' identity for customers' safety."
     },
     "cinDeclined": "Without your consent, the card cannot be read automatically. Contact us at serveyourspace@gmail.com for a manual check."

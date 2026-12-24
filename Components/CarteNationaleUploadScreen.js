@@ -168,7 +168,7 @@ const CarteNationaleUploadScreen = () => {
 
   const [rectoUri, setRectoUri] = useState(null);
   const [versoUri, setVersoUri] = useState(null);
-  // Accord avant d'envoyer la CIN à Google Gemini (App Store 5.1.2(i))
+  // Accord avant d'envoyer la CIN à Groq (App Store 5.1.2(i))
   const [showConsent, setShowConsent] = useState(false);
 
   const isAccepted = carte?.valide === true && carte?.statut === "ACCEPTED";

@@ -7,7 +7,7 @@ import { LEGAL_URL } from "../utils/legal";
 
 /**
  * Demande l'accord avant d'envoyer des données à une IA tierce.
- * feature : "servibot" (Groq) ou "cin" (Google Gemini).
+ * feature : "servibot" (Groq) ou "cin" (Groq).
  * onAccept / onDecline : réponse de l'utilisateur (à enregistrer avec utils/aiConsent).
  */
 export default function AiConsentModal({ visible, feature, onAccept, onDecline }) {
