@@ -1,55 +1,59 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import React, { useEffect, useRef } from "react";
+import {
+  View,
+  Image,
+  Animated,
+  Easing,
+  StyleSheet,
+  useWindowDimensions,
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useVideoPlayer, VideoView } from "expo-video";
 import { tokenExpire, viderSession } from "../utils/session";
 
-// La vidéo dure ~4 s. Quoi qu'il arrive (vidéo qui ne démarre pas, qui
-// reste figée, événement "playToEnd" jamais reçu), on passe à la suite
-// au bout de ce délai.
-const DELAI_MAX_MS = 5500;
+/**
+ * Intro animée « S » -> « SERVE YOUR SPACE ».
+ *
+ * Avant : une vidéo MP4 lue avec expo-video. Dans l'APK release elle restait
+ * figée sur la 1re image (OK dans Expo Go), et le lecteur pouvait couper la
+ * musique de l'utilisateur. On rejoue maintenant la même animation en
+ * React Native pur (images découpées dans la vidéo + Animated) : pas de
+ * lecteur vidéo, pas de son, rien qui puisse rester bloqué.
+ *
+ * Les positions sont celles de la vidéo d'origine (1080 x 1920), mises à
+ * l'échelle de l'écran comme un "cover".
+ */
+
+const VIDEO_W = 1080;
+const VIDEO_H = 1920;
+const BG = "#5E15EA"; // violet de la vidéo
+
+// Découpes (en pixels de la vidéo) : x, y, largeur, hauteur
+const PARTS = {
+  s: { src: require("../assets/intro/s.png"), x: 338, y: 752, w: 86, h: 112 },
+  erve: { src: require("../assets/intro/erve.png"), x: 424, y: 752, w: 314, h: 112 },
+  your: { src: require("../assets/intro/your.png"), x: 334, y: 866, w: 408, h: 110 },
+  space: { src: require("../assets/intro/space.png"), x: 334, y: 978, w: 408, h: 112 },
+};
+// Au début le « S » est centré, puis il glisse à sa place dans « SERVE »
+const S_DEPART = 164;
+
+const DUREE_TOTALE_MS = 4000;
 
 export default function SplashVideoScreen({ navigation }) {
-  // useRef : la valeur reste à jour dans les listeners sans les recréer
   const nextScreen = useRef("Home");
   const hasNavigated = useRef(false);
-  // Une fois l'intro finie, on retire la VideoView de l'écran AVANT de
-  // naviguer : sur Android une surface vidéo peut sinon rester affichée
-  // (image figée) par-dessus l'écran suivant.
-  const [finished, setFinished] = useState(false);
+  const { width: W, height: H } = useWindowDimensions();
 
-  const player = useVideoPlayer(
-    require("../assets/videos/SeveYourSpaceGIF.mp4"),
-    (p) => {
-      p.loop = false;
-      p.muted = true;
-      // Ne jamais couper la musique de l'utilisateur (Spotify, YouTube…) :
-      // l'intro n'a pas de son, elle se mélange aux autres sons du téléphone.
-      p.audioMixingMode = "mixWithOthers";
-      try {
-        p.play();
-      } catch (e) {
-        console.log("intro: lecture impossible", e?.message || e);
-      }
-    },
-  );
+  const k = Math.max(W / VIDEO_W, H / VIDEO_H);
+  const stageLeft = (W - VIDEO_W * k) / 2;
+  const stageTop = (H - VIDEO_H * k) / 2;
 
-  const goNext = useCallback(() => {
-    if (hasNavigated.current) return;
-    hasNavigated.current = true;
-    try {
-      player.pause();
-    } catch (e) {
-      // lecteur déjà libéré : rien à faire
-    }
-    setFinished(true);
-  }, [player]);
-
-  // Navigation une fois la VideoView retirée de l'écran
-  useEffect(() => {
-    if (!finished) return;
-    navigation.replace(nextScreen.current);
-  }, [finished, navigation]);
+  const sX = useRef(new Animated.Value(S_DEPART * k)).current;
+  const reveal = {
+    erve: useRef(new Animated.Value(0)).current,
+    your: useRef(new Animated.Value(0)).current,
+    space: useRef(new Animated.Value(0)).current,
+  };
 
   useEffect(() => {
     const checkUser = async () => {
@@ -70,46 +74,92 @@ export default function SplashVideoScreen({ navigation }) {
         nextScreen.current = "Home";
       }
     };
-
     checkUser();
   }, []);
 
   useEffect(() => {
-    const subs = [];
-    try {
-      subs.push(player.addListener("playToEnd", goNext));
-      // Si la vidéo ne peut pas se lire, on ne bloque pas l'app
-      subs.push(
-        player.addListener("statusChange", ({ status }) => {
-          if (status === "error") goNext();
-        }),
-      );
-    } catch (e) {
-      console.log("intro: écoute du lecteur impossible", e?.message || e);
-    }
+    const apparition = (v, duration) =>
+      Animated.timing(v, {
+        toValue: 1,
+        duration,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      });
 
-    const timer = setTimeout(goNext, DELAI_MAX_MS);
+    const anim = Animated.sequence([
+      Animated.delay(1200),
+      Animated.parallel([
+        Animated.timing(sX, {
+          toValue: 0,
+          duration: 450,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.sequence([Animated.delay(150), apparition(reveal.erve, 600)]),
+        Animated.sequence([Animated.delay(550), apparition(reveal.your, 600)]),
+        Animated.sequence([Animated.delay(950), apparition(reveal.space, 700)]),
+      ]),
+    ]);
+    anim.start();
+
+    const goNext = () => {
+      if (hasNavigated.current) return;
+      hasNavigated.current = true;
+      navigation.replace(nextScreen.current);
+    };
+    const timer = setTimeout(goNext, DUREE_TOTALE_MS);
 
     return () => {
-      subs.forEach((s) => s?.remove?.());
+      anim.stop();
       clearTimeout(timer);
     };
-  }, [player, goNext]);
+  }, [navigation]);
+
+  const place = (p) => ({
+    position: "absolute",
+    left: stageLeft + p.x * k,
+    top: stageTop + p.y * k,
+    width: p.w * k,
+    height: p.h * k,
+  });
+
+  // Une ligne de texte qui apparaît de gauche à droite : un cache violet
+  // glisse vers la droite et découvre les lettres (comme dans la vidéo).
+  const ligne = (part, value) => {
+    const w = part.w * k;
+    return (
+      <View style={[place(part), styles.clip]}>
+        <Animated.Image
+          source={part.src}
+          style={[
+            styles.img,
+            { opacity: value.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1] }) },
+          ]}
+          fadeDuration={0}
+        />
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            styles.cache,
+            {
+              transform: [
+                { translateX: value.interpolate({ inputRange: [0, 1], outputRange: [0, w] }) },
+              ],
+            },
+          ]}
+        />
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
-      {!finished && (
-        <VideoView
-          player={player}
-          style={styles.video}
-          contentFit="cover"
-          nativeControls={false}
-          // TextureView : la vidéo fait partie de l'écran comme une image et
-          // disparaît bien quand on le quitte (la SurfaceView par défaut peut
-          // rester figée par-dessus sur certains Android en build release).
-          surfaceType={Platform.OS === "android" ? "textureView" : undefined}
-        />
-      )}
+      {ligne(PARTS.erve, reveal.erve)}
+      {ligne(PARTS.your, reveal.your)}
+      {ligne(PARTS.space, reveal.space)}
+      <Animated.View style={[place(PARTS.s), { transform: [{ translateX: sX }] }]}>
+        <Image source={PARTS.s.src} style={styles.img} fadeDuration={0} />
+      </Animated.View>
     </View>
   );
 }
@@ -117,9 +167,17 @@ export default function SplashVideoScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#5E17EB",
+    backgroundColor: BG,
   },
-  video: {
-    flex: 1,
+  clip: {
+    overflow: "hidden",
+  },
+  img: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "contain",
+  },
+  cache: {
+    backgroundColor: BG,
   },
 });
