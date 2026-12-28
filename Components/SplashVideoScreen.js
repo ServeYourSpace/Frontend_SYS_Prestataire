@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import {
   View,
-  Image,
   Animated,
   Easing,
   StyleSheet,
@@ -9,50 +8,50 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { tokenExpire, viderSession } from "../utils/session";
+import { FRAMES, FRAME_COUNT } from "../assets/intro/frames";
 
 /**
- * Intro animée « S » -> « SERVE YOUR SPACE ».
+ * Intro « S » -> « SERVE YOUR SPACE ».
  *
- * Avant : une vidéo MP4 lue avec expo-video. Dans l'APK release elle restait
- * figée sur la 1re image (OK dans Expo Go), et le lecteur pouvait couper la
- * musique de l'utilisateur. On rejoue maintenant la même animation en
- * React Native pur (images découpées dans la vidéo + Animated) : pas de
- * lecteur vidéo, pas de son, rien qui puisse rester bloqué.
+ * C'est la vraie vidéo d'intro, rejouée image par image : les images sont
+ * découpées dans la vidéo (autour du logo, fond transparent) et une seule
+ * est visible à la fois. Pas de lecteur vidéo : dans l'APK release,
+ * expo-video restait figé sur la 1re image et pouvait couper la musique de
+ * l'utilisateur. Ici rien ne peut se figer et il n'y a aucun son.
  *
- * Les positions sont celles de la vidéo d'origine (1080 x 1920), mises à
+ * Positions en pixels de la vidéo d'origine (1080 x 1920), mises à
  * l'échelle de l'écran comme un "cover".
  */
 
 const VIDEO_W = 1080;
 const VIDEO_H = 1920;
+const FPS = 30;
 const BG = "#5E15EA"; // violet de la vidéo
 
-// Découpes (en pixels de la vidéo) : x, y, largeur, hauteur
-const PARTS = {
-  s: { src: require("../assets/intro/s.png"), x: 338, y: 752, w: 86, h: 112 },
-  erve: { src: require("../assets/intro/erve.png"), x: 424, y: 752, w: 314, h: 112 },
-  your: { src: require("../assets/intro/your.png"), x: 334, y: 866, w: 408, h: 110 },
-  space: { src: require("../assets/intro/space.png"), x: 334, y: 978, w: 408, h: 112 },
-};
-// Au début le « S » est centré, puis il glisse à sa place dans « SERVE »
-const S_DEPART = 164;
+// Zone découpée dans la vidéo (là où le logo s'anime)
+const ZONE = { x: 328, y: 748, w: 420, h: 350 };
 
-const DUREE_TOTALE_MS = 4000;
+const DUREE_MS = Math.round((FRAME_COUNT / FPS) * 1000);
+// Si les images tardent à se charger, on démarre quand même
+const ATTENTE_CHARGEMENT_MAX_MS = 1200;
 
 export default function SplashVideoScreen({ navigation }) {
   const nextScreen = useRef("Home");
   const hasNavigated = useRef(false);
+  const started = useRef(false);
+  const loaded = useRef(0);
   const { width: W, height: H } = useWindowDimensions();
 
-  const k = Math.max(W / VIDEO_W, H / VIDEO_H);
-  const stageLeft = (W - VIDEO_W * k) / 2;
-  const stageTop = (H - VIDEO_H * k) / 2;
+  // Numéro de l'image vidéo en cours (0 -> FRAME_COUNT)
+  const progress = useRef(new Animated.Value(0)).current;
 
-  const sX = useRef(new Animated.Value(S_DEPART * k)).current;
-  const reveal = {
-    erve: useRef(new Animated.Value(0)).current,
-    your: useRef(new Animated.Value(0)).current,
-    space: useRef(new Animated.Value(0)).current,
+  const k = Math.max(W / VIDEO_W, H / VIDEO_H);
+  const zoneStyle = {
+    position: "absolute",
+    left: (W - VIDEO_W * k) / 2 + ZONE.x * k,
+    top: (H - VIDEO_H * k) / 2 + ZONE.y * k,
+    width: ZONE.w * k,
+    height: ZONE.h * k,
   };
 
   useEffect(() => {
@@ -77,89 +76,71 @@ export default function SplashVideoScreen({ navigation }) {
     checkUser();
   }, []);
 
+  const goNext = () => {
+    if (hasNavigated.current) return;
+    hasNavigated.current = true;
+    navigation.replace(nextScreen.current);
+  };
+
+  const start = () => {
+    if (started.current) return;
+    started.current = true;
+    Animated.timing(progress, {
+      toValue: FRAME_COUNT,
+      duration: DUREE_MS,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    }).start(() => goNext());
+  };
+
   useEffect(() => {
-    const apparition = (v, duration) =>
-      Animated.timing(v, {
-        toValue: 1,
-        duration,
-        easing: Easing.linear,
-        useNativeDriver: true,
-      });
-
-    const anim = Animated.sequence([
-      Animated.delay(1200),
-      Animated.parallel([
-        Animated.timing(sX, {
-          toValue: 0,
-          duration: 450,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.sequence([Animated.delay(150), apparition(reveal.erve, 600)]),
-        Animated.sequence([Animated.delay(550), apparition(reveal.your, 600)]),
-        Animated.sequence([Animated.delay(950), apparition(reveal.space, 700)]),
-      ]),
-    ]);
-    anim.start();
-
-    const goNext = () => {
-      if (hasNavigated.current) return;
-      hasNavigated.current = true;
-      navigation.replace(nextScreen.current);
-    };
-    const timer = setTimeout(goNext, DUREE_TOTALE_MS);
-
+    const attente = setTimeout(start, ATTENTE_CHARGEMENT_MAX_MS);
+    // Filet de sécurité : on ne reste jamais bloqué sur l'intro
+    const secours = setTimeout(goNext, ATTENTE_CHARGEMENT_MAX_MS + DUREE_MS + 1500);
     return () => {
-      anim.stop();
-      clearTimeout(timer);
+      clearTimeout(attente);
+      clearTimeout(secours);
+      progress.stopAnimation();
     };
-  }, [navigation]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const place = (p) => ({
-    position: "absolute",
-    left: stageLeft + p.x * k,
-    top: stageTop + p.y * k,
-    width: p.w * k,
-    height: p.h * k,
-  });
-
-  // Une ligne de texte qui apparaît de gauche à droite : un cache violet
-  // glisse vers la droite et découvre les lettres (comme dans la vidéo).
-  const ligne = (part, value) => {
-    const w = part.w * k;
-    return (
-      <View style={[place(part), styles.clip]}>
-        <Animated.Image
-          source={part.src}
-          style={[
-            styles.img,
-            { opacity: value.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 1, 1] }) },
-          ]}
-          fadeDuration={0}
-        />
-        <Animated.View
-          style={[
-            StyleSheet.absoluteFill,
-            styles.cache,
-            {
-              transform: [
-                { translateX: value.interpolate({ inputRange: [0, 1], outputRange: [0, w] }) },
-              ],
-            },
-          ]}
-        />
-      </View>
-    );
+  const onLoad = () => {
+    loaded.current += 1;
+    if (loaded.current >= FRAMES.length) start();
   };
 
   return (
     <View style={styles.container}>
-      {ligne(PARTS.erve, reveal.erve)}
-      {ligne(PARTS.your, reveal.your)}
-      {ligne(PARTS.space, reveal.space)}
-      <Animated.View style={[place(PARTS.s), { transform: [{ translateX: sX }] }]}>
-        <Image source={PARTS.s.src} style={styles.img} fadeDuration={0} />
-      </Animated.View>
+      <View style={zoneStyle}>
+        {FRAMES.map((f, i) => {
+          const debut = f.start;
+          const fin = i + 1 < FRAMES.length ? FRAMES[i + 1].start : FRAME_COUNT + 1;
+          // Visible seulement entre son début et le début de l'image suivante
+          const opacity =
+            i === 0
+              ? progress.interpolate({
+                  inputRange: [fin - 0.001, fin],
+                  outputRange: [1, 0],
+                  extrapolate: "clamp",
+                })
+              : progress.interpolate({
+                  inputRange: [debut - 0.001, debut, fin - 0.001, fin],
+                  outputRange: [0, 1, 1, 0],
+                  extrapolate: "clamp",
+                });
+          return (
+            <Animated.Image
+              key={debut}
+              source={f.src}
+              onLoad={onLoad}
+              onError={onLoad}
+              fadeDuration={0}
+              style={[styles.frame, { opacity }]}
+            />
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -169,15 +150,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: BG,
   },
-  clip: {
-    overflow: "hidden",
-  },
-  img: {
+  frame: {
+    ...StyleSheet.absoluteFillObject,
     width: "100%",
     height: "100%",
-    resizeMode: "contain",
-  },
-  cache: {
-    backgroundColor: BG,
+    resizeMode: "stretch",
   },
 });
