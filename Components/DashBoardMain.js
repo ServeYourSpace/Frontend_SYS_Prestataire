@@ -10,6 +10,7 @@ import {
   StatusBar,
   Alert,
   Linking,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -325,6 +326,13 @@ const DashBoardMain = ({ onSeeMore }) => {
         </View>
       </View>
 
+      {/* Tout ce qui suit le header défile : avec un nom long ou un petit
+          écran, les cartes du bas ne passent plus sous la barre d'onglets. */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
       {/* Mission acceptée en cours : on y revient d'ici */}
       <MissionEnCoursBanner trackingRoute="OrderTrackingPrestataire" />
 
@@ -336,15 +344,23 @@ const DashBoardMain = ({ onSeeMore }) => {
       <View style={styles.body}>
         <View style={styles.greeting}>
           <View style={styles.greetingTextWrap}>
-            <Text style={[styles.greetingTitle, { color: colors.text }]}>
+            <Text
+              style={[styles.greetingTitle, { color: colors.text }]}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+            >
               {t("dashboard.greetingName", { nom: userInfos?.nom })}
             </Text>
-            <Text style={[styles.greetingSub, { color: colors.textSecondary }]}>
+            <Text
+              style={[styles.greetingSub, { color: colors.textSecondary }]}
+              numberOfLines={2}
+            >
               {t("dashboard.greetingSubtitle")}
             </Text>
           </View>
 
-          <TourTarget id="solde">
+          <TourTarget id="solde" style={styles.soldeWrap}>
           <SoldeBadge
             montant={solde}
             loading={soldeLoading}
@@ -379,6 +395,7 @@ const DashBoardMain = ({ onSeeMore }) => {
           loading={loading}
         />
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -393,6 +410,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   logo: { width: 60, height: 60, resizeMode: "contain" },
+  scroll: { flex: 1 },
+  // flexGrow : sur un grand écran le contenu remplit toujours la page
+  // (les cartes du bas gardent leur hauteur), sinon ça défile.
+  scrollContent: { flexGrow: 1 },
   body: { flex: 1 },
   avatar: {
     width: 40,
@@ -410,7 +431,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 8,
   },
-  greetingTextWrap: { flexShrink: 1 },
+  greetingTextWrap: { flex: 1, marginRight: 10 },
+  // La carte crédit ne mange plus toute la largeur : le nom garde de la place.
+  soldeWrap: { maxWidth: "62%", flexShrink: 1 },
   greetingTitle: { fontSize: 20, fontWeight: "bold" },
   greetingSub: { fontSize: 12 },
   sidebarOverlay: {

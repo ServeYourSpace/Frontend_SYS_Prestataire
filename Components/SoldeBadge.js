@@ -85,6 +85,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 3,
     alignSelf: "flex-start",
+    flexShrink: 1,
   },
   iconCircle: {
     width: 26,
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 8,
   },
-  textWrap: { flexShrink: 0 },
+  textWrap: { flexShrink: 1 },
   label: {
     fontSize: 10,
     fontWeight: "600",
