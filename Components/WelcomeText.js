@@ -9,10 +9,9 @@ const WelcomeText = () => {
     <View style={styles.container}>
       <Text style={styles.welcomeText}>{t("welcome.greeting")}</Text>
       <Text style={styles.appName}>
-        <Text style={styles.underline}>S</Text>ervi
-        <Text style={styles.appName}>
-          <Text style={styles.underline}>G</Text>o
-        </Text>
+        <Text style={styles.underline}>S</Text>erve
+        <Text style={styles.underline}>Y</Text>our
+        <Text style={styles.underline}>S</Text>pace
       </Text>
 
       <Text style={styles.description}>{t("welcome.description")}</Text>
