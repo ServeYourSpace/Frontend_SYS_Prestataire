@@ -33,13 +33,17 @@ export const viderSession = async () => {
   }
 };
 
-/** Appelé par l'intercepteur axios sur un 401. Une seule fois, même si 10 requêtes échouent. */
-export const expireSession = async () => {
+/**
+ * Appelé par l'intercepteur axios sur un 401 (raison "expiree"), ou quand le
+ * compte est banni (403 ACCOUNT_BANNED ou message BANNI sur le WebSocket).
+ * Une seule fois, même si 10 requêtes échouent.
+ */
+export const expireSession = async (raison = "expiree") => {
   if (enCours) return;
   enCours = true;
   await viderSession();
   try {
-    handler?.();
+    handler?.(raison);
   } finally {
     setTimeout(() => {
       enCours = false;
@@ -56,6 +60,14 @@ export const estErreurSession = (error) => {
   const urlAppel = error?.config?.url || "";
   if (ROUTES_AUTH.test(urlAppel)) return false;
   // Seulement si la requête portait un token : sinon c'est un écran public.
+  const auth = error?.config?.headers?.Authorization || error?.config?.headers?.authorization;
+  return !!auth;
+};
+
+/** 403 ACCOUNT_BANNED sur une requête authentifiée : le compte vient d'être banni. */
+export const estCompteBanni = (error) => {
+  if (error?.response?.status !== 403) return false;
+  if (error?.response?.data?.code !== "ACCOUNT_BANNED") return false;
   const auth = error?.config?.headers?.Authorization || error?.config?.headers?.authorization;
   return !!auth;
 };

@@ -76,6 +76,7 @@ import {
   showPopup,
 } from "../Features/notifications/notificationSlice";
 import { url } from "../utils/axios";
+import { expireSession } from "../utils/session";
 import { navigate } from "./RootNavigation";
 
 export default function GlobalSocketProvider({ children }) {
@@ -150,6 +151,11 @@ export default function GlobalSocketProvider({ children }) {
           // ✅ FIX 2 : comparer en string pour éviter les problèmes de type
           // (PropositionStatus enum Java sérialisé peut varier)
           const statut = String(data.statut).toUpperCase();
+          // Compte banni par un admin : déconnexion immédiate, retour au login.
+          if (statut === "BANNI") {
+            expireSession("banni");
+            return;
+          }
           if (statut !== "ACCEPTEE") {
             //console.log("⏭️ Statut ignoré (pas ACCEPTEE) :", statut);
             return;
