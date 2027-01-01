@@ -1007,7 +1007,9 @@
   },
   "session": {
     "expiredTitle": "Session expired",
-    "expiredText": "For your security, please log in again."
+    "expiredText": "For your security, please log in again.",
+    "bannedTitle": "Account suspended",
+    "bannedText": "Your account has been suspended. Contact support if you think this is a mistake."
   },
   "cinStatus": {
     "accepted": "Verification successful",

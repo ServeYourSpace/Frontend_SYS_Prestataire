@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { API_URL } from "./config";
 import i18n from "../i18n";
-import { estErreurSession, expireSession, tokenExpire } from "./session";
+import { estCompteBanni, estErreurSession, expireSession, tokenExpire } from "./session";
 
 // URL de la gateway : EXPO_PUBLIC_API_URL (.env pour le build, .env.local sur ton PC)
 export const url = API_URL;
@@ -51,6 +51,13 @@ customFetch.interceptors.response.use(
   (error) => {
     // Déjà traité par l'intercepteur de requête (token expiré).
     if (error?.isSessionExpired) return Promise.reject(error);
+    // Compte banni par un admin : déconnexion immédiate.
+    if (estCompteBanni(error)) {
+      error.isSessionExpired = true;
+      error.message = i18n.t("session.bannedTitle");
+      expireSession("banni");
+      return Promise.reject(error);
+    }
     // 401 avec un token : session expirée ou invalide -> retour au login.
     if (estErreurSession(error)) {
       error.isSessionExpired = true;
