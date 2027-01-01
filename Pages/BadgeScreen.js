@@ -170,7 +170,7 @@ export default function BadgeScreen() {
   );
 }
 
-const SITE = "serve-your-space.vercel.app";
+const SITE = "serve-your-space.com";
 const CONTACT = "serveyourspace@gmail.com";
 
 /** Recto : même maquette que la page à imprimer du site. */
