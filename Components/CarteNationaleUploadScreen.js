@@ -220,6 +220,37 @@ const CarteNationaleUploadScreen = () => {
     }
   };
 
+  // Importer une photo déjà prise (galerie / fichiers) au lieu de la caméra.
+  // Android 13+ et iOS 14+ utilisent le sélecteur système : pas de permission.
+  const importImage = async (setUri) => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        quality: 0.9,
+        allowsEditing: true,
+        aspect: [16, 10],
+      });
+
+      if (!result.canceled && result.assets?.[0]?.uri) {
+        setUri(result.assets[0].uri);
+      }
+    } catch (e) {
+      Alert.alert(
+        t("carteNationale.permissionTitle"),
+        t("carteNationale.galleryError"),
+      );
+    }
+  };
+
+  // Photo déjà choisie : proposer de la reprendre ou d'en importer une autre
+  const changeImage = (setUri) => {
+    Alert.alert(t("carteNationale.changeTitle"), undefined, [
+      { text: t("carteNationale.takePhoto"), onPress: () => pickImage(setUri) },
+      { text: t("carteNationale.importPhoto"), onPress: () => importImage(setUri) },
+      { text: t("common.cancel", "Annuler"), style: "cancel" },
+    ]);
+  };
+
   const removeImage = (setUri) => {
     setUri(null);
   };
@@ -264,31 +295,52 @@ const CarteNationaleUploadScreen = () => {
 
   const renderCaptureBox = (uri, setUri, label) => (
     <View style={styles.captureWrapper}>
-      <TouchableOpacity
-        style={styles.captureBox}
-        onPress={() => pickImage(setUri)}
-        activeOpacity={0.8}
-        disabled={isSubmitting}
-      >
-        {uri ? (
-          <>
-            <Image source={{ uri }} style={styles.preview} />
+      {uri ? (
+        <TouchableOpacity
+          style={styles.captureBox}
+          onPress={() => changeImage(setUri)}
+          activeOpacity={0.8}
+          disabled={isSubmitting}
+        >
+          <Image source={{ uri }} style={styles.preview} />
 
-            <TouchableOpacity
-              style={styles.removeBtn}
-              onPress={() => removeImage(setUri)}
-            >
-              <Ionicons name="close-circle" size={22} color="#fff" />
-            </TouchableOpacity>
-          </>
-        ) : (
-          <View style={styles.placeholder}>
-            <Ionicons name="camera" size={28} color={colors.purple} />
+          <TouchableOpacity
+            style={styles.removeBtn}
+            onPress={() => removeImage(setUri)}
+            disabled={isSubmitting}
+          >
+            <Ionicons name="close-circle" size={22} color="#fff" />
+          </TouchableOpacity>
+        </TouchableOpacity>
+      ) : (
+        <View style={styles.captureBox}>
+          <TouchableOpacity
+            style={styles.choiceBtn}
+            onPress={() => pickImage(setUri)}
+            activeOpacity={0.8}
+            disabled={isSubmitting}
+          >
+            <Ionicons name="camera" size={24} color={colors.purple} />
+            <Text style={styles.captureLabel}>
+              {t("carteNationale.takePhoto")}
+            </Text>
+          </TouchableOpacity>
 
-            <Text style={styles.captureLabel}>{label}</Text>
-          </View>
-        )}
-      </TouchableOpacity>
+          <View style={styles.choiceDivider} />
+
+          <TouchableOpacity
+            style={styles.choiceBtn}
+            onPress={() => importImage(setUri)}
+            activeOpacity={0.8}
+            disabled={isSubmitting}
+          >
+            <Ionicons name="images" size={22} color={colors.purple} />
+            <Text style={styles.captureLabel}>
+              {t("carteNationale.importPhoto")}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <Text style={styles.captureCaption}>{label}</Text>
     </View>
@@ -472,7 +524,24 @@ const getStyles = (colors, isDark) =>
       gap: 6,
     },
 
+    choiceBtn: {
+      flex: 1,
+      width: "100%",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 4,
+      paddingHorizontal: 6,
+    },
+
+    choiceDivider: {
+      height: 1,
+      width: "70%",
+      backgroundColor: colors.purple,
+      opacity: 0.25,
+    },
+
     captureLabel: {
+      textAlign: "center",
       color: colors.purple,
       fontWeight: "600",
       fontSize: 13,
